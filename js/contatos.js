@@ -336,43 +336,53 @@ function renderContatos() {
 
 function fecharModalContato() {
   const modal = document.getElementById('modal-contato-overlay');
-  if (modal) modal.style.display = 'none';
+  if (modal) {
+    modal.classList.remove('open');
+    modal.style.display = 'none';
+  }
 }
 
 function abrirModalContato(id) {
   const modal = document.getElementById('modal-contato-overlay');
-  if (!modal) return;
+  if (!modal) {
+    console.error('Modal modal-contato-overlay nao encontrado no DOM');
+    return;
+  }
   
   let c = null;
   if (id) {
-    const decodedId = decodeURIComponent(id);
-    c = contatosData.find(x => x.id === decodedId || x.municipio === decodedId || String(x.rowNumber) === decodedId);
+    const decodedId = decodeURIComponent(id).trim().toUpperCase();
+    c = contatosData.find(x => 
+      (x.municipio && x.municipio.trim().toUpperCase() === decodedId) ||
+      (x.id && String(x.id).trim().toUpperCase() === decodedId) ||
+      (x.rowNumber && String(x.rowNumber) === decodedId)
+    );
   }
   if (!c && contatosData.length > 0) {
     c = contatosData[0];
   }
   if (!c) {
-    if (typeof toast === 'function') toast('Nenhum município disponível para edição.', 'warning');
+    if (typeof toast === 'function') toast('Nenhum municÃ­pio disponÃ­vel para ediÃ§Ã£o.', 'warning');
     return;
   }
   
   const rowNumber = c.rowNumber || getLinhaPlanilhaMunicipio(c.municipio, 2);
   
-  // Popular select de municípios
+  // Popular select de municÃ­pios
   const selectMun = document.getElementById('contato-municipio-select');
   if (selectMun && contatosData.length > 0) {
     selectMun.innerHTML = contatosData.map(item => {
       const rNum = item.rowNumber || getLinhaPlanilhaMunicipio(item.municipio, 2);
-      const isSel = (item.municipio === c.municipio) ? 'selected' : '';
+      const isSel = (item.municipio.toUpperCase() === c.municipio.toUpperCase()) ? 'selected' : '';
       return `<option value="${item.municipio}" ${isSel}>Linha ${rNum}: ${item.municipio}</option>`;
     }).join('');
   }
   
   const tituloEl = document.getElementById('modal-contato-titulo');
-  if (tituloEl) tituloEl.innerHTML = '<span>✏️</span> Edição Direta: ' + (c.municipio || '');
+  if (tituloEl) tituloEl.innerHTML = "<span>&#9998;</span> Editar Munic&iacute;pio: " + (c.municipio || "");
   
   const subtituloEl = document.getElementById('modal-contato-subtitulo');
-  if (subtituloEl) subtituloEl.innerHTML = `Aba GID 1855271818 • Linha <strong style="color:#38bdf8;">${rowNumber}</strong> de 53 • Células A${rowNumber} a I${rowNumber}`;
+  if (tituloEl) tituloEl.innerHTML = "<span>&#9998;</span> Editar Munic&iacute;pio: " + (c.municipio || "");
   
   const badgeLinha = document.getElementById('contato-linha-badge');
   if (badgeLinha) badgeLinha.textContent = rowNumber;
@@ -423,9 +433,11 @@ function abrirModalContato(id) {
   const inpAlu = document.getElementById('contato-alunos-input');
   if (inpAlu) inpAlu.value = c.qtdeAlunos || ag.alunos || 0;
   
+  modal.classList.add('open');
   modal.style.display = 'flex';
+  modal.style.opacity = '1';
+  modal.style.pointerEvents = 'all';
 }
-
 function _salvarContatosLocais() {
   try {
     const customOnly = contatosData.filter(c => c._custom);

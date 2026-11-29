@@ -3183,12 +3183,16 @@ function renderProcessos() {
   const elQtd = document.getElementById('qtd-registros-filtrados');
   if (elQtd) elQtd.innerHTML = `<span>${total === 1 ? 'Processo' : 'Processos'}</span> <span>${total.toLocaleString('pt-BR')}</span>`;
 
-  // GBZ v1.3.01: Balão de aviso vermelho com contagem de cancelados no parâmetro atual
+  // GBZ v1.3.01: BalÃ£o de aviso vermelho com contagem de cancelados e balÃ£o verde de pagos no parÃ¢metro atual
   const elBalaoCancelados = document.getElementById('balao-aviso-cancelados');
   const elBalaoQtd = document.getElementById('balao-qtd-cancelados');
-  if (elBalaoCancelados && elBalaoQtd) {
-    // Quantidade de cancelados que satisfazem todos os parâmetros atuais (exceto o próprio filtro de status)
-    const procsNoParametro = (function() {
+  const elBalaoPagos = document.getElementById('balao-aviso-pagos');
+  const elBalaoQtdPagos = document.getElementById('balao-qtd-pagos');
+
+  if ((elBalaoCancelados && elBalaoQtd) || (elBalaoPagos && elBalaoQtdPagos)) {
+    // Quantidade que satisfaz todos os parÃ¢metros atuais (exceto o prÃ³prio filtro de status)
+    let procsNoParametro = [];
+    try {
       let l = carregarProcessos();
       const { busca, localizacao, municipio, objeto, executivo, prefixo, alerta, marca, categoria, tipo, ano } = state.filtros;
       if (alerta === 'sim') l = l.filter(p => String(p.alerta || '').trim() === '1');
@@ -3261,38 +3265,40 @@ function renderProcessos() {
       if (state.filtros.cam) l = l.filter(p => p.CAM === '1');
       if (state.filtros.gab) l = l.filter(p => p.GAB === '1');
       if (state.filtros.cc)  l = l.filter(p => p.CC  === '1');
-      return l;
-    })();
-
-    const qtdCanceladosNoParametro = procsNoParametro.filter(p => normalizar(p.status) === 'cancelado').length;
-    const jaFiltradoCancelado = Array.isArray(state.filtros.status)
-      ? state.filtros.status.some(s => normalizar(s) === 'cancelado')
-      : (normalizar(state.filtros.status) === 'cancelado');
-
-    if (qtdCanceladosNoParametro > 0 && !jaFiltradoCancelado) {
-      elBalaoCancelados.style.display = 'inline-flex';
-      elBalaoQtd.textContent = qtdCanceladosNoParametro.toLocaleString('pt-BR');
-      elBalaoCancelados.title = qtdCanceladosNoParametro + (qtdCanceladosNoParametro === 1 ? ' processo cancelado no parâmetro atual. Clique para exibir.' : ' processos cancelados no parâmetro atual. Clique para exibir.');
-    } else {
-      elBalaoCancelados.style.display = 'none';
+      procsNoParametro = l;
+    } catch(err) {
+      console.warn('Erro ao calcular procsNoParametro:', err);
     }
-  }
 
-  // v1.164: Balao de aviso verde com contagem de pagos no parametro atual
-  const elBalaoPagos = document.getElementById('balao-aviso-pagos');
-  const elBalaoQtdPagos = document.getElementById('balao-qtd-pagos');
-  if (elBalaoPagos && elBalaoQtdPagos) {
-    const qtdPagosNoParametro = procsNoParametro.filter(p => normalizar(p.status) === 'pago' || normalizar(p.status).includes('pago')).length;
-    const jaFiltradoPago = Array.isArray(state.filtros.status)
-      ? state.filtros.status.some(s => normalizar(s) === 'pago' || normalizar(s).includes('pago'))
-      : (normalizar(state.filtros.status) === 'pago' || normalizar(state.filtros.status).includes('pago'));
+    if (elBalaoCancelados && elBalaoQtd) {
+      const qtdCanceladosNoParametro = procsNoParametro.filter(p => normalizar(p.status) === 'cancelado').length;
+      const jaFiltradoCancelado = Array.isArray(state.filtros.status)
+        ? state.filtros.status.some(s => normalizar(s) === 'cancelado')
+        : (normalizar(state.filtros.status) === 'cancelado');
 
-    if (qtdPagosNoParametro > 0 && !jaFiltradoPago) {
-      elBalaoPagos.style.display = 'inline-flex';
-      elBalaoQtdPagos.textContent = qtdPagosNoParametro.toLocaleString('pt-BR');
-      elBalaoPagos.title = qtdPagosNoParametro + (qtdPagosNoParametro === 1 ? ' processo pago no parâmetro atual. Clique para exibir.' : ' processos pagos no parâmetro atual. Clique para exibir.');
-    } else {
-      elBalaoPagos.style.display = 'none';
+      if (qtdCanceladosNoParametro > 0 && !jaFiltradoCancelado) {
+        elBalaoCancelados.style.display = 'inline-flex';
+        elBalaoQtd.textContent = qtdCanceladosNoParametro.toLocaleString('pt-BR');
+        elBalaoCancelados.title = qtdCanceladosNoParametro + (qtdCanceladosNoParametro === 1 ? ' processo cancelado no parâmetro atual. Clique para exibir.' : ' processos cancelados no parâmetro atual. Clique para exibir.');
+      } else {
+        elBalaoCancelados.style.display = 'none';
+      }
+    }
+
+    // v1.164: Balao de aviso verde com contagem de pagos no parametro atual
+    if (elBalaoPagos && elBalaoQtdPagos) {
+      const qtdPagosNoParametro = procsNoParametro.filter(p => normalizar(p.status) === 'pago' || normalizar(p.status).includes('pago')).length;
+      const jaFiltradoPago = Array.isArray(state.filtros.status)
+        ? state.filtros.status.some(s => normalizar(s) === 'pago' || normalizar(s).includes('pago'))
+        : (normalizar(state.filtros.status) === 'pago' || normalizar(state.filtros.status).includes('pago'));
+
+      if (qtdPagosNoParametro > 0 && !jaFiltradoPago) {
+        elBalaoPagos.style.display = 'inline-flex';
+        elBalaoQtdPagos.textContent = qtdPagosNoParametro.toLocaleString('pt-BR');
+        elBalaoPagos.title = qtdPagosNoParametro + (qtdPagosNoParametro === 1 ? ' processo pago no parâmetro atual. Clique para exibir.' : ' processos pagos no parâmetro atual. Clique para exibir.');
+      } else {
+        elBalaoPagos.style.display = 'none';
+      }
     }
   }
 
