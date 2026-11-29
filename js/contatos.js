@@ -343,14 +343,30 @@ function abrirModalContato(id) {
   const modal = document.getElementById('modal-contato-overlay');
   if (!modal) return;
   
-  const decodedId = id ? decodeURIComponent(id) : '';
-  const c = contatosData.find(x => x.id === decodedId || x.municipio === decodedId || String(x.rowNumber) === decodedId);
+  let c = null;
+  if (id) {
+    const decodedId = decodeURIComponent(id);
+    c = contatosData.find(x => x.id === decodedId || x.municipio === decodedId || String(x.rowNumber) === decodedId);
+  }
+  if (!c && contatosData.length > 0) {
+    c = contatosData[0];
+  }
   if (!c) {
-    if (typeof toast === 'function') toast('Selecione um dos 52 municípios para edição.', 'warning');
+    if (typeof toast === 'function') toast('Nenhum município disponível para edição.', 'warning');
     return;
   }
   
   const rowNumber = c.rowNumber || getLinhaPlanilhaMunicipio(c.municipio, 2);
+  
+  // Popular select de municípios
+  const selectMun = document.getElementById('contato-municipio-select');
+  if (selectMun && contatosData.length > 0) {
+    selectMun.innerHTML = contatosData.map(item => {
+      const rNum = item.rowNumber || getLinhaPlanilhaMunicipio(item.municipio, 2);
+      const isSel = (item.municipio === c.municipio) ? 'selected' : '';
+      return `<option value="${item.municipio}" ${isSel}>Linha ${rNum}: ${item.municipio}</option>`;
+    }).join('');
+  }
   
   const tituloEl = document.getElementById('modal-contato-titulo');
   if (tituloEl) tituloEl.innerHTML = '<span>✏️</span> Edição Direta: ' + (c.municipio || '');

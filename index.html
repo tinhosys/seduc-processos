@@ -5461,6 +5461,10 @@
           <span id="contatos-badge-alunos" style="display:inline-flex;align-items:center;padding:8px 16px;border-radius:8px;font-size:15px;font-weight:700;background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.3);font-family:monospace;letter-spacing:0.5px;">🎓 0 Alunos</span>
         </div>
         <div style="display:flex;align-items:stretch;gap:10px;height:38px;">
+          <button type="button" class="btn btn-outline action-editor action-adm" onclick="abrirModalContato()" style="background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.45);color:#34d399;padding:9px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;display:inline-flex;align-items:center;height:100%;gap:6px;" title="Edi&ccedil;&atilde;o Direta por C&eacute;lula/Linha na Planilha Oficial (52 Munic&iacute;pios)">
+            <span>&#9998;</span>
+            <span>Edi&ccedil;&atilde;o Direta</span>
+          </button>
           <button type="button" class="btn btn-outline action-editor action-adm" onclick="abrirModalAgentePlanilha()" style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.4);color:#38bdf8;padding:9px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;display:inline-flex;align-items:center;height:100%;gap:6px;" title="Configuração e status do Agente de Edição Google Sheets">
             <span>🤖</span>
             <span>Agente Planilha</span>
@@ -5580,68 +5584,170 @@
   </section>
 
 
-  <!-- ============= MODAL FORMULÁRIO CONTATO ============= -->
+  <!-- ============= MODAL FORMULARIO CONTATO (EDICAO DIRETA NA PLANILHA - 52 MUNICIPIOS) ============= -->
   <div class="modal-overlay" id="modal-contato-overlay" onclick="if(event.target===this)fecharModalContato()">
-    <div class="modal" style="max-width:550px; width:95%;">
-      <div class="modal-header">
-      <h3 id="modal-contato-titulo" style="display:flex; align-items:center; gap:8px;"><span>✏️</span> Editar Contato</h3>
-        <button class="modal-close" onclick="fecharModalContato()">?</button>
+    <div class="modal" style="max-width:680px; width:95%; background:#0f172a; border:1px solid rgba(56,189,248,0.3); border-radius:14px; box-shadow:0 25px 60px rgba(0,0,0,0.95); overflow:hidden;">
+      <div class="modal-header" style="background:#1e293b; padding:16px 22px; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <h3 id="modal-contato-titulo" style="display:flex; align-items:center; gap:8px; margin:0; font-size:17px; font-weight:800; color:#f8fafc;">
+            <span>&#9998;</span> Edi&ccedil;&atilde;o Direta na Planilha Oficial
+          </h3>
+          <p id="modal-contato-subtitulo" style="margin:4px 0 0 0; font-size:12px; color:#94a3b8;">
+            Aba GID 1855271818 &bull; 52 Munic&iacute;pios Fixos (Linhas 2 a 53) &bull; Sem Adi&ccedil;&atilde;o de Linhas
+          </p>
+        </div>
+        <button class="modal-close" onclick="fecharModalContato()" style="background:transparent; border:none; color:#94a3b8; font-size:20px; cursor:pointer; padding:4px 8px; border-radius:6px; line-height:1;">&times;</button>
       </div>
-      <div class="modal-body" style="padding:20px;">
+
+      <div class="modal-body" style="padding:22px; max-height:80vh; overflow-y:auto;">
         <form id="form-contato" onsubmit="salvarContato(event)">
           <input type="hidden" id="contato-id">
-          
-          <div class="form-group" style="margin-bottom:12px;">
-            <label>Município</label>
-            <input type="text" id="contato-municipio" required>
-          </div>
-          
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
-            <div class="form-group">
-              <label>Nome do Prefeito</label>
-              <input type="text" id="contato-prefeito">
+          <input type="hidden" id="contato-row-number">
+
+          <!-- Faixa Informativa da Linha e Celulas -->
+          <div style="background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.25); border-radius:10px; padding:12px 16px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span style="font-size:24px;">&#128205;</span>
+              <div>
+                <div style="font-size:12px; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px; font-weight:700;">Localiza&ccedil;&atilde;o Fixa na Planilha</div>
+                <div style="font-size:14px; font-weight:700; color:#38bdf8;">
+                  Linha <span id="contato-linha-badge" style="background:#0284c7; color:#fff; padding:2px 8px; border-radius:6px; font-size:12px; font-family:monospace;">2</span> &bull; C&eacute;lulas da Linha (Col A at&eacute; Col I)
+                </div>
+              </div>
             </div>
-            <div class="form-group">
-              <label>Celular Prefeito</label>
-              <input type="text" id="contato-cel-prefeito" placeholder="(00) 00000-0000">
-            </div>
-          </div>
-          
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
-            <div class="form-group">
-              <label>Nome do Secretário</label>
-              <input type="text" id="contato-secretario">
-            </div>
-            <div class="form-group">
-              <label>Celular Secretário</label>
-              <input type="text" id="contato-cel-secretario" placeholder="(00) 00000-0000">
+            <div style="font-size:11px; background:rgba(16,185,129,0.15); color:#34d399; border:1px solid rgba(16,185,129,0.3); padding:4px 10px; border-radius:20px; font-weight:600;">
+              &#10003; Sem acr&eacute;scimo de linhas (52 fixas)
             </div>
           </div>
-          
-          <div class="form-group" style="margin-bottom:12px;">
-            <label>E-mail</label>
-            <input type="email" id="contato-email">
+
+          <!-- Selecao / Municipio -->
+          <div class="form-group" style="margin-bottom:14px;">
+            <label style="font-size:12px; font-weight:700; color:#e2e8f0; margin-bottom:6px; display:flex; justify-content:space-between;">
+              <span>Munic&iacute;pio (Coluna A)</span>
+              <span style="font-size:11px; color:#64748b; font-weight:normal;">Selecione para alternar de munic&iacute;pio</span>
+            </label>
+            <div style="display:flex; gap:10px;">
+              <select id="contato-municipio-select" onchange="abrirModalContato(this.value)" style="flex:1; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.18); border-radius:8px; padding:10px; color:#f8fafc; font-size:13px; font-weight:600; outline:none;">
+              </select>
+              <input type="hidden" id="contato-municipio">
+              <input type="text" id="contato-linha-display" readonly style="width:110px; text-align:center; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.3); border-radius:8px; color:#38bdf8; font-size:13px; font-weight:700; outline:none;" value="Linha 2">
+            </div>
           </div>
-          
-          <div class="form-group" style="margin-bottom:12px;">
-            <label>Observações</label>
-            <textarea id="contato-obs" rows="3" style="width:100%;padding:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:var(--text-primary);"></textarea>
+
+          <!-- Prefeito (Cols B e C) -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px;">
+            <div class="form-group">
+              <label style="font-size:12px; font-weight:600; color:#cbd5e1; margin-bottom:6px; display:block;">Nome do Prefeito (Coluna B)</label>
+              <input type="text" id="contato-prefeito" placeholder="Nome completo do prefeito" style="width:100%; padding:10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); border-radius:8px; color:#f8fafc; font-size:13px; box-sizing:border-box;">
+            </div>
+            <div class="form-group">
+              <label style="font-size:12px; font-weight:600; color:#cbd5e1; margin-bottom:6px; display:block;">Celular Prefeito (Coluna C)</label>
+              <input type="text" id="contato-cel-prefeito" placeholder="(69) 99999-9999" style="width:100%; padding:10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); border-radius:8px; color:#f8fafc; font-size:13px; box-sizing:border-box;">
+            </div>
           </div>
-          
-          <div style="display:flex; gap:16px; margin-top:16px; padding:12px; background:rgba(255,255,255,0.02); border-radius:8px;">
-             <div><strong>Qtd Escolas (INEP): </strong><span id="contato-qtde-escolas">-</span></div>
-             <div><strong>Qtd Alunos: </strong><span id="contato-qtde-alunos">-</span></div>
+
+          <!-- Secretario (Cols D e E) -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px;">
+            <div class="form-group">
+              <label style="font-size:12px; font-weight:600; color:#cbd5e1; margin-bottom:6px; display:block;">Nome do Secret&aacute;rio (Coluna D)</label>
+              <input type="text" id="contato-secretario" placeholder="Nome completo do secret&aacute;rio" style="width:100%; padding:10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); border-radius:8px; color:#f8fafc; font-size:13px; box-sizing:border-box;">
+            </div>
+            <div class="form-group">
+              <label style="font-size:12px; font-weight:600; color:#cbd5e1; margin-bottom:6px; display:block;">Celular Secret&aacute;rio (Coluna E)</label>
+              <input type="text" id="contato-cel-secretario" placeholder="(69) 99999-9999" style="width:100%; padding:10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); border-radius:8px; color:#f8fafc; font-size:13px; box-sizing:border-box;">
+            </div>
           </div>
-          
-          <div id="btn-excluir-contato-container" style="display:none; margin-top:20px; border-top:1px solid rgba(239,68,68,0.25); padding-top:16px; text-align:right;">
-             <button type="button" onclick="excluirContato()" class="btn" style="background:#dc2626; color:white; border:none; padding:8px 16px; border-radius:8px; cursor:pointer;">Excluir Contato</button>
+
+          <!-- E-mail (Col F) -->
+          <div class="form-group" style="margin-bottom:14px;">
+            <label style="font-size:12px; font-weight:600; color:#cbd5e1; margin-bottom:6px; display:block;">E-mail Oficial (Coluna F)</label>
+            <input type="email" id="contato-email" placeholder="gabinete@municipio.ro.gov.br" style="width:100%; padding:10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); border-radius:8px; color:#f8fafc; font-size:13px; box-sizing:border-box;">
           </div>
-          
-          <div class="modal-footer" style="margin-top:20px; display:flex; justify-content:flex-end; gap:12px;">
-            <button type="button" class="btn btn-outline" onclick="fecharModalContato()" style="background:transparent; border:1px solid var(--text-muted); color:var(--text-primary); padding:8px 16px; border-radius:8px; cursor:pointer;">Cancelar</button>
-            <button type="submit" class="btn" id="btn-salvar-contato" style="background:var(--blue); border:none; color:white; padding:8px 16px; border-radius:8px; cursor:pointer;">Salvar</button>
+
+          <!-- Observacoes (Col G) -->
+          <div class="form-group" style="margin-bottom:14px;">
+            <label style="font-size:12px; font-weight:600; color:#cbd5e1; margin-bottom:6px; display:block;">Observa&ccedil;&otilde;es (Coluna G)</label>
+            <textarea id="contato-obs" rows="2" placeholder="Informa&ccedil;&otilde;es de expediente, telefones adicionais, etc." style="width:100%; padding:10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); border-radius:8px; color:#f8fafc; font-size:13px; box-sizing:border-box; resize:vertical;"></textarea>
+          </div>
+
+          <!-- Escolas e Alunos (Cols H e I) -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px;">
+            <div class="form-group">
+              <label style="font-size:12px; font-weight:600; color:#cbd5e1; margin-bottom:6px; display:block;">Qtd Escolas (Coluna H)</label>
+              <input type="number" id="contato-escolas-input" min="0" placeholder="0" style="width:100%; padding:10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); border-radius:8px; color:#f8fafc; font-size:13px; box-sizing:border-box;">
+              <span style="font-size:11px; color:#94a3b8; display:block; margin-top:4px;">Censo INEP: <strong id="contato-qtde-escolas" style="color:#fbbf24;">-</strong></span>
+            </div>
+            <div class="form-group">
+              <label style="font-size:12px; font-weight:600; color:#cbd5e1; margin-bottom:6px; display:block;">Qtd Alunos (Coluna I)</label>
+              <input type="number" id="contato-alunos-input" min="0" placeholder="0" style="width:100%; padding:10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); border-radius:8px; color:#f8fafc; font-size:13px; box-sizing:border-box;">
+              <span style="font-size:11px; color:#94a3b8; display:block; margin-top:4px;">Censo INEP: <strong id="contato-qtde-alunos" style="color:#fbbf24;">-</strong></span>
+            </div>
+          </div>
+
+          <div class="modal-footer" style="margin-top:20px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-size:12px; color:#94a3b8;">
+              &#128274; Linha fixa protegida (Edi&ccedil;&atilde;o apenas na c&eacute;lula)
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button type="button" class="btn btn-outline" onclick="fecharModalContato()" style="background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; padding:9px 18px; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px;">Cancelar</button>
+              <button type="submit" class="btn" id="btn-salvar-contato" style="background:#2563eb; border:none; color:white; padding:9px 20px; border-radius:8px; cursor:pointer; font-weight:700; font-size:13px; display:inline-flex; align-items:center; gap:8px;">
+                <span>&#128190;</span>
+                <span>Salvar C&eacute;lulas na Linha</span>
+              </button>
+            </div>
           </div>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============= MODAL AGENTE GOOGLE SHEETS ============= -->
+  <div class="modal-overlay" id="modal-agente-planilha" style="display:none;" onclick="if(event.target===this)fecharModalAgentePlanilha()">
+    <div class="modal" style="max-width:620px; width:95%; background:#0f172a; border:1px solid rgba(56,189,248,0.4); border-radius:14px; box-shadow:0 25px 60px rgba(0,0,0,0.95); overflow:hidden;">
+      <div class="modal-header" style="background:#1e293b; padding:16px 22px; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; align-items:center;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:24px;">&#129302;</span>
+          <div>
+            <h3 style="margin:0; font-size:17px; font-weight:800; color:#f8fafc;">Agente de Edi&ccedil;&atilde;o Google Sheets</h3>
+            <p style="margin:2px 0 0 0; font-size:12px; color:#94a3b8;">Grava&ccedil;&atilde;o direta e segura via Google Sheets API v4</p>
+          </div>
+        </div>
+        <button class="modal-close" onclick="fecharModalAgentePlanilha()" style="background:transparent; border:none; color:#94a3b8; font-size:20px; cursor:pointer; padding:4px 8px; border-radius:6px; line-height:1;">&times;</button>
+      </div>
+
+      <div class="modal-body" style="padding:22px;">
+        <div style="background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); border-radius:10px; padding:12px 16px; margin-bottom:18px; display:flex; align-items:center; gap:12px;">
+          <span style="font-size:22px;">&#9889;</span>
+          <div>
+            <div style="font-size:13px; font-weight:700; color:#34d399;">Agente Habilitado para Grava&ccedil;&atilde;o Direta</div>
+            <div style="font-size:12px; color:#94a3b8;">O sistema atualiza as c&eacute;lulas exatas (Col A a I) de cada munic&iacute;pio respeitando a linha correspondente de 2 a 53.</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label style="font-size:12px; font-weight:700; color:#e2e8f0; margin-bottom:6px; display:block;">E-mail da Conta de Servi&ccedil;o (Google Cloud Agent):</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="input-email-agente" readonly value="planilha-seduc@gen-lang-client-0043658037.iam.gserviceaccount.com" style="flex:1; background:rgba(255,255,255,0.06); border:1px solid rgba(56,189,248,0.4); border-radius:8px; padding:10px 12px; color:#38bdf8; font-size:12px; font-family:monospace; outline:none;">
+            <button type="button" onclick="copiarEmailAgente()" style="background:#0284c7; border:none; color:white; padding:10px 16px; border-radius:8px; font-weight:700; font-size:12px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+              <span>&#128203;</span>
+              <span>Copiar</span>
+            </button>
+          </div>
+        </div>
+
+        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:14px; margin-bottom:18px;">
+          <h4 style="margin:0 0 8px 0; font-size:13px; color:#f8fafc; font-weight:700;">Instru&ccedil;&otilde;es para Conectar a Planilha:</h4>
+          <ol style="margin:0; padding-left:18px; font-size:12px; color:#cbd5e1; line-height:1.6;">
+            <li>Abra a planilha oficial: <a href="https://docs.google.com/spreadsheets/d/1V28gTVd_7DmroxXR6fF0vfHSl5sRtt9L6fr6tVnuz08/edit?gid=1855271818#gid=1855271818" target="_blank" rel="noopener" style="color:#38bdf8; text-decoration:underline;">Dados Escolas Municipais RO (GID 1855271818)</a>.</li>
+            <li>Clique no bot&atilde;o <strong>Compartilhar</strong> (canto superior direito da planilha).</li>
+            <li>Cole o e-mail da Conta de Servi&ccedil;o acima e selecione o papel de <strong>Editor</strong>.</li>
+            <li>Pronto! Todas as edi&ccedil;&otilde;es feitas no formul&aacute;rio atualizar&atilde;o as c&eacute;lulas diretamente na planilha oficial.</li>
+          </ol>
+        </div>
+
+        <div class="modal-footer" style="display:flex; justify-content:flex-end;">
+          <button type="button" class="btn" onclick="fecharModalAgentePlanilha()" style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:#f8fafc; padding:8px 18px; border-radius:8px; cursor:pointer; font-weight:600; font-size:13px;">Fechar</button>
+        </div>
       </div>
     </div>
   </div>
