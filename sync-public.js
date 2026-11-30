@@ -12,6 +12,7 @@ const files = [
   { src: 'js/multi-select.js',dst: 'js/multi-select.js' },
   { src: 'js/escolas.js',     dst: 'js/escolas.js' },
   { src: 'js/mapa.js',        dst: 'js/mapa.js' },
+  { src: 'js/contatos.js',    dst: 'js/contatos.js' },
   { src: 'style.css',         dst: 'style.css' },
   { src: 'style.css',         dst: 'css/style.css' },
   { src: 'GRAPHITE_TOKENS.css', dst: 'GRAPHITE_TOKENS.css' },

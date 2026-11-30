@@ -368,21 +368,11 @@ function abrirModalContato(id) {
   
   const rowNumber = c.rowNumber || getLinhaPlanilhaMunicipio(c.municipio, 2);
   
-  // Popular select de municÃ­pios
-  const selectMun = document.getElementById('contato-municipio-select');
-  if (selectMun && contatosData.length > 0) {
-    selectMun.innerHTML = contatosData.map(item => {
-      const rNum = item.rowNumber || getLinhaPlanilhaMunicipio(item.municipio, 2);
-      const isSel = (item.municipio.toUpperCase() === c.municipio.toUpperCase()) ? 'selected' : '';
-      return `<option value="${item.municipio}" ${isSel}>Linha ${rNum}: ${item.municipio}</option>`;
-    }).join('');
-  }
-  
   const tituloEl = document.getElementById('modal-contato-titulo');
   if (tituloEl) tituloEl.innerHTML = "<span>&#9998;</span> Editar Munic&iacute;pio: " + (c.municipio || "");
   
   const subtituloEl = document.getElementById('modal-contato-subtitulo');
-  if (tituloEl) tituloEl.innerHTML = "<span>&#9998;</span> Editar Munic&iacute;pio: " + (c.municipio || "");
+  if (subtituloEl) subtituloEl.textContent = "";
   
   const badgeLinha = document.getElementById('contato-linha-badge');
   if (badgeLinha) badgeLinha.textContent = rowNumber;
@@ -396,6 +386,7 @@ function abrirModalContato(id) {
   const elRow = document.getElementById('contato-row-number');
   if (elRow) elRow.value = rowNumber;
   
+  // Município bloqueado (não muda município)
   const elMun = document.getElementById('contato-municipio');
   if (elMun) {
     elMun.value = c.municipio || '';
@@ -420,18 +411,29 @@ function abrirModalContato(id) {
   const elObs = document.getElementById('contato-obs');
   if (elObs) elObs.value = c.observacoes || '';
   
+  // Dados do cadastro das escolas e alunos do município (Imagem 2)
   const ag = calcularAgregados(c.municipio);
+  const escolasVal = (ag && ag.escolas !== undefined) ? ag.escolas : (c.qtdeEscolas || 0);
+  const alunosVal = (ag && ag.alunos !== undefined) ? ag.alunos : (c.qtdeAlunos || 0);
+  
   const elQEsc = document.getElementById('contato-qtde-escolas');
-  if (elQEsc) elQEsc.textContent = ag.escolas;
+  if (elQEsc) elQEsc.textContent = escolasVal;
   
   const elQAlu = document.getElementById('contato-qtde-alunos');
-  if (elQAlu) elQAlu.textContent = ag.alunos.toLocaleString('pt-BR');
+  if (elQAlu) elQAlu.textContent = Number(alunosVal).toLocaleString('pt-BR');
   
+  // Marca verde: bloqueado (readonly), enable true, dados vindos do cadastro das escolas e alunos
   const inpEsc = document.getElementById('contato-escolas-input');
-  if (inpEsc) inpEsc.value = c.qtdeEscolas || ag.escolas || 0;
+  if (inpEsc) {
+    inpEsc.value = escolasVal;
+    inpEsc.readOnly = true;
+  }
   
   const inpAlu = document.getElementById('contato-alunos-input');
-  if (inpAlu) inpAlu.value = c.qtdeAlunos || ag.alunos || 0;
+  if (inpAlu) {
+    inpAlu.value = alunosVal;
+    inpAlu.readOnly = true;
+  }
   
   modal.classList.add('open');
   modal.style.display = 'flex';
@@ -473,8 +475,11 @@ async function salvarContato(e) {
   const celSec = (document.getElementById('contato-cel-secretario')?.value || '').trim();
   const email = (document.getElementById('contato-email')?.value || '').trim();
   const obs = (document.getElementById('contato-obs')?.value || '').trim();
-  const esc = (document.getElementById('contato-escolas-input')?.value || '').trim();
-  const alu = (document.getElementById('contato-alunos-input')?.value || '').trim();
+  
+  // Dados oficiais do cadastro das escolas e alunos do município
+  const ag = calcularAgregados(mun);
+  const esc = (ag && ag.escolas !== undefined) ? ag.escolas : (document.getElementById('contato-escolas-input')?.value || 0);
+  const alu = (ag && ag.alunos !== undefined) ? ag.alunos : (document.getElementById('contato-alunos-input')?.value || 0);
   
   if (!mun) {
     alert('Por favor, selecione um município válido.');
