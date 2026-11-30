@@ -334,6 +334,30 @@ function renderContatos() {
   if (badgeAlunos) badgeAlunos.innerHTML = "🎓 " + grandTotalAlunos.toLocaleString('pt-BR') + " Alunos";
 }
 
+function formatarCelularMascara(v) {
+  if (!v) return '';
+  let d = String(v).replace(/\D/g, '');
+  if (d.length > 11 && d.startsWith('55')) d = d.slice(2);
+  if (d.length > 11) d = d.substring(0, 11);
+  if (d.length > 7) {
+    return '(' + d.substring(0, 2) + ') ' + d.substring(2, 3) + ' ' + d.substring(3, 7) + '-' + d.substring(7);
+  } else if (d.length > 3) {
+    return '(' + d.substring(0, 2) + ') ' + d.substring(2, 3) + ' ' + d.substring(3);
+  } else if (d.length > 2) {
+    return '(' + d.substring(0, 2) + ') ' + d.substring(2);
+  } else if (d.length > 0) {
+    return '(' + d;
+  }
+  return '';
+}
+window.formatarCelularMascara = formatarCelularMascara;
+
+function mascaraCelularModal(input) {
+  if (!input) return;
+  input.value = formatarCelularMascara(input.value);
+}
+window.mascaraCelularModal = mascaraCelularModal;
+
 function fecharModalContato() {
   const modal = document.getElementById('modal-contato-overlay');
   if (modal) {
@@ -397,13 +421,13 @@ function abrirModalContato(id) {
   if (elPref) elPref.value = c.nomePrefeito || '';
   
   const elCelPref = document.getElementById('contato-cel-prefeito');
-  if (elCelPref) elCelPref.value = c.celularPrefeito || '';
+  if (elCelPref) elCelPref.value = formatarCelularMascara(c.celularPrefeito || '');
   
   const elSec = document.getElementById('contato-secretario');
   if (elSec) elSec.value = c.nomeSecretario || '';
   
   const elCelSec = document.getElementById('contato-cel-secretario');
-  if (elCelSec) elCelSec.value = c.celularSecretario || '';
+  if (elCelSec) elCelSec.value = formatarCelularMascara(c.celularSecretario || '');
   
   const elEmail = document.getElementById('contato-email');
   if (elEmail) elEmail.value = c.email || '';
