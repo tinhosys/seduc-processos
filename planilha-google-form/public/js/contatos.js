@@ -259,21 +259,43 @@ function calcularAgregados(municipio) {
   return { escolas: ineps.size, alunos: totalAlunos };
 }
 
+function podeEditarMunicipio() {
+  try {
+    const raw = sessionStorage.getItem('sap_user_data') || localStorage.getItem('sap_user_data');
+    if (raw) {
+      const uData = JSON.parse(raw);
+      const nivel = String(uData.nivel || uData.role || '').toLowerCase().trim();
+      if (nivel) {
+        return nivel === 'editor' || nivel === 'gerente' || nivel === 'adm' || nivel === 'admin' || nivel === 'administrador';
+      }
+    }
+  } catch (e) {}
+  if (document.body) {
+    return document.body.classList.contains('role-editor') ||
+           document.body.classList.contains('role-gerente') ||
+           document.body.classList.contains('role-adm');
+  }
+  return false;
+}
+window.podeEditarMunicipio = podeEditarMunicipio;
+
 function renderContatos() {
   const tbody = document.querySelector('#contatos-table tbody');
   if (!tbody) return;
   
+  const canEdit = podeEditarMunicipio();
+  const colSpanCount = canEdit ? 7 : 6;
   let grandTotalEscolas = 0;
   let grandTotalAlunos = 0;
   
   if (contatosDataFiltrados.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:48px;color:var(--text-muted);">Nenhum contato encontrado.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${colSpanCount}" style="text-align:center;padding:48px;color:var(--text-muted);">Nenhum contato encontrado.</td></tr>`;
     return;
   }
   
   let msgAgregando = "";
   if (typeof _escolasCache === 'undefined' || !_escolasCache || _escolasCache.length === 0) {
-     msgAgregando = `<tr style="background:rgba(251,191,36,0.05);"><td colspan="7" style="text-align:center;padding:8px;font-size:12px;color:#d97706;">Aguardando dados das escolas para calcular totais...</td></tr>`;
+     msgAgregando = `<tr style="background:rgba(251,191,36,0.05);"><td colspan="${colSpanCount}" style="text-align:center;padding:8px;font-size:12px;color:#d97706;">Aguardando dados das escolas para calcular totais...</td></tr>`;
   }
   
   tbody.innerHTML = msgAgregando + contatosDataFiltrados.map(c => {
@@ -315,10 +337,10 @@ function renderContatos() {
         <td style="vertical-align:top;">${c.email || '-'}</td>
         <td style="text-align:center;font-weight:bold;color:#3b82f6;vertical-align:top;font-size:16px;">${ag.escolas}</td>
         <td style="text-align:center;font-weight:bold;color:#10b981;vertical-align:top;font-size:16px;">${ag.alunos.toLocaleString('pt-BR')}</td>
-        <td style="text-align:center;vertical-align:middle;" class="action-editor action-adm">
-          <button type="button" class="btn btn-ghost" onclick="abrirModalContato('${encodeURIComponent(c.id)}')" style="padding:5px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#38bdf8; border:1px solid rgba(56,189,248,0.4); background:rgba(56,189,248,0.1); cursor:pointer; transition:all 0.2s;" onmouseover="this.style.background='rgba(56,189,248,0.25)'" onmouseout="this.style.background='rgba(56,189,248,0.1)'" title="Editar dados da linha ${rowNum} (${c.municipio})">
+        <td style="text-align:center;vertical-align:middle;" class="action-editor action-edit-municipio">
+          ${canEdit ? `<button type="button" class="btn btn-ghost" onclick="abrirModalContato('${encodeURIComponent(c.id)}')" style="padding:5px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#38bdf8; border:1px solid rgba(56,189,248,0.4); background:rgba(56,189,248,0.1); cursor:pointer; transition:all 0.2s;" onmouseover="this.style.background='rgba(56,189,248,0.25)'" onmouseout="this.style.background='rgba(56,189,248,0.1)'" title="Editar dados da linha ${rowNum} (${c.municipio})">
             ✏️ Editar
-          </button>
+          </button>` : ''}
         </td>
       </tr>
     `;
@@ -367,6 +389,11 @@ function fecharModalContato() {
 }
 
 function abrirModalContato(id) {
+  if (!podeEditarMunicipio()) {
+    if (typeof toast === 'function') toast('Acesso restrito: apenas perfis Editor, Gerente ou Admin podem editar dados dos municípios.', 'warning');
+    return;
+  }
+
   const modal = document.getElementById('modal-contato-overlay');
   if (!modal) {
     console.error('Modal modal-contato-overlay nao encontrado no DOM');
@@ -386,7 +413,7 @@ function abrirModalContato(id) {
     c = contatosData[0];
   }
   if (!c) {
-    if (typeof toast === 'function') toast('Nenhum municÃ­pio disponÃ­vel para ediÃ§Ã£o.', 'warning');
+    if (typeof toast === 'function') toast('Nenhum município disponível para edição.', 'warning');
     return;
   }
   
@@ -491,6 +518,11 @@ function _aplicarContatosLocais() {
 async function salvarContato(e) {
   if (e && e.preventDefault) e.preventDefault();
   
+  if (!podeEditarMunicipio()) {
+    if (typeof toast === 'function') toast('Acesso restrito: apenas perfis Editor, Gerente ou Admin podem salvar alterações nos municípios.', 'warning');
+    return;
+  }
+  
   const rowNumber = Number(document.getElementById('contato-row-number')?.value || 0);
   const mun = (document.getElementById('contato-municipio')?.value || '').trim();
   const pref = (document.getElementById('contato-prefeito')?.value || '').trim();
@@ -552,6 +584,14 @@ async function salvarContato(e) {
     } else {
       const errData = await res.json().catch(() => ({}));
       console.warn('[Agente Planilha] Resposta:', errData);
+      if (res.status === 401 || res.status === 403) {
+        if (typeof toast === 'function') toast(errData.erro || 'Sem permissão para editar dados dos municípios.', 'error');
+        if (btnSalvar) {
+          btnSalvar.disabled = false;
+          btnSalvar.innerHTML = btnOriginalText;
+        }
+        return;
+      }
     }
   } catch(err) {
     console.warn('[Agente Planilha] Falha de conexao:', err.message);

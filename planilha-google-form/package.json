@@ -1,6 +1,6 @@
 {
   "name": "planilha-google-form",
-  "version": "1.166",
+  "version": "1.167",
   "type": "module",
   "scripts": {
     "dev": "nodemon server.js",

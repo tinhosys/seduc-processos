@@ -300,14 +300,15 @@ app.put("/api/auth/senha", authMiddleware, async (req, res) => {
   }
 });
 
-// Middleware para bloquear somente-leitores em mutações (editores e adm permitidos)
+// Middleware para bloquear somente-leitores em mutações (editores, gerentes e administradores permitidos)
 const editorOnly = (req, res, next) => {
   const sessao = validarSessao(req);
   if (!sessao) {
     return res.status(401).json({ erro: "Não autenticado." });
   }
-  if (sessao.nivel !== "editor" && sessao.nivel !== "adm") {
-    return res.status(403).json({ erro: "Seu nível de acesso é 'Leitor'. Apenas editores e administradores podem modificar dados." });
+  const nivelNorm = String(sessao.nivel || "").trim().toLowerCase();
+  if (nivelNorm !== "editor" && nivelNorm !== "gerente" && nivelNorm !== "adm" && nivelNorm !== "admin" && nivelNorm !== "administrador") {
+    return res.status(403).json({ erro: "Seu nível de acesso não permite modificar dados. Apenas editores, gerentes e administradores podem editar." });
   }
   req.sessao = sessao;
   next();
