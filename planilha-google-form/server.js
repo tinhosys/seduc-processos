@@ -2186,7 +2186,7 @@ app.post("/api/entidades", async (req, res) => {
   }
 });
 
-app.put("/api/contatos/:id", editorOnly, async (req, res) => {
+app.put("/api/contatos/:id", authMiddleware, async (req, res) => {
   try {
     const rawId = req.params.id;
     const rowNumber = Number(String(rawId).split("_")[0]);

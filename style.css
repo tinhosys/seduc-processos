@@ -1906,11 +1906,6 @@ body:not(.role-adm):not(.role-gerente):not(.role-editor) .action-report {
   display: none !important;
 }
 
-/* ==================== CONTROLE DE ACESSO (EDITAR MUNICIPIO - EDITOR/GERENTE/ADM) ==================== */
-body:not(.role-adm):not(.role-gerente):not(.role-editor) .action-edit-municipio {
-  display: none !important;
-}
-
 /* Toggle Switch */
 .switch {
   position: relative;

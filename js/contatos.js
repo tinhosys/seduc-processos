@@ -260,22 +260,7 @@ function calcularAgregados(municipio) {
 }
 
 function podeEditarMunicipio() {
-  try {
-    const raw = sessionStorage.getItem('sap_user_data') || localStorage.getItem('sap_user_data');
-    if (raw) {
-      const uData = JSON.parse(raw);
-      const nivel = String(uData.nivel || uData.role || '').toLowerCase().trim();
-      if (nivel) {
-        return nivel === 'editor' || nivel === 'gerente' || nivel === 'adm' || nivel === 'admin' || nivel === 'administrador';
-      }
-    }
-  } catch (e) {}
-  if (document.body) {
-    return document.body.classList.contains('role-editor') ||
-           document.body.classList.contains('role-gerente') ||
-           document.body.classList.contains('role-adm');
-  }
-  return false;
+  return true;
 }
 window.podeEditarMunicipio = podeEditarMunicipio;
 
@@ -283,8 +268,7 @@ function renderContatos() {
   const tbody = document.querySelector('#contatos-table tbody');
   if (!tbody) return;
   
-  const canEdit = podeEditarMunicipio();
-  const colSpanCount = canEdit ? 7 : 6;
+  const colSpanCount = 7;
   let grandTotalEscolas = 0;
   let grandTotalAlunos = 0;
   
@@ -337,10 +321,10 @@ function renderContatos() {
         <td style="vertical-align:top;">${c.email || '-'}</td>
         <td style="text-align:center;font-weight:bold;color:#3b82f6;vertical-align:top;font-size:16px;">${ag.escolas}</td>
         <td style="text-align:center;font-weight:bold;color:#10b981;vertical-align:top;font-size:16px;">${ag.alunos.toLocaleString('pt-BR')}</td>
-        <td style="text-align:center;vertical-align:middle;" class="action-editor action-edit-municipio">
-          ${canEdit ? `<button type="button" class="btn btn-ghost" onclick="abrirModalContato('${encodeURIComponent(c.id)}')" style="padding:5px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#38bdf8; border:1px solid rgba(56,189,248,0.4); background:rgba(56,189,248,0.1); cursor:pointer; transition:all 0.2s;" onmouseover="this.style.background='rgba(56,189,248,0.25)'" onmouseout="this.style.background='rgba(56,189,248,0.1)'" title="Editar dados da linha ${rowNum} (${c.municipio})">
+        <td style="text-align:center;vertical-align:middle;">
+          <button type="button" class="btn btn-ghost" onclick="abrirModalContato('${encodeURIComponent(c.id)}')" style="padding:5px 10px; border-radius:6px; font-size:12px; font-weight:700; color:#38bdf8; border:1px solid rgba(56,189,248,0.4); background:rgba(56,189,248,0.1); cursor:pointer; transition:all 0.2s;" onmouseover="this.style.background='rgba(56,189,248,0.25)'" onmouseout="this.style.background='rgba(56,189,248,0.1)'" title="Editar dados da linha ${rowNum} (${c.municipio})">
             ✏️ Editar
-          </button>` : ''}
+          </button>
         </td>
       </tr>
     `;
