@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 // SEDUC PROCESSOS — MÓDULO CNPJs INADIMPLENTES & RELATÓRIO
 // Versão: v1.154
 // ============================================================
@@ -62,6 +62,25 @@
     return audit[cnpjLimpo];
   }
 
+  // Helper canônico de leitura de inadimplência de um processo
+  function _isProcInadimplente(p) {
+    if (typeof window.isRegistroInadimplente === 'function') {
+      return window.isRegistroInadimplente(p);
+    }
+    if (!p) return false;
+    const isOne = (v) => v === '1' || v === 1 || v === true || String(v || '').trim() === '1';
+    if (p.inadimplente !== undefined && p.inadimplente !== null && String(p.inadimplente).trim() !== '') {
+      return isOne(p.inadimplente);
+    }
+    if (p.CONTAS !== undefined && p.CONTAS !== null && String(p.CONTAS).trim() !== '') {
+      return isOne(p.CONTAS);
+    }
+    if (p.INADIMPLENTE !== undefined && p.INADIMPLENTE !== null && String(p.INADIMPLENTE).trim() !== '') {
+      return isOne(p.INADIMPLENTE);
+    }
+    return false;
+  }
+
   // Função DISTINCT para extrair CNPJs únicos da lista de processos
   function extrairCnpjsDistintos(processos) {
     const mapa = new Map();
@@ -73,7 +92,7 @@
       const limpo = rawCnpj.replace(/\D/g, '');
       if (limpo.length !== 14 || /^0+$/.test(limpo)) return;
 
-      const isInad = (p.inadimplente === '1' || p.inadimplente === 1 || p.inadimplente === true || p.CONTAS === '1' || p.CONTAS === 1);
+      const isInad = _isProcInadimplente(p);
 
       if (!mapa.has(limpo)) {
         // Formata CNPJ
@@ -95,6 +114,9 @@
           entidade: nomeEntidade,
           municipio: mun,
           inadimplente: isInad,
+          qtdInad: isInad ? 1 : 0,
+          qtdReg: isInad ? 0 : 1,
+          temDivergencia: false,
           imprimir: checkImp,
           ultimaAuditoria: auditMap[limpo] || null,
           processos: [p]
@@ -104,7 +126,11 @@
         item.processos.push(p);
         if (isInad) {
           item.inadimplente = true;
+          item.qtdInad++;
+        } else {
+          item.qtdReg++;
         }
+        item.temDivergencia = (item.qtdInad > 0 && item.qtdReg > 0);
         if ((!item.entidade || item.entidade === '—') && (p.interessado || p.entidade)) {
           item.entidade = (p.interessado || p.entidade).trim();
         }
@@ -164,6 +190,10 @@
       b.style.color = '#cbd5e1';
     });
 
+    if (!btnEl) {
+      btnEl = document.getElementById(`btn-filtro-cnpj-${tipo}`);
+    }
+
     if (btnEl) {
       btnEl.classList.add('active');
       if (tipo === 'inadimplentes') {
@@ -184,6 +214,33 @@
     renderTabelaCnpjsInadimplentes();
   }
   window.setFiltroTipoCnpj = setFiltroTipoCnpj;
+
+  // Botão Limpar Parâmetros (Imagem 5): limpa busca, painéis abertos, seleções e reseta filtro para Todos os CNPJs
+  function limparParametrosCnpjs() {
+    const inputBusca = document.getElementById('filtro-busca-cnpjs');
+    if (inputBusca) inputBusca.value = '';
+
+    _expandidosProcessos.clear();
+    _edicoesAtivas.clear();
+    _receitasAbertas.clear();
+
+    _cnpjsDistintosCache.forEach(item => {
+      item.imprimir = true;
+      _estadoChecksImpressao.set(item.cnpj, true);
+    });
+    const master = document.getElementById('check-imprimir-master');
+    if (master) master.checked = true;
+    const btnTxt = document.getElementById('btn-txt-marcar-todos-impressao');
+    if (btnTxt) btnTxt.textContent = 'Marcar / Desmarcar Impressão';
+
+    const btnTodos = document.getElementById('btn-filtro-cnpj-todos');
+    setFiltroTipoCnpj('todos', btnTodos);
+
+    if (typeof toast === 'function') {
+      toast('Parâmetros e filtros limpos!', 'info');
+    }
+  }
+  window.limparParametrosCnpjs = limparParametrosCnpjs;
 
   function filtrarTabelaCnpjsInadimplentes() {
     renderTabelaCnpjsInadimplentes();
@@ -290,7 +347,8 @@
 
     const inp = document.getElementById(`input-padronizar-nome-${cnpjLimpo}`);
     const novoNome = inp ? inp.value.trim() : '';
-    solicitarConfirmacaoInadimplencia(cnpjLimpo, null, 'ambos', novoNome || item.entidade);
+    // Mantém a situação atual (sem inverter Regular/Inadimplente) e pré-seleciona "Padronizar Nome"
+    solicitarConfirmacaoInadimplencia(cnpjLimpo, !!item.inadimplente, 'nome', novoNome || item.entidade);
   }
   window.aplicarNomePadronizadoReceita = aplicarNomePadronizadoReceita;
 
@@ -407,17 +465,24 @@
 
           <!-- 5. Situação - Check/Toggle com Confirmação Prévia -->
           <td style="padding:10px 12px; width:160px; vertical-align:middle; text-align:center; white-space:nowrap;">
-            ${isInad ? `
-              <label onclick="solicitarConfirmacaoInadimplencia('${item.cnpj}', false); return false;" style="display:inline-flex; align-items:center; gap:7px; cursor:pointer; background:rgba(239,68,68,0.18); border:1.5px solid #ef4444; border-radius:6px; padding:4px 10px; color:#fca5a5; font-weight:800; font-size:11.5px; box-shadow:0 0 10px rgba(239,68,68,0.3); transition:all 0.2s;" title="Clique para TIRAR A INADIMPLÊNCIA em todos os ${item.processos.length} processos vinculados">
-                <input type="checkbox" checked onclick="event.stopPropagation(); solicitarConfirmacaoInadimplencia('${item.cnpj}', false); return false;" style="width:16px; height:16px; cursor:pointer; accent-color:#ef4444;">
-                <span>⚠️ INADIMPLENTE</span>
-              </label>
-            ` : `
-              <label onclick="solicitarConfirmacaoInadimplencia('${item.cnpj}', true); return false;" style="display:inline-flex; align-items:center; gap:7px; cursor:pointer; background:rgba(34,197,94,0.12); border:1.5px solid rgba(34,197,94,0.4); border-radius:6px; padding:4px 10px; color:#86efac; font-weight:700; font-size:11.5px; transition:all 0.2s;" title="Clique para NEGATIVAR (marcar como INADIMPLENTE) em todos os ${item.processos.length} processos vinculados">
-                <input type="checkbox" onclick="event.stopPropagation(); solicitarConfirmacaoInadimplencia('${item.cnpj}', true); return false;" style="width:16px; height:16px; cursor:pointer; accent-color:#22c55e;">
-                <span>🟢 REGULAR</span>
-              </label>
-            `}
+            <div style="display:inline-flex; flex-direction:column; align-items:center; gap:4px;">
+              ${isInad ? `
+                <label onclick="solicitarConfirmacaoInadimplencia('${item.cnpj}', false, 'status'); return false;" style="display:inline-flex; align-items:center; gap:7px; cursor:pointer; background:rgba(239,68,68,0.18); border:1.5px solid #ef4444; border-radius:6px; padding:4px 10px; color:#fca5a5; font-weight:800; font-size:11.5px; box-shadow:0 0 10px rgba(239,68,68,0.3); transition:all 0.2s;" title="Clique para TIRAR A INADIMPLÊNCIA em todos os ${item.processos.length} processos vinculados">
+                  <input type="checkbox" checked onclick="event.stopPropagation(); solicitarConfirmacaoInadimplencia('${item.cnpj}', false, 'status'); return false;" style="width:16px; height:16px; cursor:pointer; accent-color:#ef4444;">
+                  <span>⚠️ INADIMPLENTE</span>
+                </label>
+              ` : `
+                <label onclick="solicitarConfirmacaoInadimplencia('${item.cnpj}', true, 'status'); return false;" style="display:inline-flex; align-items:center; gap:7px; cursor:pointer; background:rgba(34,197,94,0.12); border:1.5px solid rgba(34,197,94,0.4); border-radius:6px; padding:4px 10px; color:#86efac; font-weight:700; font-size:11.5px; transition:all 0.2s;" title="Clique para NEGATIVAR (marcar como INADIMPLENTE) em todos os ${item.processos.length} processos vinculados">
+                  <input type="checkbox" onclick="event.stopPropagation(); solicitarConfirmacaoInadimplencia('${item.cnpj}', true, 'status'); return false;" style="width:16px; height:16px; cursor:pointer; accent-color:#22c55e;">
+                  <span>🟢 REGULAR</span>
+                </label>
+              `}
+              ${item.temDivergencia ? `
+                <span style="font-size:9.5px; font-weight:700; color:#fbbf24; background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.45); border-radius:4px; padding:1px 6px;" title="${item.qtdInad} processo(s) inadimplente(s) e ${item.qtdReg} regular(es) neste mesmo CNPJ. Clique no botão acima para unificar.">
+                  ⚡ ${item.qtdInad} Inad. / ${item.qtdReg} Reg.
+                </span>
+              ` : ''}
+            </div>
           </td>
 
           <!-- 6. Processos Vinculados & Botão Expandir -->
@@ -504,11 +569,14 @@
               <span>📁 Processos cadastrados com o CNPJ ${item.cnpjFormatado}:</span>
             </div>
             <div style="display:flex; flex-direction:column; gap:6px;">
-              ${item.processos.map(p => `
+              ${item.processos.map(p => {
+                const pInad = _isProcInadimplente(p);
+                return `
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); padding:6px 12px; border-radius:6px; font-size:12px;">
-                  <div style="display:flex; align-items:center; gap:10px;">
+                  <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                     <span style="font-family:monospace; font-weight:700; color:#f8fafc;">${p.numero || 'Sem número'}</span>
                     <span style="background:rgba(56,189,248,0.15); color:#7dd3fc; padding:2px 6px; border-radius:4px; font-size:10.5px; font-weight:600;">${p.prefixo || 'CAM'}</span>
+                    <span style="padding:2px 7px; border-radius:4px; font-size:10.5px; font-weight:800; ${pInad ? 'background:rgba(239,68,68,0.18); color:#fca5a5; border:1px solid rgba(239,68,68,0.5);' : 'background:rgba(34,197,94,0.15); color:#86efac; border:1px solid rgba(34,197,94,0.4);'}">${pInad ? '⚠️ Inadimplente' : '🟢 Regular'}</span>
                     <span style="color:#cbd5e1;">${p.objeto || '—'}</span>
                   </div>
                   <div style="display:flex; align-items:center; gap:8px;">
@@ -516,7 +584,8 @@
                     <button type="button" onclick="editarProcesso('${p.id}')" style="background:#10b981; color:#fff; border:none; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:700; cursor:pointer;" title="Abrir formulário de edição deste processo">Editar</button>
                   </div>
                 </div>
-              `).join('')}
+              `;
+              }).join('')}
             </div>
           </td>
         </tr>
@@ -644,33 +713,38 @@
     const todosProcs = window.processosCache || (typeof state !== 'undefined' && state ? state.processos : []) || [];
     const afetados = todosProcs.filter(p => String(p.cnpj || '').replace(/\D/g, '') === cnpjLimpo);
 
-    afetados.forEach(p => {
-      p.interessado = novoNome;
-      p.entidade = novoNome;
-    });
-
-    item.entidade = novoNome;
     _edicoesAtivas.delete(cnpjLimpo);
-
-    if (typeof salvarProcessos === 'function') {
-      salvarProcessos(todosProcs);
-    }
-
     salvarAuditoriaCNPJ(cnpjLimpo, 'Nome Editado');
 
-    afetados.forEach(p => {
+    const promessasNome = afetados.map(p => {
       if (p.id && !String(p.id).startsWith('temp-') && typeof atualizarProcesso === 'function') {
-        atualizarProcesso(p.id, {
-          interessado: novoNome
-        }).catch(err => console.warn('Erro ao atualizar interessado remoto:', p.id, err));
+        return atualizarProcesso(p.id, {
+          interessado: novoNome,
+          entidade: novoNome
+        }).catch(err => {
+          console.warn('Erro ao atualizar interessado remoto:', p.id, err);
+          return { _falhou: true };
+        });
       }
+      p.interessado = novoNome;
+      p.entidade = novoNome;
+      return Promise.resolve();
     });
 
+    carregarCnpjsInadimplentes();
+    const resNome = await Promise.all(promessasNome);
+    const falhasNome = resNome.filter(r => r && r._falhou);
+
     if (typeof toast === 'function') {
-      toast(`✅ Nome atualizado para "${novoNome}" em ${afetados.length} processo(s)!`, 'success');
+      if (falhasNome.length > 0) {
+        toast(`⚠️ ${falhasNome.length} de ${afetados.length} processo(s) falharam ao salvar o nome na planilha.`, 'warning');
+      } else {
+        toast(`✅ Nome atualizado para "${novoNome}" em ${afetados.length} processo(s)!`, 'success');
+      }
     }
 
     carregarCnpjsInadimplentes();
+    if (typeof window.renderProcessos === 'function') window.renderProcessos();
   }
   window.salvarEdicaoEntidadeCNPJ = salvarEdicaoEntidadeCNPJ;
 
@@ -703,26 +777,34 @@
     const todosProcs = window.processosCache || (typeof state !== 'undefined' && state ? state.processos : []) || [];
     const afetados = todosProcs.filter(p => String(p.cnpj || '').replace(/\D/g, '') === cnpjLimpo);
 
-    afetados.forEach(p => {
-      p.cnpj = fmtNovo;
-    });
-
-    if (typeof salvarProcessos === 'function') {
-      salvarProcessos(todosProcs);
-    }
-
     salvarAuditoriaCNPJ(novoLimpo, 'CNPJ Alterado');
 
-    afetados.forEach(p => {
+    const promessasCnpj = afetados.map(p => {
       if (p.id && !String(p.id).startsWith('temp-') && typeof atualizarProcesso === 'function') {
-        atualizarProcesso(p.id, {
+        return atualizarProcesso(p.id, {
           cnpj: fmtNovo
-        }).catch(err => console.warn('Erro ao atualizar cnpj remoto:', p.id, err));
+        }).catch(err => {
+          console.warn('Erro ao atualizar cnpj remoto:', p.id, err);
+          return { _falhou: true };
+        });
       }
+      p.cnpj = fmtNovo;
+      return Promise.resolve();
     });
 
-    if (typeof toast === 'function') toast(`CNPJ atualizado para ${fmtNovo} em ${afetados.length} processo(s)!`, 'success');
     carregarCnpjsInadimplentes();
+    const resCnpj = await Promise.all(promessasCnpj);
+    const falhasCnpj = resCnpj.filter(r => r && r._falhou);
+
+    if (typeof toast === 'function') {
+      if (falhasCnpj.length > 0) {
+        toast(`⚠️ ${falhasCnpj.length} de ${afetados.length} processo(s) falharam ao salvar o CNPJ na planilha.`, 'warning');
+      } else {
+        toast(`CNPJ atualizado para ${fmtNovo} em ${afetados.length} processo(s)!`, 'success');
+      }
+    }
+    carregarCnpjsInadimplentes();
+    if (typeof window.renderProcessos === 'function') window.renderProcessos();
   }
   window.editarCNPJVinculado = editarCNPJVinculado;
 
@@ -858,7 +940,7 @@
     const dadosReceita = _dadosReceitaCache[cnpjLimpo];
     let nomeSugerido = nomePreenchido || (dadosReceita && dadosReceita.razao_social ? dadosReceita.razao_social : nomeAtual);
 
-    let opcPadrao = opcaoInicial || 'ambos';
+    let opcPadrao = opcaoInicial || 'status';
 
     fecharModalAcaoCNPJ();
 
@@ -1043,28 +1125,31 @@
     const alterouStatus = (opcao === 'status' || opcao === 'ambos');
     const alterouNome = (opcao === 'nome' || opcao === 'ambos') && !!novoNome;
 
+    // Monta payloads e sincroniza com o servidor (atualizarProcesso faz mescla completa + rollback seguro se falhar)
+    const promessasRemotas = [];
     afetados.forEach(p => {
+      const payload = {};
       if (alterouStatus) {
-        p.inadimplente = statusStr;
-        p.CONTAS = statusStr;
-        p.INADIMPLENTE = statusStr;
+        payload.inadimplente = statusStr;
+        payload.CONTAS = statusStr;
+        payload.INADIMPLENTE = statusStr;
       }
       if (alterouNome) {
-        p.interessado = novoNome;
-        p.entidade = novoNome;
+        payload.interessado = novoNome;
+        payload.entidade = novoNome;
+      }
+
+      if (p.id && !String(p.id).startsWith('temp-') && typeof atualizarProcesso === 'function') {
+        promessasRemotas.push(
+          atualizarProcesso(p.id, payload).catch(err => {
+            console.warn('Erro ao atualizar processo remoto:', p.id, err);
+            return { _falhou: true, id: p.id, err };
+          })
+        );
+      } else {
+        Object.assign(p, payload);
       }
     });
-
-    if (alterouStatus && itemDist) {
-      itemDist.inadimplente = novoStatusInadimplente;
-    }
-    if (alterouNome && itemDist) {
-      itemDist.entidade = novoNome;
-    }
-
-    if (typeof salvarProcessos === 'function') {
-      salvarProcessos(todosProcs);
-    }
 
     // Salva auditoria com data, hora e login (manda para o início da fila)
     let descAuditoria = 'Atualizado';
@@ -1077,23 +1162,16 @@
     }
     salvarAuditoriaCNPJ(cnpjLimpo, descAuditoria);
 
-    // Sincronização remota via API
-    afetados.forEach(p => {
-      if (p.id && !String(p.id).startsWith('temp-') && typeof atualizarProcesso === 'function') {
-        const payload = {};
-        if (alterouStatus) {
-          payload.inadimplente = statusStr;
-          payload.CONTAS = statusStr;
-        }
-        if (alterouNome) {
-          payload.interessado = novoNome;
-        }
-        atualizarProcesso(p.id, payload).catch(err => console.warn('Erro ao atualizar processo remoto:', p.id, err));
-      }
-    });
+    // Atualiza tela imediatamente
+    carregarCnpjsInadimplentes();
+
+    const resultados = await Promise.all(promessasRemotas);
+    const falhas = resultados.filter(r => r && r._falhou);
 
     if (typeof toast === 'function') {
-      if (alterouStatus && alterouNome) {
+      if (falhas.length > 0) {
+        toast(`⚠️ ${falhas.length} de ${afetados.length} processo(s) falharam ao gravar na planilha. Verifique sua conexão e tente novamente.`, 'warning');
+      } else if (alterouStatus && alterouNome) {
         toast(`✅ Status e Nome atualizados com sucesso em ${afetados.length} processo(s)!`, 'success');
       } else if (alterouStatus) {
         const msg = novoStatusInadimplente
@@ -1106,6 +1184,9 @@
     }
 
     carregarCnpjsInadimplentes();
+    if (typeof window.renderProcessos === 'function') {
+      window.renderProcessos();
+    }
   }
   window.executarAcaoCNPJ = executarAcaoCNPJ;
 

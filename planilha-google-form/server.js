@@ -567,37 +567,43 @@ function mapDataToRow(data, headers, originalRow = [], user = null) {
       val = data.tipo || data.TIPO;
     } else if (hLow === 'cam') {
       const c = (data.CAM !== undefined ? data.CAM : data.cam);
-      val = (c === '1' || c === 1 || c === true || String(c).toLowerCase() === 'sim') ? '1' : '0';
+      if (c !== undefined) {
+        val = (c === '1' || c === 1 || c === true || String(c).toLowerCase() === 'sim') ? '1' : '0';
+      }
     } else if (hLow === 'gab' || hLow.includes('gab-seduc') || hLow.includes('gabinete')) {
       const g = (data.GAB !== undefined ? data.GAB : (data['GAB-SEDUC'] !== undefined ? data['GAB-SEDUC'] : data.gab));
-      val = (g === '1' || g === 1 || g === true || String(g).toLowerCase() === 'sim') ? '1' : '0';
+      if (g !== undefined) {
+        val = (g === '1' || g === 1 || g === true || String(g).toLowerCase() === 'sim') ? '1' : '0';
+      }
     } else if (hLow === 'cc' || hLow.includes('casa civil')) {
       const cc = (data.CC !== undefined ? data.CC : (data['CASA CIVIL'] !== undefined ? data['CASA CIVIL'] : data.cc));
-      val = (cc === '1' || cc === 1 || cc === true || String(cc).toLowerCase() === 'sim') ? '1' : '0';
+      if (cc !== undefined) {
+        val = (cc === '1' || cc === 1 || cc === true || String(cc).toLowerCase() === 'sim') ? '1' : '0';
+      }
     } else if (hLow === 'ano') {
       val = data.ano || data.ANO;
     } else if (hLow.includes('agrupamento')) {
       val = data.agrupamento || data.AGRUPAMENTO;
     } else if (hLow.includes('auditorio') || hLow.includes('auditório')) {
-      val = data.tipoAuditorio || data.auditorio || data['TIPO AUDITORIO'] || '';
+      val = data.tipoAuditorio !== undefined ? data.tipoAuditorio : (data.auditorio !== undefined ? data.auditorio : data['TIPO AUDITORIO']);
     } else if (hLow === 'quadra') {
-      val = data.quadra || data.QUADRA || '';
+      val = data.quadra !== undefined ? data.quadra : data.QUADRA;
     } else if (hLow === 'patio' || hLow === 'pátio') {
-      val = data.patio || data.PATIO || '';
+      val = data.patio !== undefined ? data.patio : data.PATIO;
     } else if (hLow === 'refeitorio' || hLow === 'refeitório') {
-      val = data.refeitorio || data.REFEITORIO || '';
+      val = data.refeitorio !== undefined ? data.refeitorio : data.REFEITORIO;
     } else if (hLow === 'banheiros' || hLow === 'banheiro') {
-      val = data.banheiros || data.BANHEIROS || '';
+      val = data.banheiros !== undefined ? data.banheiros : data.BANHEIROS;
     } else if (hLow === 'oficio' || hLow === 'ofício') {
-      val = data.oficio || data.oficioNumero || data.OFICIO || '';
+      val = data.oficio !== undefined ? data.oficio : (data.oficioNumero !== undefined ? data.oficioNumero : data.OFICIO);
     } else if (hLow.includes('metragem')) {
-      val = data.metragem || data.metragemM2 || data['METRAGEM (M²)'] || '';
+      val = data.metragem !== undefined ? data.metragem : (data.metragemM2 !== undefined ? data.metragemM2 : data['METRAGEM (M²)']);
     } else if (hLow.includes('detalhamento')) {
-      val = data.detalhamentoItens || data['DETALHAMENTO ITENS'] || '';
+      val = data.detalhamentoItens !== undefined ? data.detalhamentoItens : data['DETALHAMENTO ITENS'];
     } else if (hLow.includes('demais')) {
-      val = data.demaisObservacoes || data['DEMAIS OBSERVACOES'] || '';
+      val = data.demaisObservacoes !== undefined ? data.demaisObservacoes : data['DEMAIS OBSERVACOES'];
     } else if (hLow.includes('cnpj')) {
-      val = data.cnpj !== undefined ? data.cnpj : (data.CNPJ !== undefined ? data.CNPJ : '');
+      val = data.cnpj !== undefined ? data.cnpj : (data.CNPJ !== undefined ? data.CNPJ : undefined);
     } else if (hLow.includes('executivo')) {
       const exVal = data.executivo !== undefined ? data.executivo : (data.EXECUTIVO !== undefined ? data.EXECUTIVO : undefined);
       if (exVal !== undefined && String(exVal).trim() !== '') {
@@ -616,9 +622,17 @@ function mapDataToRow(data, headers, originalRow = [], user = null) {
         val = (originalRow && originalRow[i]) ? String(originalRow[i]).trim() : "";
       }
     } else if (hLow.includes('analista')) {
-      val = data.analista !== undefined ? data.analista : (data.ANALISTA !== undefined ? data.ANALISTA : '');
+      val = data.analista !== undefined ? data.analista : (data.ANALISTA !== undefined ? data.ANALISTA : undefined);
     } else if (hLow === 'escala' || hLow.includes('escala') || hLow === 'escola') {
-      val = (data.escala !== undefined && data.escala !== null && data.escala !== '') ? String(data.escala).trim() : ((data.ESCALA !== undefined && data.ESCALA !== null && data.ESCALA !== '') ? String(data.ESCALA).trim() : '0');
+      if (data.escala !== undefined && data.escala !== null && data.escala !== '') {
+        val = String(data.escala).trim();
+      } else if (data.ESCALA !== undefined && data.ESCALA !== null && data.ESCALA !== '') {
+        val = String(data.ESCALA).trim();
+      } else if (originalRow && originalRow[i] !== undefined && String(originalRow[i]).trim() !== '') {
+        val = String(originalRow[i]).trim();
+      } else {
+        val = '0';
+      }
     } else if (hLow === 'contas' || hLow.includes('inadimpl')) {
       const inad = data.inadimplente !== undefined ? data.inadimplente : (data.CONTAS !== undefined ? data.CONTAS : (data.INADIMPLENTE !== undefined ? data.INADIMPLENTE : undefined));
       if (inad !== undefined && inad !== null) {
@@ -631,7 +645,7 @@ function mapDataToRow(data, headers, originalRow = [], user = null) {
     }
 
     if (hLow.includes('contato')) {
-      if (Array.isArray(data.contatos) && data.contatos.length > 0) {
+      if (Array.isArray(data.contatos)) {
         val = data.contatos.map(c => {
           const tel = c.whatsapp || c.telefone;
           if (c.detalhes && tel) return `${c.detalhes.trim()} - ${tel.trim()}`;
@@ -639,10 +653,8 @@ function mapDataToRow(data, headers, originalRow = [], user = null) {
         }).filter(Boolean).join('; ');
       } else if (typeof data.contatos === 'string') {
         val = data.contatos;
-      } else if (data.CONTATO) {
+      } else if (data.CONTATO !== undefined) {
         val = data.CONTATO;
-      } else {
-        val = "";
       }
     }
 

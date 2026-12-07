@@ -307,6 +307,8 @@ window.formatarDataParaApp = formatarDataParaApp;
     escala: row['ESCALA'] !== undefined && row['ESCALA'] !== null ? String(row['ESCALA']).trim() : (row.escala !== undefined ? String(row.escala).trim() : (row['escola'] !== undefined && row['escola'] !== null ? String(row['escola']).trim() : (row.ESCOLA !== undefined ? String(row.ESCOLA).trim() : ''))),
     analista: String(row['ANALISTA'] || row['Analista'] || row.analista || '').trim(),
     inadimplente: (row['CONTAS'] === '1' || row['CONTAS'] === 1 || String(row['CONTAS']).trim() === '1' || row['INADIMPLENTE'] === '1' || row['INADIMPLENTE'] === 1 || row.inadimplente === '1' || row.inadimplente === 1) ? '1' : '0',
+    CONTAS: (row['CONTAS'] === '1' || row['CONTAS'] === 1 || String(row['CONTAS']).trim() === '1' || row['INADIMPLENTE'] === '1' || row['INADIMPLENTE'] === 1 || row.inadimplente === '1' || row.inadimplente === 1) ? '1' : '0',
+    INADIMPLENTE: (row['CONTAS'] === '1' || row['CONTAS'] === 1 || String(row['CONTAS']).trim() === '1' || row['INADIMPLENTE'] === '1' || row['INADIMPLENTE'] === 1 || row.inadimplente === '1' || row.inadimplente === 1) ? '1' : '0',
     ultimaEdicao: row['ULTIMA EDICAO LOGIN'] || row['ULTIMA EDICAO'] || row['ultima edicao'] || row['Última edição'] || '',
     dataHoraEdicao: row['DATA/HORA EDICAO'] || row['data/hora edicao'] || row['data/hora edição'] || '',
     alerta: String(alertaStr || '').trim(),
@@ -528,31 +530,46 @@ async function adicionarProcesso(dados) {
 }
 
 async function atualizarProcesso(id, dados) {
-  const payload = mapToSheet(dados);
-
   // Backup do estado anterior para reverter caso o envio à planilha falhe
   const idx = window.processosCache.findIndex(p => p.id === id);
   const backupAnterior = idx !== -1 ? { ...window.processosCache[idx] } : null;
 
+  // Mescla dados parciais com o registro completo em cache para nunca zerar campos não enviados (ex: CNPJ, CONTAS, analista, escala)
+  const dadosCompletos = backupAnterior ? { ...backupAnterior, ...dados } : { ...dados };
+
+  // Determina o status de inadimplência priorizando o valor explicitamente enviado; caso contrário preserva o anterior
+  const rawInad = (dados.inadimplente !== undefined) ? dados.inadimplente
+    : (dados.CONTAS !== undefined) ? dados.CONTAS
+    : (dados.INADIMPLENTE !== undefined) ? dados.INADIMPLENTE
+    : (backupAnterior ? (backupAnterior.inadimplente !== undefined ? backupAnterior.inadimplente : (backupAnterior.CONTAS !== undefined ? backupAnterior.CONTAS : '0')) : '0');
+  const inadStr = (rawInad === '1' || rawInad === 1 || rawInad === true || String(rawInad).trim() === '1') ? '1' : '0';
+
+  dadosCompletos.inadimplente = inadStr;
+  dadosCompletos.CONTAS = inadStr;
+  dadosCompletos.INADIMPLENTE = inadStr;
+
+  const payload = mapToSheet(dadosCompletos);
+
   // Atualização otimista na memória para feedback instantâneo
-  if (idx !== -1) window.processosCache[idx] = { ...window.processosCache[idx], ...dados };
+  if (idx !== -1) window.processosCache[idx] = { ...dadosCompletos };
 
   try {
     const res = await fetch(API_BASE + `/api/registros/${id}`, {
       method: 'PUT',
       headers: getHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify({ 
-        ...dados, 
-        cnpj: dados.cnpj || '',
-        CNPJ: dados.cnpj || '',
-        analista: dados.analista || '',
-        ANALISTA: dados.analista || '',
-        escala: dados.escala !== undefined ? String(dados.escala).trim() : '',
-        ESCALA: dados.escala !== undefined ? String(dados.escala).trim() : '',
-        inadimplente: (dados.inadimplente === '1' || dados.inadimplente === 1 || dados.inadimplente === true || dados.CONTAS === '1') ? '1' : '0',
-        CONTAS: (dados.inadimplente === '1' || dados.inadimplente === 1 || dados.inadimplente === true || dados.CONTAS === '1') ? '1' : '0',
-        DIGITO: dados.digito || dados.DIGITO || '', 
-        'DÍGITO': dados.digito || dados.DIGITO || '' 
+      body: JSON.stringify({
+        ...dadosCompletos,
+        cnpj: dadosCompletos.cnpj || '',
+        CNPJ: dadosCompletos.cnpj || '',
+        analista: dadosCompletos.analista || '',
+        ANALISTA: dadosCompletos.analista || '',
+        escala: dadosCompletos.escala !== undefined ? String(dadosCompletos.escala).trim() : '',
+        ESCALA: dadosCompletos.escala !== undefined ? String(dadosCompletos.escala).trim() : '',
+        inadimplente: inadStr,
+        CONTAS: inadStr,
+        INADIMPLENTE: inadStr,
+        DIGITO: dadosCompletos.digito || dadosCompletos.DIGITO || '',
+        'DÍGITO': dadosCompletos.digito || dadosCompletos.DIGITO || ''
       })
     });
     if (!res.ok) {

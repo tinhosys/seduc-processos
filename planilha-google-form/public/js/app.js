@@ -701,6 +701,63 @@ function navegarFiltroEscala(direcao) {
 window.navegarFiltroEscala = navegarFiltroEscala;
 
 // ===== LÓGICA DE ADIMPLÊNCIA / INADIMPLÊNCIA (COLUNA AG) =====
+function isRegistroInadimplente(p) {
+  if (!p) return false;
+  const isOne = (v) => v === '1' || v === 1 || v === true || String(v || '').trim() === '1';
+  if (p.inadimplente !== undefined && p.inadimplente !== null && String(p.inadimplente).trim() !== '') {
+    return isOne(p.inadimplente);
+  }
+  if (p.CONTAS !== undefined && p.CONTAS !== null && String(p.CONTAS).trim() !== '') {
+    return isOne(p.CONTAS);
+  }
+  if (p.INADIMPLENTE !== undefined && p.INADIMPLENTE !== null && String(p.INADIMPLENTE).trim() !== '') {
+    return isOne(p.INADIMPLENTE);
+  }
+  return false;
+}
+window.isRegistroInadimplente = isRegistroInadimplente;
+
+async function sincronizarStatusInadimplenciaPorCNPJ(cnpjRaw, statusStr, excluirId) {
+  const limpo = String(cnpjRaw || '').replace(/\D/g, '');
+  if (limpo.length !== 14 || /^0+$/.test(limpo)) return 0;
+
+  const normStatus = (statusStr === '1' || statusStr === 1 || statusStr === true) ? '1' : '0';
+  const procs = window.processosCache || (typeof state !== 'undefined' && state ? state.processos : []);
+  if (!Array.isArray(procs)) return 0;
+
+  const outros = procs.filter(p => {
+    if (!p || (excluirId && p.id === excluirId)) return false;
+    const pCnpj = String(p.cnpj || '').replace(/\D/g, '');
+    if (pCnpj !== limpo) return false;
+    const atual = isRegistroInadimplente(p) ? '1' : '0';
+    return atual !== normStatus;
+  });
+
+  if (outros.length === 0) return 0;
+
+  const promessas = outros.map(p => {
+    if (p.id && !String(p.id).startsWith('temp-') && typeof atualizarProcesso === 'function') {
+      return atualizarProcesso(p.id, {
+        inadimplente: normStatus,
+        CONTAS: normStatus,
+        INADIMPLENTE: normStatus
+      }).catch(err => console.warn('[sincronizarStatusInadimplenciaPorCNPJ] Erro:', p.id, err));
+    } else {
+      p.inadimplente = normStatus;
+      p.CONTAS = normStatus;
+      p.INADIMPLENTE = normStatus;
+      return Promise.resolve();
+    }
+  });
+
+  await Promise.all(promessas);
+  if (typeof window.carregarCnpjsInadimplentes === 'function') {
+    window.carregarCnpjsInadimplentes();
+  }
+  return outros.length;
+}
+window.sincronizarStatusInadimplenciaPorCNPJ = sincronizarStatusInadimplenciaPorCNPJ;
+
 function atualizarVisualAdimplencia(inadimplente) {
   const lbl = document.getElementById('label-check-inadimplente');
   const chk = document.getElementById('form-check-inadimplente');
@@ -729,7 +786,9 @@ window.atualizarVisualAdimplencia = atualizarVisualAdimplencia;
 function aoAlternarCheckInadimplente(checked) {
   atualizarVisualAdimplencia(checked);
   if (checked) {
-    mostrarAvisoEnormeInadimplente();
+    const cnpjForm = document.getElementById('form-cnpj')?.value || '';
+    const entForm = document.getElementById('form-interessado')?.value || '';
+    mostrarAvisoEnormeInadimplente(cnpjForm, entForm, 'form');
   }
 }
 window.aoAlternarCheckInadimplente = aoAlternarCheckInadimplente;
@@ -762,7 +821,9 @@ window.atualizarVisualAdimplenciaPopup = atualizarVisualAdimplenciaPopup;
 function aoAlternarCheckInadimplentePopup(checked) {
   atualizarVisualAdimplenciaPopup(checked);
   if (checked) {
-    mostrarAvisoEnormeInadimplente();
+    const cnpjPopup = document.getElementById('popup-novo-cnpj')?.value || '';
+    const entPopup = document.getElementById('popup-novo-interessado')?.value || '';
+    mostrarAvisoEnormeInadimplente(cnpjPopup, entPopup, 'popup');
   }
 }
 window.aoAlternarCheckInadimplentePopup = aoAlternarCheckInadimplentePopup;
@@ -796,7 +857,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 let _ultimoAvisoEnormeTimestamp = 0;
-function mostrarAvisoEnormeInadimplente(cnpjInfo, entidadeInfo) {
+function mostrarAvisoEnormeInadimplente(cnpjInfo, entidadeInfo, contexto) {
   const agora = Date.now();
   if (agora - _ultimoAvisoEnormeTimestamp < 2500) {
     return; // Evita disparos duplicados ou em sequência rápida
@@ -806,14 +867,31 @@ function mostrarAvisoEnormeInadimplente(cnpjInfo, entidadeInfo) {
   const overlay = document.getElementById('aviso-enorme-inadimplente');
   if (!overlay) return;
 
-  // Preenche CNPJ (marcação amarela)
+  // Detecta contexto de forma estrita para NUNCA puxar CNPJ/Escola residual de outro formulário
+  const modalPopupEl = document.getElementById('modal-popup-novo-processo');
+  const popupVisivel = !!(modalPopupEl && modalPopupEl.style.display !== 'none' && modalPopupEl.offsetParent !== null);
+  const ctx = contexto || (popupVisivel ? 'popup' : 'form');
+
+  // Preenche CNPJ (marcação amarela) estritamente do contexto atual ou dos argumentos explícitos
   const elCnpj = document.getElementById('aviso-inadimplente-cnpj');
-  const cnpjVal = cnpjInfo || 
-    (document.getElementById('popup-novo-cnpj') ? document.getElementById('popup-novo-cnpj').value : '') ||
-    (document.getElementById('form-cnpj') ? document.getElementById('form-cnpj').value : '');
+  let cnpjVal = (cnpjInfo !== undefined && cnpjInfo !== null) ? String(cnpjInfo).trim() : '';
+  if (!cnpjVal) {
+    if (ctx === 'popup') {
+      cnpjVal = document.getElementById('popup-novo-cnpj')?.value || '';
+    } else if (ctx === 'form') {
+      cnpjVal = document.getElementById('form-cnpj')?.value || '';
+    }
+  }
+
+  const cnpjLimpoVal = String(cnpjVal || '').replace(/\D/g, '');
   if (elCnpj) {
     if (cnpjVal) {
-      const cnpjFmt = (typeof formatCNPJ === 'function') ? formatCNPJ(cnpjVal) : cnpjVal;
+      let cnpjFmt = cnpjVal;
+      if (cnpjLimpoVal.length === 14) {
+        if (typeof formatarCNPJ === 'function') cnpjFmt = formatarCNPJ(cnpjLimpoVal);
+        else if (typeof formatCNPJ === 'function') cnpjFmt = formatCNPJ(cnpjLimpoVal);
+        else cnpjFmt = cnpjLimpoVal.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
+      }
       elCnpj.textContent = 'CNPJ: ' + cnpjFmt;
       elCnpj.style.display = 'inline-block';
     } else {
@@ -821,11 +899,24 @@ function mostrarAvisoEnormeInadimplente(cnpjInfo, entidadeInfo) {
     }
   }
 
-  // Preenche Nome da Escola / Entidade (marcação verde)
+  // Preenche Nome da Escola / Entidade (marcação verde) estritamente do contexto atual ou da base pelo CNPJ
   const elEntidade = document.getElementById('aviso-inadimplente-entidade');
-  const entidadeVal = entidadeInfo ||
-    (document.getElementById('popup-novo-interessado') ? document.getElementById('popup-novo-interessado').value : '') ||
-    (document.getElementById('form-interessado') ? document.getElementById('form-interessado').value : '');
+  let entidadeVal = (entidadeInfo !== undefined && entidadeInfo !== null) ? String(entidadeInfo).trim() : '';
+  if (!entidadeVal) {
+    if (ctx === 'popup') {
+      entidadeVal = document.getElementById('popup-novo-interessado')?.value || '';
+    } else if (ctx === 'form') {
+      entidadeVal = document.getElementById('form-interessado')?.value || '';
+    }
+  }
+  if (!entidadeVal && cnpjLimpoVal.length === 14) {
+    const procs = window.processosCache || (typeof state !== 'undefined' && state ? state.processos : []);
+    if (Array.isArray(procs)) {
+      const refProc = procs.find(p => String(p.cnpj || '').replace(/\D/g, '') === cnpjLimpoVal && (p.interessado || p.entidade));
+      if (refProc) entidadeVal = String(refProc.interessado || refProc.entidade || '').trim();
+    }
+  }
+
   if (elEntidade) {
     if (entidadeVal) {
       elEntidade.textContent = entidadeVal;
@@ -840,16 +931,19 @@ function mostrarAvisoEnormeInadimplente(cnpjInfo, entidadeInfo) {
   if (_timerAvisoInadimplente) clearTimeout(_timerAvisoInadimplente);
   if (_intervalAvisoInadimplente) clearInterval(_intervalAvisoInadimplente);
 
-  const chk = document.getElementById('form-check-inadimplente');
-  if (chk) chk.checked = true;
-  if (typeof atualizarVisualAdimplencia === 'function') {
-    atualizarVisualAdimplencia(true);
-  }
-
-  const chkPopup = document.getElementById('popup-novo-check-inadimplente');
-  if (chkPopup) chkPopup.checked = true;
-  if (typeof atualizarVisualAdimplenciaPopup === 'function') {
-    atualizarVisualAdimplenciaPopup(true);
+  // Marca apenas o checkbox pertencente ao contexto ativo (NUNCA altera formulários em 'detalhe')
+  if (ctx === 'form') {
+    const chk = document.getElementById('form-check-inadimplente');
+    if (chk) chk.checked = true;
+    if (typeof atualizarVisualAdimplencia === 'function') {
+      atualizarVisualAdimplencia(true);
+    }
+  } else if (ctx === 'popup') {
+    const chkPopup = document.getElementById('popup-novo-check-inadimplente');
+    if (chkPopup) chkPopup.checked = true;
+    if (typeof atualizarVisualAdimplenciaPopup === 'function') {
+      atualizarVisualAdimplenciaPopup(true);
+    }
   }
 
   let segundosRestantes = 15;
@@ -894,16 +988,20 @@ function verificarInadimplenciaPopupNovo() {
   }
 
   const limpoCnpj = String(cnpjVal || '').replace(/\D/g, '');
-  if (limpoCnpj.length === 14) {
+  if (limpoCnpj.length === 14 && !/^0+$/.test(limpoCnpj)) {
     const isInad = verificarCNPJInadimplenteHistorico(limpoCnpj);
     if (isInad) {
       if (chkInad) chkInad.checked = true;
       atualizarVisualAdimplenciaPopup(true);
       if (limpoCnpj !== _ultimoCNPJChecadoPopup) {
         _ultimoCNPJChecadoPopup = limpoCnpj;
-        mostrarAvisoEnormeInadimplente(limpoCnpj, interessadoVal);
+        mostrarAvisoEnormeInadimplente(limpoCnpj, interessadoVal, 'popup');
       }
       return true;
+    } else if (limpoCnpj !== _ultimoCNPJChecadoPopup) {
+      _ultimoCNPJChecadoPopup = limpoCnpj;
+      if (chkInad) chkInad.checked = false;
+      atualizarVisualAdimplenciaPopup(false);
     }
   }
   return false;
@@ -912,12 +1010,12 @@ window.verificarInadimplenciaPopupNovo = verificarInadimplenciaPopupNovo;
 
 // Checagem imediata em tempo real no ato de cadastro e de verificacao de qualquer campo desse registro (Imagem 5)
 document.addEventListener('input', function(e) {
-  if (e.target && e.target.closest('#modal-popup-novo-processo')) {
+  if (e.target && e.target.closest('#modal-popup-novo-processo') && e.target.id !== 'popup-novo-check-inadimplente') {
     verificarInadimplenciaPopupNovo();
   }
 });
 document.addEventListener('change', function(e) {
-  if (e.target && e.target.closest('#modal-popup-novo-processo')) {
+  if (e.target && e.target.closest('#modal-popup-novo-processo') && e.target.id !== 'popup-novo-check-inadimplente') {
     verificarInadimplenciaPopupNovo();
   }
 });
@@ -932,8 +1030,7 @@ function verificarCNPJInadimplenteHistorico(cnpjDigitado) {
 
   return procs.some(p => {
     const pCnpj = String(p.cnpj || '').replace(/\D/g, '');
-    const pInad = (p.inadimplente === '1' || p.inadimplente === 1 || p.inadimplente === true || p.CONTAS === '1' || p.CONTAS === 1);
-    return pCnpj === limpo && pInad;
+    return pCnpj === limpo && isRegistroInadimplente(p);
   });
 }
 window.verificarCNPJInadimplenteHistorico = verificarCNPJInadimplenteHistorico;
@@ -941,10 +1038,13 @@ window.verificarCNPJInadimplenteHistorico = verificarCNPJInadimplenteHistorico;
 let _ultimoCNPJChecadoAviso = '';
 function aoDigitarCNPJFormulario(val) {
   const limpo = String(val || '').replace(/\D/g, '');
-  if (limpo.length === 14 && limpo !== _ultimoCNPJChecadoAviso) {
+  if (limpo.length === 14 && !/^0+$/.test(limpo) && limpo !== _ultimoCNPJChecadoAviso) {
+    _ultimoCNPJChecadoAviso = limpo;
     if (verificarCNPJInadimplenteHistorico(limpo)) {
-      _ultimoCNPJChecadoAviso = limpo;
-      mostrarAvisoEnormeInadimplente();
+      const entForm = document.getElementById('form-interessado')?.value || '';
+      mostrarAvisoEnormeInadimplente(limpo, entForm, 'form');
+    } else {
+      atualizarVisualAdimplencia(false);
     }
   }
 }
@@ -952,10 +1052,13 @@ window.aoDigitarCNPJFormulario = aoDigitarCNPJFormulario;
 
 function aoSairCNPJFormulario(val) {
   const limpo = String(val || '').replace(/\D/g, '');
-  if (limpo.length === 14 && limpo !== _ultimoCNPJChecadoAviso) {
+  if (limpo.length === 14 && !/^0+$/.test(limpo) && limpo !== _ultimoCNPJChecadoAviso) {
+    _ultimoCNPJChecadoAviso = limpo;
     if (verificarCNPJInadimplenteHistorico(limpo)) {
-      _ultimoCNPJChecadoAviso = limpo;
-      mostrarAvisoEnormeInadimplente();
+      const entForm = document.getElementById('form-interessado')?.value || '';
+      mostrarAvisoEnormeInadimplente(limpo, entForm, 'form');
+    } else {
+      atualizarVisualAdimplencia(false);
     }
   }
 }
@@ -964,10 +1067,13 @@ window.aoSairCNPJFormulario = aoSairCNPJFormulario;
 let _ultimoCNPJChecadoPopup = '';
 function aoDigitarCNPJPopup(val) {
   const limpo = String(val || '').replace(/\D/g, '');
-  if (limpo.length === 14 && limpo !== _ultimoCNPJChecadoPopup) {
+  if (limpo.length === 14 && !/^0+$/.test(limpo) && limpo !== _ultimoCNPJChecadoPopup) {
+    _ultimoCNPJChecadoPopup = limpo;
     if (verificarCNPJInadimplenteHistorico(limpo)) {
-      _ultimoCNPJChecadoPopup = limpo;
-      mostrarAvisoEnormeInadimplente();
+      const entPopup = document.getElementById('popup-novo-interessado')?.value || '';
+      mostrarAvisoEnormeInadimplente(limpo, entPopup, 'popup');
+    } else {
+      atualizarVisualAdimplenciaPopup(false);
     }
   }
 }
@@ -975,10 +1081,13 @@ window.aoDigitarCNPJPopup = aoDigitarCNPJPopup;
 
 function aoSairCNPJPopup(val) {
   const limpo = String(val || '').replace(/\D/g, '');
-  if (limpo.length === 14 && limpo !== _ultimoCNPJChecadoPopup) {
+  if (limpo.length === 14 && !/^0+$/.test(limpo) && limpo !== _ultimoCNPJChecadoPopup) {
+    _ultimoCNPJChecadoPopup = limpo;
     if (verificarCNPJInadimplenteHistorico(limpo)) {
-      _ultimoCNPJChecadoPopup = limpo;
-      mostrarAvisoEnormeInadimplente();
+      const entPopup = document.getElementById('popup-novo-interessado')?.value || '';
+      mostrarAvisoEnormeInadimplente(limpo, entPopup, 'popup');
+    } else {
+      atualizarVisualAdimplenciaPopup(false);
     }
   }
 }
@@ -988,7 +1097,7 @@ window.aoSairCNPJPopup = aoSairCNPJPopup;
 // SEDUC PROCESSOS — SISTEMA DE GESTÃO E ANÁLISE TÉCNICA
 // Versão do Sistema: v1.139
 // ============================================================
-window.APP_VERSION = 'v1.168';
+window.APP_VERSION = 'v1.169';
 
 // ---- GRAPHITE FORM HELPERS & SINCRONIZACAO (IMAGENS 2 E 3) ----
 function formatarMoedaBR(val) {
@@ -1067,7 +1176,7 @@ window.atualizarBadgeAnoForm = function(val) {
 };
 
 function sincronizarVersaoSiscam() {
-  const v = window.APP_VERSION || 'v1.168';
+  const v = window.APP_VERSION || 'v1.169';
   document.querySelectorAll('#badge-versao-login, #badge-versao-topbar, .siscam-badge-versao, [data-app-version]').forEach(el => {
     if (el) {
       el.innerHTML = '<span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM ' + v + ' <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>';
@@ -3130,7 +3239,7 @@ function renderProcessos() {
         <div style="display:flex; flex-direction:column; gap:3px;">
           <span class="desktop-cell-view">${hl(p.interessado, busca) || '—'}</span>
           <span class="mobile-cell-view">${renderMobileCell('Interessado', p.interessado, 9)}</span>
-          ${(p.inadimplente === '1' || p.inadimplente === 1 || p.inadimplente === true || p.CONTAS === '1') ? `
+          ${(isRegistroInadimplente(p) || (p.cnpj && verificarCNPJInadimplenteHistorico(p.cnpj))) ? `
             <span style="display:inline-flex; align-items:center; gap:3px; background:rgba(239,68,68,0.18); border:1px solid #ef4444; color:#ef4444; font-size:9.5px; font-weight:800; padding:1px 6px; border-radius:4px; width:fit-content; text-transform:uppercase; letter-spacing:0.4px;" title="Entidade Inadimplente">
               ⚠️ Inadimplente
             </span>
@@ -3716,9 +3825,9 @@ function renderFormulario() {
     if (typeof fecharAvisoEnormeInadimplente === 'function') {
       fecharAvisoEnormeInadimplente();
     }
-    const isInad = (p.inadimplente === '1' || p.inadimplente === 1 || p.inadimplente === true || p.CONTAS === '1' || p.CONTAS === 1);
-    atualizarVisualAdimplencia(isInad);
     const _cLimpo = String(p.cnpj || '').replace(/\D/g, '');
+    const isInad = isRegistroInadimplente(p) || (!!_cLimpo && verificarCNPJInadimplenteHistorico(_cLimpo));
+    atualizarVisualAdimplencia(isInad);
     _ultimoCNPJChecadoAviso = _cLimpo;
     document.getElementById('form-objeto').value      = p.objeto      || '';
     const fValOf = document.getElementById('form-valorOf');
@@ -4203,9 +4312,14 @@ function salvarFormulario(e) {
   (async () => {
     try {
       if (state.editandoId) {
-        const res = await atualizarProcesso(state.editandoId, dados);
+        const idEditado = state.editandoId;
+        const res = await atualizarProcesso(idEditado, dados);
         if (res && res.sucesso === false) {
           throw new Error(res.erro || 'Falha ao gravar na planilha.');
+        }
+        // Mantém o status de adimplência/inadimplência sincronizado em todos os processos com o mesmo CNPJ
+        if (dados.cnpj && typeof sincronizarStatusInadimplenciaPorCNPJ === 'function') {
+          await sincronizarStatusInadimplenciaPorCNPJ(dados.cnpj, dados.inadimplente, res?.id || idEditado);
         }
         if (typeof exibirMensagemSiSCAM === 'function') {
           exibirMensagemSiSCAM('Processo atualizado e sincronizado com sucesso na Planilha Oficial!', { titulo: 'Gravação Concluída', tipo: 'sucesso' });
@@ -4217,6 +4331,10 @@ function salvarFormulario(e) {
         const res = await adicionarProcesso(dados);
         if (res && res.sucesso === false) {
           throw new Error(res.erro || 'Falha ao gravar na planilha.');
+        }
+        // Mantém o status de adimplência/inadimplência sincronizado em todos os processos com o mesmo CNPJ
+        if (dados.cnpj && typeof sincronizarStatusInadimplenciaPorCNPJ === 'function') {
+          await sincronizarStatusInadimplenciaPorCNPJ(dados.cnpj, dados.inadimplente, res?.id);
         }
         if (typeof exibirMensagemSiSCAM === 'function') {
           exibirMensagemSiSCAM('Novo processo cadastrado e salvo com sucesso na Planilha Oficial!', { titulo: 'Gravação Concluída', tipo: 'sucesso' });
@@ -4260,9 +4378,9 @@ function abrirDetalhe(id) {
   const p = buscarProcessoPorId(id);
   if (!p) return;
 
-  const isInad = (p.inadimplente === '1' || p.inadimplente === 1 || p.inadimplente === true || p.CONTAS === '1' || p.CONTAS === 1);
+  const isInad = isRegistroInadimplente(p);
   if (isInad || (p.cnpj && verificarCNPJInadimplenteHistorico(p.cnpj))) {
-    mostrarAvisoEnormeInadimplente();
+    mostrarAvisoEnormeInadimplente(p.cnpj || '', p.interessado || p.entidade || '', 'detalhe');
   }
 
   let contatosHtml = '';
@@ -4876,7 +4994,11 @@ function aplicarSugestaoCNPJPopup(cnpjFormatado) {
     const cLimpo = String(cnpjFormatado).replace(/\D/g, '');
     if (verificarCNPJInadimplenteHistorico(cLimpo)) {
       _ultimoCNPJChecadoPopup = cLimpo;
-      mostrarAvisoEnormeInadimplente();
+      const entPopup = document.getElementById('popup-novo-interessado')?.value || '';
+      mostrarAvisoEnormeInadimplente(cLimpo, entPopup, 'popup');
+    } else if (cLimpo.length === 14 && !/^0+$/.test(cLimpo)) {
+      _ultimoCNPJChecadoPopup = cLimpo;
+      atualizarVisualAdimplenciaPopup(false);
     }
     if (typeof consultarCNPJPopup === 'function') {
       consultarCNPJPopup(cnpjFormatado, false);
@@ -5365,13 +5487,19 @@ function onSelecionarSelectEntidadePopup(selEl) {
       const cLimpo = String(cnpjAplicado).replace(/\D/g, '');
       if (verificarCNPJInadimplenteHistorico(cLimpo)) {
         _ultimoCNPJChecadoPopup = cLimpo;
-        mostrarAvisoEnormeInadimplente();
+        const entPopup = val || document.getElementById('popup-novo-interessado')?.value || '';
+        mostrarAvisoEnormeInadimplente(cLimpo, entPopup, 'popup');
+      } else if (cLimpo.length === 14 && !/^0+$/.test(cLimpo)) {
+        _ultimoCNPJChecadoPopup = cLimpo;
+        atualizarVisualAdimplenciaPopup(false);
       }
       if (typeof consultarCNPJPopup === 'function') {
         consultarCNPJPopup(cnpjAplicado, true);
       }
     } else {
       inputCnpj.value = '';
+      _ultimoCNPJChecadoPopup = '';
+      atualizarVisualAdimplenciaPopup(false);
       if (typeof limparDadosReceitaPopup === 'function') {
         limparDadosReceitaPopup();
       }
@@ -5740,8 +5868,12 @@ async function salvarNovoProcessoPopup(e) {
   }
 
   try {
+    let novoProcSalvo = null;
     if (typeof adicionarProcesso === 'function') {
-      await adicionarProcesso(dados);
+      novoProcSalvo = await adicionarProcesso(dados);
+    }
+    if (dados.cnpj && typeof sincronizarStatusInadimplenciaPorCNPJ === 'function') {
+      await sincronizarStatusInadimplenciaPorCNPJ(dados.cnpj, dados.inadimplente, novoProcSalvo?.id);
     }
     if (typeof exibirMensagemSiSCAM === 'function') {
       exibirMensagemSiSCAM('Processo cadastrado e salvo com sucesso na Planilha Oficial!', { titulo: 'Gravação Concluída', tipo: 'sucesso' });
@@ -5794,10 +5926,15 @@ function mascaraCNPJInputPopup(el) {
     }
   }
 
-  if (rawDigits.length === 14) {
-    if (rawDigits !== _ultimoCNPJChecadoPopup && verificarCNPJInadimplenteHistorico(rawDigits)) {
+  if (rawDigits.length === 14 && !/^0+$/.test(rawDigits)) {
+    if (rawDigits !== _ultimoCNPJChecadoPopup) {
       _ultimoCNPJChecadoPopup = rawDigits;
-      mostrarAvisoEnormeInadimplente();
+      if (verificarCNPJInadimplenteHistorico(rawDigits)) {
+        const entPopup = document.getElementById('popup-novo-interessado')?.value || '';
+        mostrarAvisoEnormeInadimplente(rawDigits, entPopup, 'popup');
+      } else {
+        atualizarVisualAdimplenciaPopup(false);
+      }
     }
     consultarCNPJPopup(el.value, true);
   }
@@ -5812,9 +5949,14 @@ function autoPreencherCNPJPopup(el) {
   const digits = raw.replace(/\D/g, '');
 
   if (digits.length === 14 && !/^0+$/.test(digits)) {
-    if (digits !== _ultimoCNPJChecadoPopup && verificarCNPJInadimplenteHistorico(digits)) {
+    if (digits !== _ultimoCNPJChecadoPopup) {
       _ultimoCNPJChecadoPopup = digits;
-      mostrarAvisoEnormeInadimplente();
+      if (verificarCNPJInadimplenteHistorico(digits)) {
+        const entPopup = document.getElementById('popup-novo-interessado')?.value || '';
+        mostrarAvisoEnormeInadimplente(digits, entPopup, 'popup');
+      } else {
+        atualizarVisualAdimplenciaPopup(false);
+      }
     }
     consultarCNPJPopup(el.value.trim(), true);
     return;
@@ -6027,7 +6169,11 @@ async function consultarCNPJPopup(cnpjInput, silencioso) {
 
   if (verificarCNPJInadimplenteHistorico(cnpjLimpo)) {
     _ultimoCNPJChecadoPopup = cnpjLimpo;
-    mostrarAvisoEnormeInadimplente();
+    const entPopup = document.getElementById('popup-novo-interessado')?.value || '';
+    mostrarAvisoEnormeInadimplente(cnpjLimpo, entPopup, 'popup');
+  } else if (cnpjLimpo !== _ultimoCNPJChecadoPopup) {
+    _ultimoCNPJChecadoPopup = cnpjLimpo;
+    atualizarVisualAdimplenciaPopup(false);
   }
 
   const cnpjFmt = typeof formatarCNPJ === 'function' ? formatarCNPJ(cnpjLimpo) : cnpjLimpo;
