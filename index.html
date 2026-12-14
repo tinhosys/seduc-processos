@@ -20,7 +20,7 @@
     rel="stylesheet">
 
   <!-- CSS -->
-  <link rel="stylesheet" href="css/style.css?v=v1.169">
+  <link rel="stylesheet" href="css/style.css?v=v1.170">
 
   <!-- SheetJS (Excel) -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -803,130 +803,351 @@
 <body>
 
 <!-- ===================== TELA DE LOGIN ===================== -->
-<div id="login-overlay" style="
-  position:fixed; top:0; left:0; width:100%; height:100%; z-index:99999;
-  background: linear-gradient(135deg, #0a0f1e 0%, #0d1530 50%, #091025 100%);
-  display:flex; align-items:center; justify-content:center;
-  padding: 20px; box-sizing: border-box; overflow-y: auto;
-">
-  <div class="login-screen-card" style="
+<style>
+  #login-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 99999;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(14, 165, 233, 0.14) 0%, transparent 45%),
+      radial-gradient(circle at 80% 80%, rgba(3, 105, 161, 0.18) 0%, transparent 50%),
+      linear-gradient(145deg, #060d1c 0%, #0b182e 52%, #071123 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  .login-screen-card {
     position: relative;
     width: 100%;
-    max-width: 900px;
-    background: #1e293b;
-    border: 1.5px solid rgba(255, 255, 255, 0.12);
-    border-radius: 28px;
-    box-shadow: 0 25px 70px rgba(0,0,0,0.85), 0 0 35px rgba(56, 189, 248, 0.18);
-    padding: 18px;
-    box-sizing: border-box;
-    display: flex;
-    align-items: stretch;
-    justify-content: center;
-    gap: 16px;
+    max-width: 430px;
+    background: #ffffff;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 24px 60px rgba(2, 6, 23, 0.58),
+      0 8px 24px rgba(2, 6, 23, 0.35),
+      0 0 0 1px rgba(148, 163, 184, 0.12);
+    overflow: hidden;
     margin: auto;
-  ">
-    <!-- COLUNA ESQUERDA: FLYER DA CAM COM LINK DIRETO PARA WHATSAPP -->
-    <a href="https://wa.me/5569999064881?text=Ol%C3%A1%2C%20equipe%20da%20CAM!%20Preciso%20de%20suporte%20no%20SiSCAM." 
-       target="_blank" rel="noopener noreferrer" 
-       title="Precisa de ajuda? Clique para solicitar suporte da equipe da CAM pelo WhatsApp: (69) 99906-4881"
-       style="
-         display: flex; align-items: stretch; justify-content: center;
-         flex: 1.1 1 0; max-width: 450px; min-width: 280px; text-decoration: none;
-         border-radius: 20px; overflow: hidden;
-         box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-         transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
-         background: transparent;
-         cursor: pointer;
-       "
-       onmouseover="this.style.transform='translateY(-2px) scale(1.01)'; this.style.boxShadow='0 14px 35px rgba(0,0,0,0.6)';"
-       onmouseout="this.style.transform='none'; this.style.boxShadow='0 10px 30px rgba(0,0,0,0.4)';"
-    >
-      <img src="img/banner_suporte_cam.png?v=v1.169" alt="Suporte da equipe da CAM - WhatsApp (69) 99906-4881" 
-           style="width: 100%; height: 100%; object-fit: fill; display: block; border-radius: 20px;">
-    </a>
+    box-sizing: border-box;
+  }
 
-    <!-- COLUNA DIREITA: CARD DE LOGIN LIMPO E MODERNO -->
-    <div style="
-      background: #ffffff;
-      border-radius: 20px;
-      padding: 30px 28px;
-      width: 100%;
-      flex: 1 1 0;
-      max-width: 410px;
-      min-width: 280px;
-      box-shadow: 0 15px 40px rgba(0,0,0,0.25);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-sizing: border-box;
-      position: relative;
-    ">
+  .login-card-accent {
+    height: 5px;
+    width: 100%;
+    background: linear-gradient(90deg, #0369a1 0%, #0284c7 55%, #0ea5e9 100%);
+  }
+
+  .login-card-body {
+    padding: 34px 32px 26px;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+  }
+
+  .login-brand-header {
+    text-align: center;
+    margin-bottom: 26px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .login-brand-header img {
+    width: 100%;
+    max-width: 235px;
+    height: auto;
+    object-fit: contain;
+    display: inline-block;
+  }
+
+  .login-brand-subtitle {
+    margin: 10px 0 0;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.35px;
+  }
+
+  .login-field-group {
+    text-align: left;
+    margin-bottom: 16px;
+  }
+
+  .login-field-group--pin {
+    margin-bottom: 22px;
+  }
+
+  .login-field-label {
+    color: #334155;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 7px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+
+  .login-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .login-input-icon {
+    position: absolute;
+    left: 14px;
+    color: #94a3b8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    transition: color 0.2s ease;
+  }
+
+  .login-input-wrap:focus-within .login-input-icon {
+    color: #0284c7;
+  }
+
+  #login-overlay .login-input {
+    width: 100% !important;
+    height: auto !important;
+    padding: 13px 16px 13px 44px !important;
+    border-radius: 12px !important;
+    background: #f8fafc !important;
+    border: 1.5px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    font-size: 15px !important;
+    font-weight: 600 !important;
+    line-height: 1.4 !important;
+    outline: none !important;
+    box-sizing: border-box !important;
+    box-shadow: none !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
+  }
+
+  #login-overlay .login-input::placeholder {
+    color: #94a3b8 !important;
+    font-weight: 500 !important;
+    opacity: 1 !important;
+  }
+
+  #login-overlay .login-input:hover {
+    border-color: #94a3b8 !important;
+  }
+
+  #login-overlay .login-input:focus {
+    background: #ffffff !important;
+    border-color: #0284c7 !important;
+    box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.14) !important;
+  }
+
+  #login-overlay .login-input--pin {
+    font-size: 20px !important;
+    font-weight: 800 !important;
+    text-align: center !important;
+    letter-spacing: 10px !important;
+    padding: 11px 44px 11px 44px !important;
+  }
+
+  #login-overlay #btn-login.btn-login-tactile {
+    width: 100%;
+    padding: 13px 20px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    box-shadow: 0 8px 20px rgba(2, 132, 199, 0.28);
+    transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  }
+
+  #login-overlay #btn-login.btn-login-tactile:hover {
+    background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+    box-shadow: 0 10px 24px rgba(2, 132, 199, 0.36);
+    transform: translateY(-1px);
+  }
+
+  #login-overlay #btn-login.btn-login-tactile:active {
+    transform: translateY(1px) !important;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25) !important;
+  }
+
+  .login-card-footer {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .login-footer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .login-support-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #0f766e;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #f0fdfa;
+    border: 1px solid #ccfbf1;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .login-support-link:hover {
+    background: #ccfbf1;
+    border-color: #99f6e4;
+    color: #115e59;
+  }
+
+  .login-version-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #0369a1;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    user-select: none;
+  }
+
+  .login-institutional-note {
+    text-align: center;
+    font-size: 11px;
+    color: #94a3b8;
+    font-weight: 500;
+  }
+
+  .login-institutional-note a {
+    color: #64748b;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .login-institutional-note a:hover {
+    color: #0284c7;
+    text-decoration: underline;
+  }
+
+  @media (max-width: 480px) {
+    .login-card-body {
+      padding: 28px 22px 22px;
+    }
+    .login-footer-row {
+      justify-content: center;
+    }
+  }
+</style>
+
+<div id="login-overlay">
+  <div class="login-screen-card">
+    <div class="login-card-accent"></div>
+
+    <div class="login-card-body">
       <!-- LOGO CAM -->
-      <div style="text-align: center; margin-bottom: 18px;">
-        <img src="img/logo-cam-login.png?v=v1.169" alt="CAM - Coordenadoria de Articulação com os Municípios - SEDUC / RO"
-             style="width: 100%; max-width: 270px; height: auto; object-fit: contain; display: inline-block;">
+      <div class="login-brand-header">
+        <img src="img/logo-cam-login.png?v=v1.170" alt="CAM - Coordenadoria de Articulação com os Municípios - SEDUC / RO">
+        <p class="login-brand-subtitle">Sistema Integrado de Gestão • Acesso Restrito</p>
       </div>
 
       <!-- WHATSAPP DE ACESSO -->
-      <div style="text-align: left; margin-bottom: 14px;">
-        <label for="login-whatsapp" style="color: #1e293b; font-size: 12px; font-weight: 800; display: block; margin-bottom: 6px; letter-spacing: 0.4px; text-transform: uppercase;">
-          WHATSAPP DE ACESSO
+      <div class="login-field-group">
+        <label for="login-whatsapp" class="login-field-label">
+          WhatsApp de Acesso
         </label>
-        <input type="text" id="login-whatsapp" placeholder="(00) 0 0000-0000" autocomplete="new-password"
-          style="
-            width: 100%; padding: 13px 16px; border-radius: 12px;
-            background: #ffffff; border: 2.2px solid #0284c7;
-            color: #0f172a; font-size: 15px; font-weight: 700; outline: none; box-sizing: border-box;
-            transition: border-color 0.2s, box-shadow 0.2s;
-          "
-          onfocus="this.style.borderColor='#0369a1'; this.style.boxShadow='0 0 0 3px rgba(2,132,199,0.2)';"
-          onblur="this.style.borderColor='#0284c7'; this.style.boxShadow='none';"
-          oninput="this.value = maskCelular(this.value)"
-          onkeydown="if(event.key==='Enter') realizarLogin()"
-        >
+        <div class="login-input-wrap">
+          <span class="login-input-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </span>
+          <input type="text" id="login-whatsapp" class="login-input" placeholder="(00) 0 0000-0000" autocomplete="new-password"
+            oninput="this.value = maskCelular(this.value)"
+            onkeydown="if(event.key==='Enter') realizarLogin()"
+          >
+        </div>
       </div>
 
       <!-- SENHA (4 DÍGITOS) - CAIXA VAZIA CONFORME SOLICITAÇÃO -->
-      <div style="text-align: left; margin-bottom: 20px;">
-        <label for="login-senha" style="color: #1e293b; font-size: 12px; font-weight: 800; display: block; margin-bottom: 6px; letter-spacing: 0.4px; text-transform: uppercase;">
-          SENHA (4 DÍGITOS)
+      <div class="login-field-group login-field-group--pin">
+        <label for="login-senha" class="login-field-label">
+          Senha (4 Dígitos)
         </label>
-        <input type="password" id="login-senha" placeholder="" maxlength="4" pattern="[0-9]*" inputmode="numeric" autocomplete="new-password"
-          style="
-            width: 100%; padding: 13px 16px; border-radius: 12px;
-            background: #ffffff; border: 2.2px solid #0284c7;
-            color: #0f172a; font-size: 20px; font-weight: 900; text-align: center; letter-spacing: 8px; outline: none; box-sizing: border-box;
-            transition: border-color 0.2s, box-shadow 0.2s;
-          "
-          onfocus="this.style.borderColor='#0369a1'; this.style.boxShadow='0 0 0 3px rgba(2,132,199,0.2)';"
-          onblur="this.style.borderColor='#0284c7'; this.style.boxShadow='none';"
-          oninput="this.value = this.value.replace(/\D/g, '')"
-          onkeydown="if(event.key==='Enter') realizarLogin()"
-        >
+        <div class="login-input-wrap">
+          <span class="login-input-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </span>
+          <input type="password" id="login-senha" class="login-input login-input--pin" placeholder="" maxlength="4" pattern="[0-9]*" inputmode="numeric" autocomplete="new-password"
+            oninput="this.value = this.value.replace(/\D/g, '')"
+            onkeydown="if(event.key==='Enter') realizarLogin()"
+          >
+        </div>
       </div>
 
-      <!-- BOTÃO INTERATIVO TÁTIL (AÇÃO APERTE E SOLTE) -->
+      <!-- BOTÃO DE ACESSO -->
       <button onclick="realizarLogin()" id="btn-login" class="btn-login-tactile"
         title="Clique para entrar no SiSCAM"
       >
-        Entrar no Sistema
+        <span>Entrar no Sistema</span>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"/>
+          <polyline points="12 5 19 12 12 19"/>
+        </svg>
       </button>
 
       <!-- FEEDBACK DE ERRO E CARREGAMENTO -->
-      <div id="login-error" style="color: #dc2626; font-size: 12px; font-weight: 800; text-align: center; margin-top: 8px; min-height: 18px;"></div>
-      <div id="login-loading" style="color: #0284c7; font-size: 12px; font-weight: 800; text-align: center; margin-top: 8px; display: none;">Verificando acesso...</div>
+      <div id="login-error" style="color: #dc2626; font-size: 12px; font-weight: 700; text-align: center; margin-top: 10px; min-height: 18px;"></div>
+      <div id="login-loading" style="color: #0284c7; font-size: 12px; font-weight: 700; text-align: center; margin-top: 6px; display: none;">Verificando acesso...</div>
 
-      <!-- BADGE DE VERSÃO DINÂMICA (SUBSTITUINDO O v1.162 FIXO) -->
-      <div id="badge-versao-login" class="siscam-badge-versao" data-app-version="true" style="
-        text-align: center;
-        color: #0284c7;
-        font-size: 13px;
-        font-weight: 800;
-        letter-spacing: 0.8px;
-        margin-top: 12px;
-        user-select: none;
-      ">
-        <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM v1.169 <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>
+      <!-- RODAPÉ INSTITUCIONAL: SUPORTE DISCRETO + VERSÃO -->
+      <div class="login-card-footer">
+        <div class="login-footer-row">
+          <a href="https://wa.me/5569999064881?text=Ol%C3%A1%2C%20equipe%20da%20CAM!%20Preciso%20de%20suporte%20no%20SiSCAM."
+             target="_blank" rel="noopener noreferrer"
+             class="login-support-link"
+             title="Solicitar suporte da equipe da CAM pelo WhatsApp: (69) 99906-4881"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/>
+            </svg>
+            <span>Suporte CAM</span>
+          </a>
+
+          <!-- BADGE DE VERSÃO DINÂMICA -->
+          <div id="badge-versao-login" class="siscam-badge-versao login-version-pill" data-app-version="true">
+            <span class="siscam-delta" style="font-size:12px; color:#0284c7;">∴</span> SiSCAM v1.170 <span class="siscam-delta" style="font-size:12px; color:#0284c7;">∴</span>
+          </div>
+        </div>
+
+        <div class="login-institutional-note">
+          <a href="mailto:cam@seduc.ro.gov.br">cam@seduc.ro.gov.br</a> • (69) 99906-4881
+        </div>
       </div>
     </div>
   </div>
@@ -1251,7 +1472,7 @@
           <button class="btn btn-ghost sidebar-toggle" onclick="toggleSidebar()" style="display:none; font-size:20px; background:none; border:none; color:white; cursor:pointer; padding: 4px 8px;">☰</button>
           <div id="topbar-title" style="display: none;"></div>
           <!-- VERSÃO DESTACADA NO TOPO (TOPBAR) -->
-          <div id="badge-versao-topbar" class="siscam-badge-delta" style="text-align: center; color: #38bdf8; font-size: 12.5px; font-weight: 900; letter-spacing: 1.2px; background: rgba(56,189,248,0.14); padding: 4px 12px; border-radius: 6px; border: 1px solid rgba(56,189,248,0.45); display: inline-flex; align-items: center; gap: 6px; user-select: none; white-space: nowrap; box-shadow: 0 0 12px rgba(56,189,248,0.3); text-shadow: 0 0 8px rgba(56,189,248,0.8);"><span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM v1.169 <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span></div>
+          <div id="badge-versao-topbar" class="siscam-badge-delta" style="text-align: center; color: #38bdf8; font-size: 12.5px; font-weight: 900; letter-spacing: 1.2px; background: rgba(56,189,248,0.14); padding: 4px 12px; border-radius: 6px; border: 1px solid rgba(56,189,248,0.45); display: inline-flex; align-items: center; gap: 6px; user-select: none; white-space: nowrap; box-shadow: 0 0 12px rgba(56,189,248,0.3); text-shadow: 0 0 8px rgba(56,189,248,0.8);"><span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM v1.170 <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span></div>
         </div>
 
         <!-- PAINÉIS DE INFORMAÇÃO DE VALORES E CONTAGEM NA TOPBAR (IMAGEM 3) -->
@@ -3479,7 +3700,7 @@
                     <div style="display:flex; flex-direction:column; line-height:1.15;">
                       <div style="display:flex; align-items:center; gap:6px;">
                         <span style="font-size:11.5px; font-weight:900; color:#f3e8ff; letter-spacing:0.6px; text-shadow:0 0 8px rgba(168,85,247,0.6); white-space:nowrap;">ANÁLISE INTELIGENTE</span>
-                        <span style="background:rgba(56,189,248,0.25); color:#38bdf8; border:1px solid #38bdf8; padding:1px 5px; border-radius:4px; font-size:9.5px; font-weight:900; letter-spacing:0.4px; box-shadow:0 0 8px rgba(56,189,248,0.5); white-space:nowrap;">v1.169</span>
+                        <span style="background:rgba(56,189,248,0.25); color:#38bdf8; border:1px solid #38bdf8; padding:1px 5px; border-radius:4px; font-size:9.5px; font-weight:900; letter-spacing:0.4px; box-shadow:0 0 8px rgba(56,189,248,0.5); white-space:nowrap;">v1.170</span>
                       </div>
                       <span style="font-size:10px; color:#c084fc; font-weight:700; white-space:nowrap;">Motor Neural CAM • Conexão Integral</span>
                     </div>
@@ -4160,7 +4381,7 @@
             <span class="badge" style="background:rgba(16,185,129,0.15); color:#34d399; border:1px solid rgba(16,185,129,0.3); font-weight:700; padding:6px 12px; font-size:12px; border-radius:6px;">
               🟢 Sistema Online
             </span>
-            <span class="badge" style="background:rgba(59,130,246,0.25); color:#93c5fd; border:1.5px solid #60a5fa; font-weight:900; padding:6px 14px; font-size:12.5px; border-radius:8px; box-shadow:0 0 10px rgba(59,130,246,0.4); letter-spacing:0.8px;">∴ SiSCAM v1.169 ∴</span>
+            <span class="badge" style="background:rgba(59,130,246,0.25); color:#93c5fd; border:1.5px solid #60a5fa; font-weight:900; padding:6px 14px; font-size:12.5px; border-radius:8px; box-shadow:0 0 10px rgba(59,130,246,0.4); letter-spacing:0.8px;">∴ SiSCAM v1.170 ∴</span>
             <button type="button" class="btn btn-ghost btn-sm" onclick="atualizarPainelSistemaCompleto(this)" style="display:flex; align-items:center; gap:6px; background:#1e293b; color:#cbd5e1; border:1px solid #334155; padding:8px 14px; border-radius:6px; cursor:pointer;" title="Recarregar todos os dados e atualizar o formulário atual">
               🔄 Atualizar Painel
             </button>
@@ -4432,7 +4653,7 @@
             
             <!-- Terminal Header -->
             <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(0,255,102,0.2); padding-bottom:8px; margin-bottom:12px; font-size:12px; color:#00ff66;">
-              <span style="font-weight:bold;">SEDUC-CLI [v1.169] — Módulo de Integridade e Padronização</span>
+              <span style="font-weight:bold;">SEDUC-CLI [v1.170] — Módulo de Integridade e Padronização</span>
 
               <span id="cmd-status-indicator" style="color:#34d399;">STATUS: PRONTO</span>
             </div>
@@ -6932,15 +7153,15 @@
   <div id="toast-container"></div>
 
   <!-- Scripts -->
-  <script src="js/combobox-dynamic.js?v=v1.169"></script>
-  <script src="js/multi-select.js?v=v1.169"></script>
-  <script src="js/auth-sap.js?v=v1.169"></script>
-  <script src="js/dados.js?v=v1.169"></script>
-  <script src="js/app.js?v=v1.169"></script>
-  <script src="js/escolas.js?v=v1.169" charset="utf-8"></script>
-  <script src="js/open-location-code.js?v=v1.169"></script>
-  <script src="js/mapa.js?v=v1.169"></script>
-  <script src="js/contatos.js?v=v1.169"></script>
+  <script src="js/combobox-dynamic.js?v=v1.170"></script>
+  <script src="js/multi-select.js?v=v1.170"></script>
+  <script src="js/auth-sap.js?v=v1.170"></script>
+  <script src="js/dados.js?v=v1.170"></script>
+  <script src="js/app.js?v=v1.170"></script>
+  <script src="js/escolas.js?v=v1.170" charset="utf-8"></script>
+  <script src="js/open-location-code.js?v=v1.170"></script>
+  <script src="js/mapa.js?v=v1.170"></script>
+  <script src="js/contatos.js?v=v1.170"></script>
 
 
   <script>
@@ -7133,13 +7354,13 @@
   <!-- ============= PRINT LAYOUT: SINTÉTICO (PAGO E STATUS POR PREFIXO) ============= -->
   <div id="print-layout-sintetico" class="print-only-layout" style="display:none;"></div>
 
-  <script src="js/diarias.js?v=v1.169"></script>
-  <script src="js/gmac.js?v=v1.169"></script>
-  <script src="js/orcamento.js?v=v1.169"></script>
-  <script src="js/gdsm.js?v=v1.169"></script>
-  <script src="js/print-proalfa.js?v=v1.169"></script>
-  <script src="js/proalfa.js?v=v1.169"></script>
-  <script src="js/cnpjs-inadimplentes.js?v=v1.169"></script>
+  <script src="js/diarias.js?v=v1.170"></script>
+  <script src="js/gmac.js?v=v1.170"></script>
+  <script src="js/orcamento.js?v=v1.170"></script>
+  <script src="js/gdsm.js?v=v1.170"></script>
+  <script src="js/print-proalfa.js?v=v1.170"></script>
+  <script src="js/proalfa.js?v=v1.170"></script>
+  <script src="js/cnpjs-inadimplentes.js?v=v1.170"></script>
 
 
 
