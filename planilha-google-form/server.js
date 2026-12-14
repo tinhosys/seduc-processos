@@ -1248,6 +1248,7 @@ function mapRowToEscolaObj(headers, row) {
   const categoria       = get(['categoria da parceria', 'categoria']);
   const nome            = get(['nome da escola | entidade | prefeitura', 'nome escola | entidade | prefeitura', 'nome da escola', 'nome escola', 'escola', 'entidade', 'prefeitura']);
   const alunos          = getNum(['nº de alunos', 'n de alunos', 'alunos', 'total matrícula', 'total matricula', 'matricula']);
+  const alunosLaudados  = getNum(['alunos laudados', 'laudados', 'qtde alunos laudados']);
   const modalidade      = get(['modalidade', 'modalidade de atendimento']);
   const inep            = get(['inep', 'codigo inep', 'código inep']);
   const cnpj            = get(['cnpj']);
@@ -1327,6 +1328,7 @@ function mapRowToEscolaObj(headers, row) {
     telefone: telefone,
     totalMatricula: alunos,
     alunos: alunos,
+    alunosLaudados: alunosLaudados,
     modalidade: modalidade,
     modalidadeStr: modalidade,
     salas: salas,
@@ -1379,14 +1381,14 @@ app.get("/api/escolas", async (req, res) => {
     try {
       const respNova = await sheets.spreadsheets.values.get({
         spreadsheetId: targetSheetId,
-        range: "'ENTIDADES'!A1:BP"
+        range: "'ENTIDADES'!A1:BQ"
       });
       rows = respNova.data.values || [];
     } catch(errAba) {
       try {
         const respNova = await sheets.spreadsheets.values.get({
           spreadsheetId: targetSheetId,
-          range: "A1:BP"
+          range: "A1:BQ"
         });
         rows = respNova.data.values || [];
       } catch(errGeral) {
@@ -1481,7 +1483,8 @@ app.get("/api/escolas", async (req, res) => {
         dataHoraRegistro: r[64] || "",
         usuarioEditor: r[65] || "",
         ip: r[66] || "",
-        dispositivo: r[67] || ""
+        dispositivo: r[67] || "",
+        alunosLaudados: r[68] || "0"
       };
     }).filter(e => (e.nome && e.nome.length > 1) || (e.municipio && e.municipio.length > 1));
 
@@ -1500,7 +1503,7 @@ app.post("/api/escolas", async (req, res) => {
 
     await sheets.spreadsheets.values.append({
       spreadsheetId: targetSheetId,
-      range: "'ENTIDADES'!A:BP",
+      range: "'ENTIDADES'!A:BQ",
       valueInputOption: "USER_ENTERED",
       insertDataOption: "INSERT_ROWS",
       requestBody: { values: [newRow] }
@@ -1523,7 +1526,7 @@ app.put("/api/escolas/:id", editorOnly, async (req, res) => {
 
     const existingRes = await sheets.spreadsheets.values.get({
       spreadsheetId: targetSheetId,
-      range: `'ENTIDADES'!A${rowNumber}:BP${rowNumber}`
+      range: `'ENTIDADES'!A${rowNumber}:BQ${rowNumber}`
     });
     const existingRow = (existingRes.data.values && existingRes.data.values[0]) ? existingRes.data.values[0] : [];
 
@@ -1531,7 +1534,7 @@ app.put("/api/escolas/:id", editorOnly, async (req, res) => {
 
     await sheets.spreadsheets.values.update({
       spreadsheetId: targetSheetId,
-      range: `'ENTIDADES'!A${rowNumber}:BP${rowNumber}`,
+      range: `'ENTIDADES'!A${rowNumber}:BQ${rowNumber}`,
       valueInputOption: "USER_ENTERED",
       requestBody: { values: [updatedRow] }
     });
@@ -1793,12 +1796,13 @@ const official68Headers = [
   "DATA_HORA",
   "USUARIO_EDITOR",
   "IP",
-  "DISPOSITIVO"
+  "DISPOSITIVO",
+  "Alunos Laudados"
 ];
 const official64Headers = official68Headers; // Compatibilidade com referências legadas
 
 function mapDataToOfficialRow(data, existingRow = [], req = null) {
-  const row = new Array(68).fill("");
+  const row = new Array(69).fill("");
 
   const getVal = (novo, idx) => {
     if (novo !== undefined && novo !== null && novo !== "") {
@@ -1912,6 +1916,9 @@ function mapDataToOfficialRow(data, existingRow = [], req = null) {
   }
   row[67] = dispDetectado || getVal(null, 67);
 
+  // Coluna 68 (69ª coluna, BQ): Alunos Laudados (apenas informativo — não soma em Nº de Alunos)
+  row[68] = getVal(data.alunosLaudados !== undefined ? data.alunosLaudados : data.laudados, 68);
+
   return row;
 }
 
@@ -1939,7 +1946,7 @@ app.get("/api/entidades", async (req, res) => {
 
     const response = await sheets.spreadsheets.values.get({
       spreadsheetId: ENTIDADES_SHEET_ID,
-      range: `'${targetSheetTitle}'!A1:BP`
+      range: `'${targetSheetTitle}'!A1:BQ`
     });
 
     const values = response.data.values || [];
@@ -2025,7 +2032,8 @@ app.get("/api/entidades", async (req, res) => {
         dataHoraRegistro: r[64] || "",
         usuarioEditor: r[65] || "",
         ip: r[66] || "",
-        dispositivo: r[67] || ""
+        dispositivo: r[67] || "",
+        alunosLaudados: r[68] || "0"
       };
     }).filter(e => e.nome && e.nome.trim().length > 0);
 
@@ -2062,7 +2070,7 @@ app.post("/api/entidades", async (req, res) => {
     // Lê todas as linhas existentes até a coluna BP (68 colunas)
     const existingRes = await sheets.spreadsheets.values.get({
       spreadsheetId: ENTIDADES_SHEET_ID,
-      range: `'${targetSheetTitle}'!A:BP`
+      range: `'${targetSheetTitle}'!A:BQ`
     });
     const allRows = existingRes.data.values || [];
 
@@ -2070,7 +2078,7 @@ app.post("/api/entidades", async (req, res) => {
     if (allRows.length === 0 || allRows[0].length === 0 || allRows[0].length < official68Headers.length) {
       await sheets.spreadsheets.values.update({
         spreadsheetId: ENTIDADES_SHEET_ID,
-        range: `'${targetSheetTitle}'!A1:BP1`,
+        range: `'${targetSheetTitle}'!A1:BQ1`,
         valueInputOption: "USER_ENTERED",
         requestBody: { values: [official68Headers] }
       });
@@ -2142,7 +2150,7 @@ app.post("/api/entidades", async (req, res) => {
 
       await sheets.spreadsheets.values.update({
         spreadsheetId: ENTIDADES_SHEET_ID,
-        range: `'${targetSheetTitle}'!A${rowNumber}:BP${rowNumber}`,
+        range: `'${targetSheetTitle}'!A${rowNumber}:BQ${rowNumber}`,
         valueInputOption: "USER_ENTERED",
         requestBody: { values: [updatedRow] }
       });
@@ -2167,7 +2175,7 @@ app.post("/api/entidades", async (req, res) => {
 
       const appendRes = await sheets.spreadsheets.values.append({
         spreadsheetId: ENTIDADES_SHEET_ID,
-        range: `'${targetSheetTitle}'!A:BP`,
+        range: `'${targetSheetTitle}'!A:BQ`,
         valueInputOption: "USER_ENTERED",
         insertDataOption: "INSERT_ROWS",
         requestBody: { values: [newRow] }

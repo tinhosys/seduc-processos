@@ -372,6 +372,7 @@ function _parseRow(row) {
     usuarioEditor     = val(65);
     ip                = val(66);
     dispositivo       = val(67);
+    var alunosLaudadosVal = parseInt(val(68).replace(/[^\d]/g, '')) || 0;
   } else if (val(1) && !/^\d+$/.test(val(1))) {
     // Layout legado de contingencia
     municipio         = val(0);
@@ -410,6 +411,7 @@ function _parseRow(row) {
     alunosModalidade: alunos,
     alunos: alunos,
     totalMatricula: alunos,
+    alunosLaudados: (typeof alunosLaudadosVal !== 'undefined' ? alunosLaudadosVal : 0),
     modalidadeStr: modalidadeStr,
     modalidade: modalidadeStr,
     codigoInep: codigoInep,

@@ -1097,7 +1097,7 @@ window.aoSairCNPJPopup = aoSairCNPJPopup;
 // SEDUC PROCESSOS — SISTEMA DE GESTÃO E ANÁLISE TÉCNICA
 // Versão do Sistema: v1.139
 // ============================================================
-window.APP_VERSION = 'v1.170';
+window.APP_VERSION = 'v1.171';
 
 // ---- GRAPHITE FORM HELPERS & SINCRONIZACAO (IMAGENS 2 E 3) ----
 function formatarMoedaBR(val) {
@@ -1176,7 +1176,7 @@ window.atualizarBadgeAnoForm = function(val) {
 };
 
 function sincronizarVersaoSiscam() {
-  const v = window.APP_VERSION || 'v1.170';
+  const v = window.APP_VERSION || 'v1.171';
   document.querySelectorAll('#badge-versao-login, #badge-versao-topbar, .siscam-badge-versao, [data-app-version]').forEach(el => {
     if (el) {
       el.innerHTML = '<span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM ' + v + ' <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>';
@@ -10874,6 +10874,7 @@ function abrirModalCadastroEntidade(dadosExistentes = null) {
     munAtivo = dadosExistentes.municipio || '';
 
     setVal('entidade-alunos', dadosExistentes.alunos || dadosExistentes.totalMatricula || dadosExistentes.alunosModalidade || '');
+    setVal('entidade-alunos-laudados', dadosExistentes.alunosLaudados || dadosExistentes.laudados || '0');
     setVal('entidade-modalidade', dadosExistentes.modalidade || dadosExistentes.modalidadeStr || '');
     setVal('entidade-inep', dadosExistentes.inep || dadosExistentes.codigoInep || '');
     setVal('entidade-cnpj', dadosExistentes.cnpj || '');
@@ -11532,6 +11533,7 @@ function salvarCadastroEntidade(e) {
     nome: nome,
     municipio: municipio,
     alunos: getV('entidade-alunos'),
+    alunosLaudados: getV('entidade-alunos-laudados') || '0',
     modalidade: getV('entidade-modalidade'),
     inep: getV('entidade-inep'),
     cnpj: getV('entidade-cnpj'),
