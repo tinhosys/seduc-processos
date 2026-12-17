@@ -274,7 +274,7 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.178', window.location.href).href;
+    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.179', window.location.href).href;
 
     const win = window.open('', '_blank');
     if (!win) {
@@ -616,7 +616,7 @@
   <div class="no-print-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <span style="font-size:15px;">🏛️</span>
-      <span style="font-weight:800; font-size:12px; color:#38bdf8;">SEDUC / CAM — FICHA CADASTRAL INDIVIDUAL (A4 - 1 FOLHA)</span>
+      <span style="font-weight:800; font-size:12px; color:#38bdf8;">SEDUC / CAM — FICHA DE CREDENCIAMENTO DE ENTIDADE (A4 - 1 FOLHA)</span>
     </div>
     <div style="display:flex; align-items:center; gap:10px;">
       <button type="button" class="btn-print" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>
@@ -626,14 +626,18 @@
 
   <div class="report-paper">
 
-    <!-- CABEÇALHO OFICIAL: BANNER 170mm COM PROPORÇÃO REAL (IMAGEM 3) -->
-    <div class="report-banner-wrap">
+    <!-- CABEÇALHO OFICIAL: LOGO CAM CENTRALIZADO + CÓDIGO INEP EM DESTAQUE NO TOPO DIREITO -->
+    <div class="report-banner-wrap" style="position:relative; display:flex; align-items:center; justify-content:center; min-height:66px;">
       <img src="${bannerUrl}" alt="CAM SEDUC/RO - Coordenadoria de Articulação com os Municípios" class="report-banner-img">
+      <div style="position:absolute; right:0; top:50%; transform:translateY(-50%); border:2px solid #0284c7; border-radius:6px; padding:5px 12px; text-align:center; background:#f0f9ff; min-width:130px;">
+        <div style="font-size:6.8pt; font-weight:800; color:#0369a1; letter-spacing:0.6px; text-transform:uppercase; line-height:1.1;">CÓDIGO INEP</div>
+        <div style="font-family:monospace; font-size:16pt; font-weight:900; color:#0f172a; letter-spacing:1.2px; line-height:1.15; margin-top:2px;">${esc.codigoInep || esc.inep || '-'}</div>
+      </div>
     </div>
 
     <!-- TÍTULO INSTITUCIONAL E PARÂMETROS ESCRITOS -->
     <div class="report-title-card">
-      <h1 class="report-title-main">FICHA CADASTRAL DA UNIDADE ESCOLAR</h1>
+      <h1 class="report-title-main">FICHA DE CREDENCIAMENTO DE ENTIDADE</h1>
       <div class="report-meta-text">
         <span><strong>MUNICÍPIO:</strong> ${(esc.municipio || 'RONDÔNIA').toUpperCase()}</span>
         <span class="sep">•</span>
@@ -670,7 +674,7 @@
           <span class="cell-val" style="font-weight:800; color:#059669;">${(esc.totalMatricula !== undefined && esc.totalMatricula !== '') ? esc.totalMatricula : (esc.alunos || '0')}</span>
         </div>
         <div class="data-cell">
-          <span class="cell-label">Alunos Laudados (Só Info)</span>
+          <span class="cell-label">Qtde Neurodivergência</span>
           <span class="cell-val" style="font-weight:800; color:#0284c7;">${(esc.alunosLaudados !== undefined && esc.alunosLaudados !== '') ? esc.alunosLaudados : (esc.laudados || '0')}</span>
         </div>
         <div class="data-cell">
@@ -845,17 +849,13 @@
       </div>
     </div>
 
-    <!-- TERMO & ASSINATURAS EXPANDIDAS (AUMENTO DO LOCAL DE ASSINATURA - IMAGEM 3) -->
-    <div class="signatures-block">
-      <div class="sig-box">
-        <div class="sig-space"></div>
-        <div class="sig-line">
-          <div class="sig-name">${esc.diretor || 'Diretor(a) / Gestor(a) Geral'}</div>
-          <div class="sig-role">Assinatura do Responsável pela Entidade / Escola</div>
-        </div>
-      </div>
-      <div class="sig-box" style="align-self:flex-start; margin-top:0;">
-        <div class="validador-box-selo" style="border:1.8px solid #000000; border-radius:4px; padding:8px 11px; display:flex; align-items:center; gap:10px; text-align:left; background:#ffffff;">
+    <!-- FUNDAMENTAÇÃO LEGAL & VALIDAÇÃO CENTRALIZADA -->
+    <div style="margin-top:10px; margin-bottom:6px; text-align:center;">
+      <p style="font-size:7.6pt; color:#1e293b; line-height:1.4; margin:0 auto 10px auto; max-width:94%; text-align:justify; font-style:italic;">
+        As informações contidas acima fundamentam-se no art. 30, inciso VI, da Lei nº 13.019/2014, alterada pela Lei nº 13.204, de 14/12/2015, que prevê o credenciamento prévio das organizações da sociedade civil pelo órgão gestor da respectiva política pública.
+      </p>
+      <div style="display:flex; justify-content:center; align-items:center;">
+        <div class="validador-box-selo" style="border:1.8px solid #000000; border-radius:4px; padding:8px 14px; display:inline-flex; align-items:center; gap:12px; text-align:left; background:#ffffff; min-width:300px; max-width:440px;">
           <div style="flex-shrink:0; display:flex; align-items:center; justify-content:center;">
             <svg width="46" height="46" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="Selo de Validação SEDUC/CAM">
               <path d="M32 3 L37.2 7.4 L43.8 6.2 L46.8 12.2 L53.4 13.6 L53.8 20.3 L59.2 24.4 L57 30.8 L60.4 36.6 L55.8 41.6 L56.6 48.3 L50.4 50.9 L48.6 57.4 L41.9 57.4 L37.6 62.4 L32 59.8 L26.4 62.4 L22.1 57.4 L15.4 57.4 L13.6 50.9 L7.4 48.3 L8.2 41.6 L3.6 36.6 L7 30.8 L4.8 24.4 L10.2 20.3 L10.6 13.6 L17.2 12.2 L20.2 6.2 L26.8 7.4 Z" fill="#0284c7"/>
@@ -979,7 +979,7 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.178', window.location.href).href;
+    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.179', window.location.href).href;
 
     // Agrupa por Município (ACOMODE E INFORME MUNICÍPIO COMO GRUPO)
     const agrupadoPorMunicipio = {};
