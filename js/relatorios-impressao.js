@@ -131,7 +131,7 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.173', window.location.href).href;
+    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.174', window.location.href).href;
 
     const pCodeLink = esc.plusCode
       ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(esc.plusCode)}" target="_blank" style="color:#0284c7; text-decoration:underline; font-weight:700;">${esc.plusCode} ↗ (Google Maps)</a>`
@@ -698,8 +698,8 @@
       <div class="sig-box">
         <div class="sig-space"></div>
         <div class="sig-line">
-          <div class="sig-name">${esc.registradorNome || 'Responsável pelo Preenchimento'}</div>
-          <div class="sig-role">Validação do Cadastro • SEDUC/CAM</div>
+          <div class="sig-name">Servidor validador da informação</div>
+          <div class="sig-role">Validação do Cadastro - SEDUC/CAM</div>
         </div>
       </div>
     </div>
@@ -811,7 +811,7 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.173', window.location.href).href;
+    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.174', window.location.href).href;
 
     // Agrupa por Município (ACOMODE E INFORME MUNICÍPIO COMO GRUPO)
     const agrupadoPorMunicipio = {};
