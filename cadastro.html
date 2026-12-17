@@ -1053,6 +1053,102 @@
       background: #0369a1 !important;
       transform: scale(0.95) !important;
     }
+
+    /* BOTÃO SIGAP (TCE-RO) NO CABEÇALHO DA ETAPA (VERMELHO = PREENCHA OS CAMPOS / VERDE = AVANÇAR) */
+    .section-header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-sigap-etapa {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 16px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .btn-sigap-pendente {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: #ffffff;
+      border: 1.5px solid #f87171;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
+    }
+    .btn-sigap-pendente:hover {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.7);
+      transform: translateY(-1px);
+    }
+    .btn-sigap-avancar {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border: 1.5px solid #34d399;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.5);
+    }
+    .btn-sigap-avancar:hover {
+      background: linear-gradient(135deg, #34d399, #10b981);
+      box-shadow: 0 0 22px rgba(52, 211, 153, 0.75);
+      transform: translateY(-1px);
+    }
+    .campo-sigap-invalido {
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.3) !important;
+    }
+
+    /* COMBO DE LOCALIZAÇÃO RÁPIDA DE ESCOLA NO TOPO (MODO EDIÇÃO DIRETA SEM PRAZO - IMAGEM 7) */
+    .direct-edit-topbar-box {
+      position: relative;
+      min-width: 280px;
+      max-width: 380px;
+      flex: 0 1 360px;
+    }
+    .direct-edit-search-input {
+      width: 100%;
+      height: 36px;
+      padding: 6px 32px 6px 12px;
+      background: #0f172a;
+      border: 1.5px solid #38bdf8;
+      border-radius: 8px;
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 700;
+      outline: none;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+    .direct-edit-search-input:focus {
+      border-color: #34d399;
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.45);
+    }
+    .direct-edit-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      max-height: 340px;
+      overflow-y: auto;
+      background: #0f172a;
+      border: 1.5px solid #38bdf8;
+      border-radius: 8px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.92);
+      z-index: 99999;
+    }
+    .direct-edit-item {
+      padding: 9px 12px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      transition: background 0.15s;
+    }
+    .direct-edit-item:hover {
+      background: rgba(56, 189, 248, 0.22);
+    }
   </style>
 </head>
 <body>
@@ -1060,17 +1156,30 @@
   <!-- ==================== TOPO: MUNICÍPIO (30 PT) E FECHAR ==================== -->
   <header class="top-header">
     <div class="top-header-row">
-      <div style="min-width: 130px; display:flex; align-items:center;">
+      <div style="min-width: 130px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <div class="siscam-badge-delta" style="display:inline-flex; align-items:center; gap:6px; color:#38bdf8; font-size:12.5px; font-weight:900; letter-spacing:1.2px; background:rgba(56,189,248,0.12); padding:4px 10px; border-radius:6px; border:1px solid rgba(56,189,248,0.35); text-shadow:0 0 8px rgba(56,189,248,0.7); font-family:'Segoe UI',monospace,sans-serif;" title="Sistema Integrado CAM - SEDUC/RO">
-          <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM v1.171 <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>
+          <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM v1.172 <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>
         </div>
+        <span id="badge-modo-direto-topo" style="display:none; align-items:center; gap:5px; background:rgba(16,185,129,0.2); border:1px solid #34d399; color:#34d399; font-size:11px; font-weight:800; padding:4px 10px; border-radius:6px; white-space:nowrap;">
+          🔓 EDIÇÃO DIRETA • SEM PRAZO
+        </span>
       </div>
       <!-- NOME DA ENTIDADE E MUNICÍPIOS VINCULADOS: 2 LINHAS (IMAGEM 5) -->
       <h1 id="municipio-topo" class="municipio-titulo-topo">
         <span class="topo-linha-entidade" id="topo-linha-entidade">RONDÔNIA</span>
         <span class="topo-linha-municipios" id="topo-linha-municipios">TODOS OS MUNICÍPIOS</span>
       </h1>
-      <div style="width: 120px; display: flex; justify-content: flex-end;">
+      <div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px;">
+        <!-- COMBO LOCALIZADOR DE ESCOLA (MODO EDIÇÃO DIRETA - IMAGEM 7) -->
+        <div id="wrap-combo-localizar-escola-direta" class="direct-edit-topbar-box" style="display:none;">
+          <input type="text" id="input-localizar-escola-direta" class="direct-edit-search-input"
+            placeholder="🔍 Localizar escola (Nome, INEP ou Município)..."
+            autocomplete="off"
+            onfocus="abrirComboLocalizarEscolaDireta()"
+            oninput="filtrarComboLocalizarEscolaDireta(this.value)">
+          <span style="position:absolute; right:10px; top:50%; transform:translateY(-50%); color:#38bdf8; font-size:12px; pointer-events:none;">▾</span>
+          <div id="drop-localizar-escola-direta" class="direct-edit-dropdown"></div>
+        </div>
         <button type="button" onclick="fecharJanelaCadastro()" class="btn-fechar" title="Fechar formulário">
           ✕ Fechar
         </button>
@@ -1089,7 +1198,7 @@
            target="_blank" rel="noopener noreferrer"
            title="Fale conosco no WhatsApp: (69) 99906-4881">
           <img id="img-banner-lateral"
-               src="img/banner-cadastre-escolas-vertical.png?v=v1.171"
+               src="img/banner-cadastre-escolas-vertical.png?v=v1.172"
                alt="Cadastre Todas as Escolas do Seu Município - CAM SEDUC/RO - Chame no WhatsApp (69) 99906-4881"
                class="sidebar-banner-img">
         </a>
@@ -1178,7 +1287,12 @@
           <div class="form-group-section" id="sec-aba-1">
             <div class="section-header">
               <span class="section-title"><span class="tab-num">1</span> Identificação da Escola / Entidade</span>
-              <span style="font-size: 11.5px; color: var(--text-muted);">Etapa 1 de 4</span>
+              <div class="section-header-right">
+                <button type="button" id="btn-sigap-aba-1" class="btn-sigap-etapa btn-sigap-pendente" onclick="acaoBotaoSigapAba(1)">
+                  ⚠️ Preencha os campos
+                </button>
+                <span style="font-size: 11.5px; color: var(--text-muted);">Etapa 1 de 4</span>
+              </div>
             </div>
 
             <div class="grid-2">
@@ -1197,7 +1311,7 @@
             <div class="grid-4">
               <div>
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <label for="entidade-cnpj" style="margin-bottom:0;">1.3 - CNPJ</label>
+                  <label for="entidade-cnpj" style="margin-bottom:0;">1.3 - CNPJ *</label>
                   <div id="cnpj-status-box" style="font-size: 11px; font-weight: 700; min-height: 16px;"></div>
                 </div>
                 <input type="text" id="entidade-cnpj" maxlength="18" oninput="aoDigitarCNPJ(this)" class="form-control" placeholder="00.000.000/0000-00" style="margin-top:4px;">
@@ -1229,7 +1343,7 @@
                 <input type="text" id="entidade-inep" maxlength="8" class="form-control" placeholder="8 dígitos" inputmode="numeric" pattern="[0-9]*" oninput="this.value = this.value.replace(/\D/g, ''); atualizarBarraInfoEntidade();" style="border-color: rgba(16, 185, 129, 0.4);">
               </div>
               <div style="position:relative;" id="wrap-entidade-modalidade">
-                <label for="entidade-modalidade-trigger">1.5 - Modalidade & Quantidades de Alunos</label>
+                <label for="entidade-modalidade-trigger">1.5 - Modalidade & Quantidades de Alunos *</label>
                 <div id="entidade-modalidade-trigger" class="form-control" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between; user-select:none; height:40px; padding:6px 12px;" onclick="toggleDropdownModalidade(event)">
                   <span id="txt-modalidade-trigger" style="color:#94a3b8; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                     Selecione a(s) Modalidade(s)...
@@ -1428,7 +1542,12 @@
           <div class="form-group-section" id="sec-aba-2" style="display: none;">
             <div class="section-header">
               <span class="section-title"><span class="tab-num">2</span> Gestão / Contatos Institucionais</span>
-              <span style="font-size: 11.5px; color: var(--text-muted);">Etapa 2 de 4</span>
+              <div class="section-header-right">
+                <button type="button" id="btn-sigap-aba-2" class="btn-sigap-etapa btn-sigap-pendente" onclick="acaoBotaoSigapAba(2)">
+                  ⚠️ Preencha os campos
+                </button>
+                <span style="font-size: 11.5px; color: var(--text-muted);">Etapa 2 de 4</span>
+              </div>
             </div>
 
             <div class="grid-4">
@@ -1446,7 +1565,7 @@
                 </div>
               </div>
               <div>
-                <label id="lbl-entidade-telefone">2.3 - Telefone da Unidade</label>
+                <label id="lbl-entidade-telefone">2.3 - Telefone da Unidade *</label>
                 <div style="display:flex; gap:6px; align-items:center;">
                   <input type="text" id="entidade-telefone" class="form-control" placeholder="(69) 0000-0000 ou (69) 9 0000-0000" maxlength="17" oninput="mascaraTelefoneUnidade(this)">
                   <button type="button" onclick="abrirWhatsAppCampo('entidade-telefone')" class="btn-wa-action" title="Abrir conversa no WhatsApp com a Unidade">
@@ -1455,7 +1574,7 @@
                 </div>
               </div>
               <div>
-                <label id="lbl-entidade-email">2.4 - E-mail Oficial da Entidade (mais utilizado)</label>
+                <label id="lbl-entidade-email">2.4 - E-mail Oficial da Entidade (mais utilizado) *</label>
                 <input type="email" id="entidade-email" class="form-control" placeholder="escola@educacao.ro.gov.br">
               </div>
             </div>
@@ -1560,7 +1679,12 @@
           <div class="form-group-section" id="sec-aba-3" style="display: none;">
             <div class="section-header">
               <span class="section-title"><span class="tab-num">3</span> Endereço / Localização</span>
-              <span style="font-size: 11.5px; color: var(--text-muted);">Etapa 3 de 4</span>
+              <div class="section-header-right">
+                <button type="button" id="btn-sigap-aba-3" class="btn-sigap-etapa btn-sigap-pendente" onclick="acaoBotaoSigapAba(3)">
+                  ⚠️ Preencha os campos
+                </button>
+                <span style="font-size: 11.5px; color: var(--text-muted);">Etapa 3 de 4</span>
+              </div>
             </div>
 
             <!-- LOCALIDADE RECEBIDA DA ABA 1 (TRANSFERÊNCIA MARCAÇÃO AMARELA IMAGEM 1 -> IMAGEM 3) -->
@@ -1587,11 +1711,11 @@
 
             <div class="grid-2">
               <div>
-                <label>3.4 - Complemento</label>
+                <label>3.4 - Complemento *</label>
                 <input type="text" id="entidade-complemento" class="form-control" placeholder="Próximo à igreja / praça">
               </div>
               <div>
-                <label>3.5 - CEP</label>
+                <label>3.5 - CEP *</label>
                 <input type="text" id="entidade-cep" class="form-control" placeholder="76.000-000">
               </div>
             </div>
@@ -1624,7 +1748,7 @@
             <div style="background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(16, 185, 129, 0.5); border-radius: 8px; padding: 14px; margin-bottom: 8px;">
               <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
                 <label style="margin-bottom:0; display:flex; align-items:center; gap:6px; color:#6ee7b7; font-weight:800; font-size:12px;">
-                  <span>📍</span> 3.9 - Plus Code (Google Maps)
+                  <span>📍</span> 3.9 - Plus Code (Google Maps) *
                 </label>
                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                   <a href="https://maps.google.com/pluscodes/" target="_blank" rel="noopener noreferrer"
@@ -1663,7 +1787,12 @@
           <div class="form-group-section" id="sec-aba-4" style="display: none;">
             <div class="section-header">
               <span class="section-title"><span class="tab-num">4</span> Infraestrutura / Espaços</span>
-              <span style="font-size: 11.5px; color: var(--text-muted);">Etapa 4 de 4</span>
+              <div class="section-header-right">
+                <button type="button" id="btn-sigap-aba-4" class="btn-sigap-etapa btn-sigap-pendente" onclick="acaoBotaoSigapAba(4)">
+                  ⚠️ Preencha os campos
+                </button>
+                <span style="font-size: 11.5px; color: var(--text-muted);">Etapa 4 de 4</span>
+              </div>
             </div>
 
             <!-- BARRA DE AJUDA DIDÁTICA SISCAM (PREENCHIMENTO RÁPIDO) -->
@@ -2082,10 +2211,10 @@
   <div id="toast-msg"></div>
 
   <!-- SCRIPTS ESSENCIAIS -->
-  <script src="js/combobox-dynamic.js?v=v1.171"></script>
-  <script src="js/dados.js?v=v1.171"></script>
-  <script src="js/escolas.js?v=v1.171"></script>
-  <script src="js/relatorios-impressao.js?v=v1.171"></script>
+  <script src="js/combobox-dynamic.js?v=v1.172"></script>
+  <script src="js/dados.js?v=v1.172"></script>
+  <script src="js/escolas.js?v=v1.172"></script>
+  <script src="js/relatorios-impressao.js?v=1.172"></script>
 
   <script>
     /* ============================================================
@@ -2167,7 +2296,12 @@
     let _superAtual = '';
     let _parceriaAtual = 'Fomento (Termo de Fomento - F)';
     let _escolasMunicipioCache = [];
+    let _todasEscolasApiCache = [];
+    let _escolaAtual = null;
     let _linkExpirado = false;
+    let _modoEdicaoDireta = false;
+    let _escolasLinkFiltro = [];
+    let _abaAtualSigap = 1;
 
     // Toast feedback
     function showToast(msg, duration = 3000) {
@@ -2363,6 +2497,26 @@
     window.formatarChave20 = formatarChave20;
     function inicializarPrazo(municipio) {
       const params = new URLSearchParams(window.location.search);
+      if (_modoEdicaoDireta) {
+        _linkExpirado = false;
+        const badge = document.getElementById('badge-prazo-dias');
+        const titulo = document.getElementById('prazo-status-titulo');
+        const detalhe = document.getElementById('prazo-datas-detalhe');
+        const txtChaveTopbar = document.getElementById('txt-chave-link-topbar');
+        const submitBtn = document.getElementById('btn-submit-salvar');
+        if (titulo) titulo.innerHTML = '🔓 Modo Edição Direta Ativo — Sem Limite de Prazo';
+        if (detalhe) detalhe.innerHTML = 'Acesso administrativo direto: localize qualquer escola no combo acima e salve alterações sem restrição de prazo.';
+        if (txtChaveTopbar) txtChaveTopbar.textContent = 'EDIÇÃO DIRETA';
+        if (badge) {
+          badge.className = 'badge-prazo ativo';
+          badge.innerHTML = '🔓 Sem Limite de Prazo';
+        }
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.title = 'Salvar alterações diretamente na Planilha Oficial';
+        }
+        return;
+      }
       let chaveRaw = (params.get('chave') || params.get('token') || '').trim();
 
       // Se nao veio chave na URL (link legado), gera chave exclusiva para a sessao atual
@@ -2411,7 +2565,7 @@
       const badge = document.getElementById('badge-prazo-dias');
       const submitBtn = document.getElementById('btn-submit-salvar');
 
-      if (_linkExpirado) {
+      if (_linkExpirado && !_modoEdicaoDireta) {
         badge.className = 'badge-prazo expirado';
         badge.innerHTML = '\u26A0\uFE0F Prazo Encerrado';
         document.getElementById('prazo-status-titulo').innerHTML = '<span style="color:#ef4444;">\u26A0\uFE0F Link Expirado - O prazo de 8 dias para envio encerrou-se</span>';
@@ -2786,7 +2940,7 @@
     function novoRegistro() {
       const btnSalvar = document.getElementById('btn-submit-salvar');
       if (btnSalvar) {
-        btnSalvar.innerHTML = 'ðŸ’¾ Salvar';
+        btnSalvar.innerHTML = '💾 Salvar';
         btnSalvar.classList.remove('btn-salvar-concluido');
         btnSalvar.title = 'Salvar e sincronizar entidade/escola';
       }
@@ -3055,8 +3209,187 @@
       input.value = formatarTelefoneUnidade(input.value);
     }
 
-    // Alternar Abas do Formulário
-    function ativarAba(abaNum) {
+    // ============================================================
+    // VALIDAÇÃO ESTILO SIGAP (TCE-RO) POR ETAPA/ABA
+    // ============================================================
+    const CAMPOS_INFRA_29_SIGAP = [
+      { id: 'entidade-salas-aula', nome: '4.1 - Salas de Aula (Qtde)' },
+      { id: 'entidade-salas-adm', nome: '4.2 - Salas Administrativas (Qtde)' },
+      { id: 'entidade-banheiros', nome: '4.3 - Banheiros (Qtde)' },
+      { id: 'entidade-acessibilidade', nome: '4.4 - Acessibilidade' },
+      { id: 'entidade-sala-aee', nome: '4.5 - Sala do AEE' },
+      { id: 'entidade-auditorio', nome: '4.6 - Auditório' },
+      { id: 'entidade-biblioteca', nome: '4.7 - Biblioteca' },
+      { id: 'entidade-lab-info', nome: '4.8 - Laboratório de Informática' },
+      { id: 'entidade-hall', nome: '4.9 - Hall de Acolhimento' },
+      { id: 'entidade-patio-coberto', nome: '4.10 - Pátio Coberto' },
+      { id: 'entidade-refeitorio', nome: '4.11 - Refeitório' },
+      { id: 'entidade-cozinha', nome: '4.12 - Cozinha' },
+      { id: 'entidade-deposito-seco', nome: '4.13 - Depósito Seco' },
+      { id: 'entidade-deposito-pereciveis', nome: '4.14 - Depósito Perecíveis' },
+      { id: 'entidade-almoxarifado-adm', nome: '4.15 - Almoxarifado Adm.' },
+      { id: 'entidade-deposito', nome: '4.16 - Depósito Geral' },
+      { id: 'entidade-dml', nome: '4.17 - DML' },
+      { id: 'entidade-quadra', nome: '4.18 - Quadra Poliesportiva' },
+      { id: 'entidade-quadra-coberta', nome: '4.19 - Quadra Coberta' },
+      { id: 'entidade-quadra-piso', nome: '4.20 - Piso da Quadra' },
+      { id: 'entidade-murada-gradeada', nome: '4.21 - Fechamento do Perímetro' },
+      { id: 'entidade-ppci', nome: '4.22 - PPCI (Incêndio)' },
+      { id: 'entidade-spda', nome: '4.23 - SPDA (Para-raios)' },
+      { id: 'entidade-energia-solar', nome: '4.24 - Energia Solar' },
+      { id: 'entidade-fonte-agua', nome: '4.25 - Fonte de Água' },
+      { id: 'entidade-tipo-abertura', nome: '4.26 - Tipo de Abertura' },
+      { id: 'entidade-tipo-forro', nome: '4.27 - Tipo de Forro' },
+      { id: 'entidade-tipo-piso', nome: '4.28 - Tipo de Piso' },
+      { id: 'entidade-tipo-telhado', nome: '4.29 - Tipo de Telhado' }
+    ];
+
+    function obterCamposPendentesAba(numAba) {
+      const pendentes = [];
+      const getVal = id => (document.getElementById(id)?.value || '').trim();
+      const checkField = (id, nome, customInvalid = false) => {
+        const el = document.getElementById(id);
+        const val = getVal(id);
+        const vazio = !val || (el && el.tagName === 'SELECT' && (val === '' || val === '-'));
+        if (vazio || customInvalid) {
+          pendentes.push({ id, nome, el });
+        }
+      };
+
+      if (numAba === 1) {
+        checkField('entidade-nome', '1.1 - Nome da Escola / Entidade');
+        const munVal = getVal('entidade-municipio');
+        checkField('entidade-municipio', '1.2 - Município / Distrito', !munVal || munVal.toUpperCase() === 'TODOS');
+        checkField('entidade-cnpj', '1.3 - CNPJ');
+        const isPrefeitura = _categoriaAtual && _categoriaAtual.toLowerCase().includes('prefeitura');
+        if (!isPrefeitura) {
+          const inepVal = getVal('entidade-inep').replace(/\D/g, '');
+          checkField('entidade-inep', '1.4 - Código INEP (8 dígitos)', inepVal.length < 4);
+          const modsChecked = document.querySelectorAll('#drop-modalidade-opcoes input.mod-checkbox:checked').length;
+          if (modsChecked === 0 && !getVal('entidade-modalidade')) {
+            pendentes.push({ id: 'entidade-modalidade-trigger', nome: '1.5 - Modalidade & Quantidades de Alunos', el: document.getElementById('entidade-modalidade-trigger') });
+          }
+          const alunosVal = getVal('entidade-alunos');
+          checkField('entidade-alunos', '1.6 - Nº de Alunos', alunosVal === '');
+        }
+        checkField('entidade-registrador-nome', '1.9 - Nome do Registrador');
+        checkField('entidade-registrador-telefone', '1.10 - Telefone Celular do Registrador');
+        checkField('entidade-registrador-email', '1.11 - E-mail do Registrador');
+        checkField('entidade-registrador-cargo', '1.12 - Cargo do Registrador');
+      } else if (numAba === 2) {
+        checkField('entidade-diretor', '2.1 - Nome do Diretor / Presidente');
+        checkField('entidade-contato-diretor', '2.2 - Contato do Diretor / Presidente');
+        checkField('entidade-telefone', '2.3 - Telefone da Unidade');
+        checkField('entidade-email', '2.4 - E-mail Oficial da Entidade');
+        checkField('entidade-secretario', '2.5 - Nome do Secretário(a)');
+        checkField('entidade-contato-secretario', '2.6 - Contato do Secretário(a)');
+        const redes = getVal('entidade-redes');
+        const naoPossui = document.getElementById('chk-social-nao-possui')?.checked;
+        if (!redes && !naoPossui) {
+          pendentes.push({ id: 'chk-social-nao-possui', nome: '2.7 - Redes Sociais Institucionais (ou marque Não possui)', el: document.getElementById('chk-social-nao-possui') });
+        }
+      } else if (numAba === 3) {
+        const loc = getVal('entidade-localidade');
+        checkField('entidade-localidade', '3.1 - Localidade');
+        checkField('entidade-endereco', '3.2 - Endereço (Rua / Av / Linha)');
+        checkField('entidade-bairro', '3.3 - Bairro / Distrito / Linha');
+        checkField('entidade-complemento', '3.4 - Complemento');
+        checkField('entidade-cep', '3.5 - CEP');
+        if (loc && loc.toLowerCase() !== 'urbana') {
+          checkField('entidade-linha', '3.6 - Linha / Estrada');
+          checkField('entidade-rodovia-km', '3.7 - Rodovia / BR / KM');
+          checkField('entidade-sitio-rio', '3.8 - Sítio / Fazenda / Gleba / Rio');
+        }
+        checkField('entidade-plus-code', '3.9 - Plus Code (Google Maps)');
+      } else if (numAba === 4) {
+        CAMPOS_INFRA_29_SIGAP.forEach(item => {
+          checkField(item.id, item.nome);
+        });
+      }
+      return pendentes;
+    }
+
+    function atualizarBotaoSigapAba(numAba) {
+      const btn = document.getElementById(`btn-sigap-aba-${numAba}`);
+      if (!btn) return;
+      const pendentes = obterCamposPendentesAba(numAba);
+      if (pendentes.length === 0) {
+        btn.classList.remove('btn-sigap-pendente');
+        btn.classList.add('btn-sigap-avancar');
+        btn.innerHTML = numAba < 4 ? '✓ Avançar →' : '✓ Tudo Preenchido • Salvar';
+        btn.title = numAba < 4 ? `Todos os campos da Etapa ${numAba} preenchidos. Clique para avançar!` : 'Todos os campos preenchidos! Clique para salvar.';
+      } else {
+        btn.classList.remove('btn-sigap-avancar');
+        btn.classList.add('btn-sigap-pendente');
+        btn.innerHTML = `⚠️ Preencha os campos (${pendentes.length})`;
+        btn.title = `Faltam ${pendentes.length} campo(s) obrigatório(s) nesta etapa.`;
+      }
+    }
+
+    function atualizarTodosBotoesSigap() {
+      [1, 2, 3, 4].forEach(n => atualizarBotaoSigapAba(n));
+    }
+    window.atualizarTodosBotoesSigap = atualizarTodosBotoesSigap;
+
+    function destacarCamposPendentes(pendentes) {
+      document.querySelectorAll('.campo-sigap-invalido').forEach(el => el.classList.remove('campo-sigap-invalido'));
+      pendentes.forEach(p => {
+        if (p.el) p.el.classList.add('campo-sigap-invalido');
+      });
+    }
+
+    async function acaoBotaoSigapAba(numAba) {
+      const pendentes = obterCamposPendentesAba(numAba);
+      if (pendentes.length > 0) {
+        destacarCamposPendentes(pendentes);
+        const amostra = pendentes.slice(0, 8).map(p => `• ${p.nome}`).join('\n') + (pendentes.length > 8 ? `\n... e mais ${pendentes.length - 8} campo(s)` : '');
+        await exibirMensagemSiSCAM(
+          `Para avançar da Etapa ${numAba}, preencha todos os campos obrigatórios desta guia (Padrão SIGAP):\n\n${amostra}`,
+          {
+            titulo: '∴ SiSCAM ∴',
+            subtitulo: `Campos Obrigatórios — Etapa ${numAba} de 4`,
+            tipo: 'requerido',
+            focoElemento: pendentes[0]?.el || null
+          }
+        );
+        return;
+      }
+
+      document.querySelectorAll('.campo-sigap-invalido').forEach(el => el.classList.remove('campo-sigap-invalido'));
+      if (numAba < 4) {
+        ativarAba(numAba + 1, true);
+        window.scrollTo({ top: 120, behavior: 'smooth' });
+      } else {
+        const form = document.getElementById('form-cadastro');
+        if (form) form.requestSubmit ? form.requestSubmit() : salvarEntidade();
+      }
+    }
+    window.acaoBotaoSigapAba = acaoBotaoSigapAba;
+
+    // Alternar Abas do Formulário (com trava SIGAP ao avançar em links externos)
+    function ativarAba(abaNum, forcar = false) {
+      if (!forcar && !_modoEdicaoDireta && typeof abaNum === 'number' && abaNum > _abaAtualSigap) {
+        for (let step = 1; step < abaNum; step++) {
+          const pend = obterCamposPendentesAba(step);
+          if (pend.length > 0) {
+            ativarAba(step, true);
+            destacarCamposPendentes(pend);
+            const amostra = pend.slice(0, 6).map(p => `• ${p.nome}`).join('\n') + (pend.length > 6 ? `\n... e mais ${pend.length - 6} campo(s)` : '');
+            exibirMensagemSiSCAM(
+              `Só é possível avançar após preencher todos os campos da Etapa ${step} (Padrão SIGAP):\n\n${amostra}`,
+              {
+                titulo: '∴ SiSCAM ∴',
+                subtitulo: `Etapa ${step} Incompleta`,
+                tipo: 'requerido',
+                focoElemento: pend[0]?.el || null
+              }
+            );
+            return;
+          }
+        }
+      }
+
+      if (typeof abaNum === 'number') _abaAtualSigap = abaNum;
       requestAnimationFrame(ajustarSimetriaBannerForm); setTimeout(ajustarSimetriaBannerForm, 60);
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       const btnAlvo = document.getElementById(`tab-btn-${abaNum}`);
@@ -3074,7 +3407,114 @@
           if (sec) sec.style.display = (n === abaNum) ? 'block' : 'none';
         });
       }
+      atualizarTodosBotoesSigap();
     }
+
+    // ============================================================
+    // COMBO LOCALIZADOR DE ESCOLA NO TOPO (MODO EDIÇÃO DIRETA - IMAGEM 7)
+    // ============================================================
+    function abrirComboLocalizarEscolaDireta() {
+      const drop = document.getElementById('drop-localizar-escola-direta');
+      if (!drop) return;
+      drop.style.display = 'block';
+      const inp = document.getElementById('input-localizar-escola-direta');
+      filtrarComboLocalizarEscolaDireta(inp ? inp.value : '');
+    }
+    window.abrirComboLocalizarEscolaDireta = abrirComboLocalizarEscolaDireta;
+
+    function filtrarComboLocalizarEscolaDireta(termo) {
+      const drop = document.getElementById('drop-localizar-escola-direta');
+      if (!drop) return;
+      const pool = (_todasEscolasApiCache && _todasEscolasApiCache.length > 0) ? _todasEscolasApiCache : _escolasMunicipioCache;
+      const t = (termo || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const filtradas = !t
+        ? pool.slice(0, 60)
+        : pool.filter(e => {
+            const hay = [e.nome, e.inep, e.codigoInep, e.municipio, e.diretor, e.super].join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            return hay.includes(t);
+          }).slice(0, 80);
+
+      if (filtradas.length === 0) {
+        drop.innerHTML = '<div style="padding:12px; color:#94a3b8; font-size:12px; text-align:center;">Nenhuma escola encontrada para "' + (termo || '') + '".</div>';
+        return;
+      }
+
+      drop.innerHTML = filtradas.map(esc => {
+        const jsonEnc = encodeURIComponent(JSON.stringify(esc));
+        const inep = esc.codigoInep || esc.inep || 'S/ INEP';
+        const mun = esc.municipio || '-';
+        return `
+          <div class="direct-edit-item" onclick="selecionarEscolaComboDireta('${jsonEnc}')">
+            <div style="font-size:12.5px; font-weight:800; color:#f8fafc; line-height:1.25;">${esc.nome || 'Sem nome'}</div>
+            <div style="font-size:11px; color:#94a3b8; display:flex; justify-content:space-between; gap:8px; margin-top:2px;">
+              <span style="color:#38bdf8; font-weight:700;">📍 ${mun}</span>
+              <span style="font-family:monospace; color:#34d399; font-weight:700;">INEP: ${inep}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    window.filtrarComboLocalizarEscolaDireta = filtrarComboLocalizarEscolaDireta;
+
+    function selecionarEscolaComboDireta(jsonEncoded) {
+      const drop = document.getElementById('drop-localizar-escola-direta');
+      if (drop) drop.style.display = 'none';
+      try {
+        const esc = JSON.parse(decodeURIComponent(jsonEncoded));
+        const inp = document.getElementById('input-localizar-escola-direta');
+        if (inp) inp.value = esc.nome || '';
+        // Garante que o município da escola exista no select
+        const selMun = document.getElementById('entidade-municipio');
+        if (selMun && esc.municipio) {
+          const exists = Array.from(selMun.options).some(o => o.value.toUpperCase() === esc.municipio.toUpperCase());
+          if (!exists) {
+            const opt = document.createElement('option');
+            opt.value = esc.municipio;
+            opt.textContent = esc.municipio;
+            selMun.appendChild(opt);
+          }
+        }
+        if (esc.categoria) {
+          _categoriaAtual = esc.categoria;
+          const elCat = document.getElementById('entidade-categoria');
+          if (elCat) elCat.value = esc.categoria;
+          const pCat = document.getElementById('param-categoria');
+          if (pCat) pCat.textContent = esc.categoria;
+        }
+        if (esc.competencia) {
+          _competenciaAtual = esc.competencia;
+          const elComp = document.getElementById('entidade-competencia');
+          if (elComp) elComp.value = esc.competencia;
+          const pComp = document.getElementById('param-competencia');
+          if (pComp) pComp.textContent = esc.competencia;
+        }
+        if (esc.super) {
+          _superAtual = esc.super;
+          const elSup = document.getElementById('entidade-super');
+          if (elSup) elSup.value = esc.super;
+          const pSup = document.getElementById('param-super');
+          if (pSup) pSup.textContent = esc.super;
+        }
+        if (esc.municipio) {
+          const pMun = document.getElementById('param-municipio');
+          if (pMun) pMun.textContent = esc.municipio;
+          const topoMun = document.getElementById('topo-linha-municipios');
+          if (topoMun) topoMun.textContent = esc.municipio.toUpperCase();
+        }
+        editarEscola(jsonEncoded);
+      } catch (e) {
+        console.error('Erro ao selecionar escola no combo direto:', e);
+      }
+    }
+    window.selecionarEscolaComboDireta = selecionarEscolaComboDireta;
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('wrap-combo-localizar-escola-direta');
+      const drop = document.getElementById('drop-localizar-escola-direta');
+      if (drop && wrap && !wrap.contains(e.target)) {
+        drop.style.display = 'none';
+      }
+    });
 
     // ============================================================
     // BASE DE DADOS DOS MUNICÍPIOS DE RONDÔNIA & SUPERINTENDÊNCIAS
@@ -3313,6 +3753,7 @@
       }
 
       // Atualiza a legenda visual abaixo do combo com os alunos de cada categoria
+      if (typeof atualizarTodosBotoesSigap === 'function') atualizarTodosBotoesSigap();
       const box = document.getElementById('box-modalidades-selecionadas');
       if (box) {
         if (modalidadesDetalhes.length === 0) {
@@ -3671,14 +4112,33 @@
       const subtitulo = document.getElementById('subtitulo-tabela-contagem');
       if (subtitulo) subtitulo.textContent = 'Buscando registros cadastrados...';
 
-      // Aguarda API de escolas caso ainda não esteja em memória
-      if (typeof _escolasCache === 'undefined' || !_escolasCache || _escolasCache.length === 0) {
+      // Busca diretamente da API oficial /api/entidades para garantir dados 100% atualizados
+      if (!_todasEscolasApiCache || _todasEscolasApiCache.length === 0) {
+        try {
+          const baseApi = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+            ? ''
+            : 'https://seduc-backend.onrender.com';
+          const respApi = await fetch(baseApi + '/api/entidades', { mode: 'cors' });
+          if (respApi.ok) {
+            const jsonApi = await respApi.json();
+            if (jsonApi && Array.isArray(jsonApi.rows)) {
+              _todasEscolasApiCache = jsonApi.rows;
+              window._todasEscolasApiCache = _todasEscolasApiCache;
+            }
+          }
+        } catch(e) {
+          console.warn('[Cadastro] Fallback carregarEscolasAPI:', e);
+        }
+      }
+
+      if ((!_todasEscolasApiCache || _todasEscolasApiCache.length === 0) && (typeof _escolasCache === 'undefined' || !_escolasCache || _escolasCache.length === 0)) {
         if (typeof carregarEscolasAPI === 'function') {
           try { await carregarEscolasAPI(true); } catch(e) {}
         }
       }
 
       const pools = [];
+      if (_todasEscolasApiCache && _todasEscolasApiCache.length > 0) pools.push(_todasEscolasApiCache);
       if (typeof _escolasCache !== 'undefined' && Array.isArray(_escolasCache)) pools.push(_escolasCache);
       try {
         const locais = JSON.parse(localStorage.getItem('seduc_entidades_cadastradas_local') || '[]');
@@ -3740,7 +4200,20 @@
           if (!isTodosSuper) {
             const cleanSup = nSuper.replace(/^super\s*-\s*/i, '').replace(/^super\s+/i, '').replace(/^cre\s*-\s*/i, '').trim();
             const cleanEscSup = escSuper.replace(/^super\s*-\s*/i, '').replace(/^super\s+/i, '').replace(/^cre\s*-\s*/i, '').trim();
-            if (cleanSup && cleanEscSup && !cleanEscSup.includes(cleanSup) && !cleanEscSup.includes(cleanEscSup)) return;
+            if (cleanSup && cleanEscSup && !cleanEscSup.includes(cleanSup) && !cleanSup.includes(cleanEscSup)) return;
+          }
+
+          // Filtro estrito por Escola(s) vinculada(s) no link (Marcação Roxa Imagem 1)
+          if (_escolasLinkFiltro && _escolasLinkFiltro.length > 0) {
+            const escNomeNorm = (esc.nome || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const escInepClean = String(esc.codigoInep || esc.inep || '').replace(/\D/g, '');
+            const bateEscola = _escolasLinkFiltro.some(f => {
+              const fClean = f.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+              const fDigits = f.replace(/\D/g, '');
+              if (fDigits.length >= 4 && escInepClean && escInepClean === fDigits) return true;
+              return escNomeNorm === fClean || (fClean.length >= 4 && escNomeNorm.includes(fClean));
+            });
+            if (!bateEscola) return;
           }
 
           const key = (esc.id || esc.nome || '') + '_' + (esc.municipio || '');
@@ -3751,6 +4224,25 @@
       _escolasMunicipioCache = Array.from(mapa.values());
       window._escolasMunicipioCache = _escolasMunicipioCache;
       renderizarTabela(_escolasMunicipioCache);
+
+      // Se o link foi gerado para escola(s) específica(s), oculta a lista das outras e abre diretamente a escola para edição
+      if (_escolasLinkFiltro && _escolasLinkFiltro.length > 0) {
+        const tblWrap = document.getElementById('cadastro-table-wrapper');
+        if (_escolasLinkFiltro.length === 1 && tblWrap) {
+          tblWrap.style.display = 'none';
+        }
+        if (_escolasMunicipioCache.length > 0 && !_escolaAtual) {
+          editarEscola(encodeURIComponent(JSON.stringify(_escolasMunicipioCache[0])));
+        } else if (_escolasMunicipioCache.length === 0 && _escolasLinkFiltro.length === 1) {
+          // Pré-preenche o nome informado no link caso ainda não esteja no cache
+          const nomeEl = document.getElementById('entidade-nome');
+          if (nomeEl && !nomeEl.value) {
+            nomeEl.value = _escolasLinkFiltro[0];
+            atualizarBarraInfoEntidade();
+            atualizarTodosBotoesSigap();
+          }
+        }
+      }
     }
 
     // Renderizar Linhas da Tabela
@@ -4001,6 +4493,7 @@
     function editarEscola(jsonEncoded) {
       try {
         const esc = JSON.parse(decodeURIComponent(jsonEncoded));
+        _escolaAtual = esc;
         const setVal = (id, val) => {
           const el = document.getElementById(id);
           if (el) el.value = val || '';
@@ -4062,8 +4555,10 @@
         setVal('entidade-dml', esc.dml);
         setVal('entidade-quadra', esc.quadra);
         aoMudarQuadraPoliesportiva(esc.quadra || '');
-        if (esc.quadra === 'Sim') { setVal('entidade-quadra-coberta', esc.quadraCoberta); }
-        setVal('entidade-quadra-piso', esc.quadraPiso);
+        if (esc.quadra === 'Sim') {
+          setVal('entidade-quadra-coberta', esc.quadraCoberta);
+          setVal('entidade-quadra-piso', esc.quadraPiso);
+        }
         setVal('entidade-murada-gradeada', esc.fechamentoPerimetro || esc.muradaGradeada);
         setVal('entidade-ppci', esc.ppci);
         setVal('entidade-spda', esc.spda);
@@ -4079,8 +4574,9 @@
           aoDigitarCNPJ(document.getElementById('entidade-cnpj'));
         }
 
-        ativarAba(1);
+        ativarAba(1, true);
         atualizarBarraInfoEntidade();
+        atualizarTodosBotoesSigap();
         window.scrollTo({ top: 120, behavior: 'smooth' });
         document.getElementById('entidade-nome')?.focus();
         showToast('Dados da escola carregados para edição!');
@@ -4092,6 +4588,7 @@
     // Duplicar Escola
     function duplicarEscola(jsonEncoded) {
       editarEscola(jsonEncoded);
+      _escolaAtual = null;
       document.getElementById('entidade-id').value = '';
       const elLinha = document.getElementById('entidade-linha-planilha'); if (elLinha) elLinha.value = '';
       const nomeEl = document.getElementById('entidade-nome');
@@ -4121,6 +4618,7 @@
 
     // Limpar Formulário
     function limparFormulario() {
+      _escolaAtual = null;
       const ids = [
         'entidade-id', 'entidade-linha-planilha', 'entidade-nome', 'entidade-cnpj', 'entidade-inep', 'entidade-alunos', 'entidade-alunos-laudados',
         'entidade-diretor', 'entidade-contato-diretor', 'entidade-telefone', 'entidade-email',
@@ -4218,6 +4716,7 @@
       setSeVazio('entidade-observacoes', 'Sem observações.');
 
       if (typeof atualizarTodasDescricoesInfra === 'function') atualizarTodasDescricoesInfra();
+      if (typeof atualizarTodosBotoesSigap === 'function') atualizarTodosBotoesSigap();
       if (typeof showToast === 'function') showToast('Campos pendentes preenchidos com valores padrão!');
     }
     window.preencherInfraNaoSeAplica = preencherInfraNaoSeAplica;
@@ -4289,7 +4788,7 @@
         return true;
       }
 
-      // Validação da Aba 1 (Identificação)
+      // Validação da Aba 1 (Identificação — todos os campos obrigatórios)
       const lblNome = document.getElementById('lbl-entidade-nome')?.textContent?.replace('*', '').trim() || 'Nome Completo da Escola / Entidade';
       if (!await validarObrigatorio('entidade-nome', `${lblNome} *`, 1)) return;
 
@@ -4298,9 +4797,22 @@
         if (!await validarObrigatorio('entidade-municipio', 'Município / Distrito *', 1, 'Por favor, selecione o município correspondente à unidade.')) return;
       }
 
+      if (!await validarObrigatorio('entidade-cnpj', '1.3 - CNPJ *', 1, 'Informe o CNPJ oficial da entidade/escola.')) return;
+
       const isPrefeitura = _categoriaAtual && _categoriaAtual.toLowerCase().includes('prefeitura');
       if (!isPrefeitura) {
         if (!await validarObrigatorio('entidade-inep', 'Código INEP *', 1, 'Informe os 8 dígitos do INEP desta escola.')) return;
+        const modsChecked = document.querySelectorAll('#drop-modalidade-opcoes input.mod-checkbox:checked').length;
+        if (modsChecked === 0 && !getVal('entidade-modalidade')) {
+          ativarAba(1, true);
+          await exibirMensagemSiSCAM('Selecione ao menos uma Modalidade de Ensino e informe a quantidade de alunos.', {
+            titulo: '∴ SiSCAM ∴',
+            subtitulo: 'Campo Obrigatório — Etapa 1',
+            tipo: 'requerido',
+            focoElemento: document.getElementById('entidade-modalidade-trigger')
+          });
+          return;
+        }
         const alunos = getVal('entidade-alunos');
         if (alunos === '' || alunos === null) {
           if (!await validarObrigatorio('entidade-alunos', 'Nº de Alunos *', 1, 'Informe a quantidade de alunos matriculados.')) return;
@@ -4313,12 +4825,15 @@
       if (!await validarObrigatorio('entidade-registrador-email', 'Email *', 1, 'Informe um endereço de e-mail válido para contato.')) return;
       if (!await validarObrigatorio('entidade-registrador-cargo', 'Cargo *', 1, 'Informe o cargo (Ex: Diretor, Secretário, etc.).')) return;
 
-      // Validação da Aba 2 (Gestão & Contatos)
+      // Validação da Aba 2 (Gestão & Contatos — todos os campos obrigatórios)
       const lblDir = document.getElementById('lbl-entidade-diretor')?.textContent?.replace('*', '').trim() || 'Nome do Diretor | Presidente';
       if (!await validarObrigatorio('entidade-diretor', `${lblDir} *`, 2)) return;
 
       const lblCt = document.getElementById('lbl-entidade-contato-diretor')?.textContent?.replace('*', '').trim() || 'Contato do Diretor | Presidente';
       if (!await validarObrigatorio('entidade-contato-diretor', `${lblCt} *`, 2)) return;
+
+      if (!await validarObrigatorio('entidade-telefone', '2.3 - Telefone da Unidade *', 2, 'Informe o telefone da unidade (se não houver, digite "Não tem").')) return;
+      if (!await validarObrigatorio('entidade-email', '2.4 - E-mail Oficial da Entidade *', 2, 'Informe o e-mail institucional da unidade.')) return;
 
       const lblSec = document.getElementById('lbl-entidade-secretario')?.textContent?.replace('*', '').trim() || 'Secretário(a)';
       if (!await validarObrigatorio('entidade-secretario', `${lblSec} *`, 2, 'Se a unidade não possuir secretário(a), preencha com "Não tem".')) return;
@@ -4327,24 +4842,34 @@
       if (!await validarObrigatorio('entidade-contato-secretario', `${lblCtSec} *`, 2, 'Se não houver contato, preencha com "Não tem".')) return;
 
       const redes = getVal('entidade-redes');
-      if (!redes) {
-        if (typeof ativarAba === 'function') ativarAba(2);
+      const chkNaoPossuiRedes = document.getElementById('chk-social-nao-possui');
+      if (!redes && !(chkNaoPossuiRedes && chkNaoPossuiRedes.checked)) {
+        if (typeof ativarAba === 'function') ativarAba(2, true);
         await exibirMensagemSiSCAM(
           'O campo "Redes Sociais Institucionais *" é de preenchimento obrigatório!\n\nHabilite ao menos uma rede social ou marque a opção "Não possui nenhuma rede social".',
           {
             titulo: '∴ SiSCAM ∴',
             subtitulo: 'Informação Institucional Obrigatória',
             tipo: 'requerido',
-            focoElemento: document.getElementById('chk-social-nao-possui')
+            focoElemento: chkNaoPossuiRedes
           }
         );
         return;
       }
 
-      // Validação da Aba 3 (Endereço & Localização)
+      // Validação da Aba 3 (Endereço & Localização — todos os campos obrigatórios)
       if (!await validarObrigatorio('entidade-localidade', '3.1 - Localidade *', 3, 'Selecione se a escola é Urbana, Rural, Indígena ou Quilombola.')) return;
-      if (!await validarObrigatorio('entidade-endereco', 'Endereço (Rua / Av / Linha) *', 3)) return;
+      if (!await validarObrigatorio('entidade-endereco', '3.2 - Endereço (Rua / Av / Linha) *', 3)) return;
       if (!await validarObrigatorio('entidade-bairro', '3.3 - Bairro / Distrito / Linha *', 3)) return;
+      if (!await validarObrigatorio('entidade-complemento', '3.4 - Complemento *', 3, 'Informe um complemento ou ponto de referência (ou digite "Sem complemento").')) return;
+      if (!await validarObrigatorio('entidade-cep', '3.5 - CEP *', 3, 'Informe o CEP da unidade.')) return;
+      const locValSalvar = getVal('entidade-localidade');
+      if (locValSalvar && locValSalvar.toLowerCase() !== 'urbana') {
+        if (!await validarObrigatorio('entidade-linha', '3.6 - Linha / Estrada *', 3)) return;
+        if (!await validarObrigatorio('entidade-rodovia-km', '3.7 - Rodovia / BR / KM *', 3)) return;
+        if (!await validarObrigatorio('entidade-sitio-rio', '3.8 - Sítio / Fazenda / Gleba / Rio *', 3)) return;
+      }
+      if (!await validarObrigatorio('entidade-plus-code', '3.9 - Plus Code (Google Maps) *', 3, 'Informe o Plus Code da escola no Google Maps.')) return;
 
       // Validação da Aba 4 (Infraestrutura / Espaços - 29 campos obrigatórios)
       const camposInfra29 = [
@@ -4448,7 +4973,7 @@
       const outroExt = document.getElementById('social-ext-outro');
       const outroVal = (outroChk && outroChk.checked && outroExt) ? outroExt.value.trim() : '';
 
-      const nenhumaChk = document.getElementById('chk-social-nenhuma');
+      const nenhumaChk = document.getElementById('chk-social-nao-possui');
       const semRedeVal = (nenhumaChk && nenhumaChk.checked) ? 'Sim' : 'Não';
 
       const id = getVal('entidade-id') || `ent_${Date.now()}`;
@@ -4528,7 +5053,7 @@
         observacoes: getVal('entidade-observacoes'),
         linhaPlanilha: getVal('entidade-linha-planilha') || '',
         dispositivo: (navigator.userAgentData?.platform || navigator.platform || 'Dispositivo') + ' • ' + (navigator.userAgent.includes('Mobile') ? 'Celular/Tablet' : 'Computador'),
-        codigoLocalizador: (_escolaAtual && (_escolaAtual.codigoLocalizador || _escolaAtual.localizador)) || gerarCodigoLocalizador(),
+        codigoLocalizador: (typeof _escolaAtual !== 'undefined' && _escolaAtual && (_escolaAtual.codigoLocalizador || _escolaAtual.localizador)) || gerarCodigoLocalizador(),
         dataHoraRegistro: new Date().toLocaleString('pt-BR', { timeZone: 'America/Porto_Velho', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }) || new Date().toLocaleString('pt-BR')
       };
 
@@ -4613,13 +5138,13 @@
         if (btnSalvar) {
           btnSalvar.disabled = false;
           if (gravouPlanilha) {
-            btnSalvar.innerHTML = 'âœ“ GravaÃ§Ã£o ConcluÃ­da!';
+            btnSalvar.innerHTML = '✓ Gravação Concluída!';
             btnSalvar.classList.add('btn-salvar-concluido');
-            btnSalvar.title = 'GravaÃ§Ã£o concluÃ­da com sucesso na Planilha Oficial!';
+            btnSalvar.title = 'Gravação concluída com sucesso na Planilha Oficial!';
 
             const badgeStatus = document.getElementById('badge-status-salvar');
             if (badgeStatus) {
-              badgeStatus.innerHTML = `âœ“ GravaÃ§Ã£o ConcluÃ­da! (Linha ${linhaPlanilhaGravada || ''})`;
+              badgeStatus.innerHTML = `✓ Gravação Concluída! (Linha ${linhaPlanilhaGravada || ''})`;
               badgeStatus.style.display = 'inline-flex';
             }
 
@@ -4706,7 +5231,28 @@
         btnTexto: 'OK'
       });
 
-      limparFormulario();
+      if (linhaPlanilhaGravada) {
+        novaEntidade.linhaPlanilha = linhaPlanilhaGravada;
+        const elLinha = document.getElementById('entidade-linha-planilha');
+        if (elLinha) elLinha.value = linhaPlanilhaGravada;
+      }
+      _escolaAtual = novaEntidade;
+      if (_todasEscolasApiCache && _todasEscolasApiCache.length > 0) {
+        const idxAll = _todasEscolasApiCache.findIndex(x =>
+          (novaEntidade.linhaPlanilha && String(x.linhaPlanilha) === String(novaEntidade.linhaPlanilha)) ||
+          (novaEntidade.inep && String(x.inep || x.codigoInep) === String(novaEntidade.inep)) ||
+          (x.nome === novaEntidade.nome && x.municipio === novaEntidade.municipio)
+        );
+        if (idxAll >= 0) _todasEscolasApiCache[idxAll] = novaEntidade;
+        else _todasEscolasApiCache.unshift(novaEntidade);
+      }
+
+      // Se não estiver travado em escola única pelo link, limpa para novo cadastro
+      if (!(_escolasLinkFiltro && _escolasLinkFiltro.length === 1)) {
+        limparFormulario();
+      } else {
+        atualizarTodosBotoesSigap();
+      }
       try {
         if (typeof carregarEscolasDoMunicipio === 'function') {
           setTimeout(() => { carregarEscolasDoMunicipio(); }, 600);
@@ -4744,7 +5290,7 @@
               <span style="font-size:22px;">&#128424;&#65039;</span>
               <div>
                 <div class="siscam-modal-badge-title">
-                  <span class="siscam-delta">&#9650;</span> SiSCAM v1.171 <span class="siscam-delta">&#9650;</span>
+                  <span class="siscam-delta">&#9650;</span> SiSCAM v1.172 <span class="siscam-delta">&#9650;</span>
                 </div>
                 <div class="siscam-modal-subtag">Central de Impress&atilde;o e Relat&oacute;rios Oficiais</div>
               </div>
@@ -4901,8 +5447,8 @@
           alunos: getVal('entidade-alunos') || '0',
           totalMatricula: getVal('entidade-alunos') || '0',
           alunosLaudados: getVal('entidade-alunos-laudados') || '0',
-          modalidades: mods.join(', ') || 'Geral',
-          modalidade: mods.join(', ') || 'Geral',
+          modalidades: getVal('entidade-modalidade') || mods.join(', ') || 'Não informado',
+          modalidade: getVal('entidade-modalidade') || mods.join(', ') || 'Não informado',
           competencia: getVal('entidade-competencia') || _competenciaAtual || 'Municipal',
           super: getVal('entidade-super') || _superAtual || 'SUPER Regional',
           categoria: getVal('entidade-categoria') || _categoriaAtual || 'Conselho Escolar',
@@ -4966,7 +5512,9 @@
           registradorNome: getVal('entidade-registrador-nome'),
           registradorTelefone: getVal('entidade-registrador-telefone'),
           registradorEmail: getVal('entidade-registrador-email'),
-          registradorCargo: getVal('entidade-registrador-cargo')
+          registradorCargo: getVal('entidade-registrador-cargo'),
+          codigoLocalizador: (_escolaAtual && (_escolaAtual.codigoLocalizador || _escolaAtual.localizador)) || '',
+          dataHoraRegistro: (_escolaAtual && (_escolaAtual.dataHoraRegistro || _escolaAtual.dataHora)) || ''
         };
       }
 
@@ -4980,6 +5528,25 @@
     // Inicialização da Página
     window.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
+      const modoParam = (params.get('modo') || '').trim().toLowerCase();
+      _modoEdicaoDireta = (modoParam === 'direto' || params.get('semPrazo') === '1' || params.get('sem_prazo') === '1');
+      window._modoEdicaoDireta = _modoEdicaoDireta;
+
+      const escolaParam = (params.get('escola') || params.get('escolas') || '').trim();
+      if (escolaParam && escolaParam.toUpperCase() !== 'TODOS' && escolaParam.toUpperCase() !== 'TODAS') {
+        _escolasLinkFiltro = escolaParam.split('||').map(s => s.trim()).filter(Boolean);
+      } else {
+        _escolasLinkFiltro = [];
+      }
+      window._escolasLinkFiltro = _escolasLinkFiltro;
+
+      if (_modoEdicaoDireta) {
+        const badgeDireto = document.getElementById('badge-modo-direto-topo');
+        if (badgeDireto) badgeDireto.style.display = 'inline-flex';
+        const wrapCombo = document.getElementById('wrap-combo-localizar-escola-direta');
+        if (wrapCombo) wrapCombo.style.display = 'block';
+      }
+
       const rawMunParam = (params.get('mun') || 'Todos').trim();
       const isParamTodos = (!rawMunParam || rawMunParam.toUpperCase() === 'TODOS');
       const munsList = isParamTodos ? [] : rawMunParam.split(',').map(s => s.trim()).filter(Boolean);
@@ -5089,9 +5656,17 @@
       atualizarTodasDescricoesInfra();
 
       // Ativa a primeira aba (1 - IDENTIFICAÇÃO)
-      ativarAba(1);
+      ativarAba(1, true);
 
-      // Inicializa Prazo (1º clique + 8 dias)
+      // Listeners em tempo real para atualizar botões SIGAP (Vermelho / Verde)
+      const formEl = document.getElementById('form-cadastro');
+      if (formEl) {
+        formEl.addEventListener('input', () => atualizarTodosBotoesSigap());
+        formEl.addEventListener('change', () => atualizarTodosBotoesSigap());
+      }
+      atualizarTodosBotoesSigap();
+
+      // Inicializa Prazo (1º clique + 8 dias, ou Sem Limite no Modo Direto)
       inicializarPrazo(_municipioAtual);
 
       // Atualiza Título da Tabela

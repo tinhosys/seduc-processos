@@ -1097,7 +1097,7 @@ window.aoSairCNPJPopup = aoSairCNPJPopup;
 // SEDUC PROCESSOS — SISTEMA DE GESTÃO E ANÁLISE TÉCNICA
 // Versão do Sistema: v1.139
 // ============================================================
-window.APP_VERSION = 'v1.171';
+window.APP_VERSION = 'v1.172';
 
 // ---- GRAPHITE FORM HELPERS & SINCRONIZACAO (IMAGENS 2 E 3) ----
 function formatarMoedaBR(val) {
@@ -1176,7 +1176,7 @@ window.atualizarBadgeAnoForm = function(val) {
 };
 
 function sincronizarVersaoSiscam() {
-  const v = window.APP_VERSION || 'v1.171';
+  const v = window.APP_VERSION || 'v1.172';
   document.querySelectorAll('#badge-versao-login, #badge-versao-topbar, .siscam-badge-versao, [data-app-version]').forEach(el => {
     if (el) {
       el.innerHTML = '<span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM ' + v + ' <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>';
@@ -11879,6 +11879,11 @@ window._linkGenData = {
       'SUPER - Cerejeiras', 'SUPER - São Francisco do Guaporé'
     ]
   },
+  escola: {
+    selected: [], // [] ou 'Todos' = todas as escolas do município
+    todosLabel: 'TODAS AS ESCOLAS DO MUNICÍPIO',
+    options: [] // [{ value, label, inep, municipio }]
+  },
   parceria: {
     selected: 'Fomento (Termo de Fomento - F)',
     todosLabel: 'FOMENTO (TERMO DE FOMENTO - F)',
@@ -11888,11 +11893,98 @@ window._linkGenData = {
   }
 };
 
+window.obterEscolasParaMunicipiosLinkGen = function() {
+  const pool = [];
+  if (typeof window._escolasCache !== 'undefined' && Array.isArray(window._escolasCache)) {
+    pool.push(...window._escolasCache);
+  }
+  try {
+    const locais = JSON.parse(localStorage.getItem('seduc_entidades_cadastradas_local') || '[]');
+    if (Array.isArray(locais)) pool.push(...locais);
+  } catch (e) {}
+
+  const selMuns = window._linkGenData?.municipio?.selected;
+  const allMuns = window._linkGenData?.municipio?.options || [];
+  const isTodosMun = !Array.isArray(selMuns) || selMuns.length === 0 || selMuns.length >= allMuns.length;
+
+  const norm = s => String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/['’]/g, ' ').replace(/\s+/g, ' ');
+  const munsNorm = isTodosMun ? [] : selMuns.map(m => norm(m));
+
+  const seen = new Set();
+  const res = [];
+  pool.forEach(esc => {
+    const nome = (esc.nome || '').trim();
+    if (!nome) return;
+    const escMun = norm(esc.municipio || '');
+    if (!isTodosMun) {
+      const bate = munsNorm.some(m => escMun === m || escMun.includes(m) || m.includes(escMun));
+      if (!bate) return;
+    }
+    const inep = String(esc.codigoInep || esc.inep || '').replace(/\D/g, '');
+    const key = (inep || norm(nome)) + '|' + escMun;
+    if (seen.has(key)) return;
+    seen.add(key);
+    res.push({
+      value: inep.length >= 4 ? inep : nome,
+      nome: nome,
+      inep: inep,
+      municipio: esc.municipio || '',
+      label: inep ? `${nome} (INEP: ${inep})` : nome
+    });
+  });
+
+  res.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  return res;
+};
+
+window.atualizarEscolasGeradorLink = function(manterSelecao = false) {
+  if (!window._linkGenData || !window._linkGenData.escola) return;
+  const lista = window.obterEscolasParaMunicipiosLinkGen();
+  window._linkGenData.escola.options = lista;
+  if (!manterSelecao || lista.length === 0) {
+    // Regra: se não tiver nenhuma cadastrada no município, marca TODOS
+    window._linkGenData.escola.selected = 'Todos';
+  } else if (Array.isArray(window._linkGenData.escola.selected)) {
+    const validVals = new Set(lista.map(o => o.value));
+    window._linkGenData.escola.selected = window._linkGenData.escola.selected.filter(v => validVals.has(v));
+    if (window._linkGenData.escola.selected.length === 0) {
+      window._linkGenData.escola.selected = 'Todos';
+    }
+  }
+  renderizarLinkGenCombo('escola');
+};
+
 window.initLinkGenCombos = function() {
   if (typeof LISTA_52_MUNICIPIOS_RO !== 'undefined' && Array.isArray(LISTA_52_MUNICIPIOS_RO) && LISTA_52_MUNICIPIOS_RO.length > 0) {
     window._linkGenData.municipio.options = LISTA_52_MUNICIPIOS_RO;
   }
-  const campos = ['municipio', 'categoria', 'competencia', 'super', 'parceria'];
+  // Popula select de município do Pré-cadastro Rápido
+  const selPrecad = document.getElementById('precad-escola-municipio');
+  if (selPrecad) {
+    const muns = window._linkGenData.municipio.options || [];
+    selPrecad.innerHTML = muns.map(m => `<option value="${m}">${m}</option>`).join('');
+    const selAtual = Array.isArray(window._linkGenData.municipio.selected) && window._linkGenData.municipio.selected.length === 1
+      ? window._linkGenData.municipio.selected[0]
+      : (muns[0] || '');
+    if (selAtual) selPrecad.value = selAtual;
+  }
+
+  // Se o cache de escolas estiver vazio, busca da API em background
+  if ((!window._escolasCache || window._escolasCache.length === 0) && typeof fetch === 'function') {
+    const baseApi = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? '' : 'https://seduc-backend.onrender.com';
+    fetch(baseApi + '/api/entidades', { mode: 'cors' })
+      .then(r => r.ok ? r.json() : null)
+      .then(j => {
+        if (j && Array.isArray(j.rows)) {
+          window._escolasCache = j.rows;
+          window.atualizarEscolasGeradorLink(true);
+        }
+      })
+      .catch(() => {});
+  }
+
+  window.atualizarEscolasGeradorLink(false);
+  const campos = ['municipio', 'super', 'competencia', 'categoria', 'escola', 'parceria'];
   campos.forEach(c => renderizarLinkGenCombo(c));
 };
 
@@ -11945,6 +12037,65 @@ window.renderizarLinkGenCombo = function(campo, filtroTexto = '') {
         </div>
       `;
     });
+
+    listEl.innerHTML = html;
+    return;
+  }
+
+  // CASO ESPECIAL: ESCOLA / ENTIDADE (CHECKLIST COM REGRA: SE NENHUMA = MARCA TODOS; SE ESCOLHIDA = SOMENTE ELA)
+  if (campo === 'escola') {
+    const opts = Array.isArray(data.options) ? data.options : [];
+    const isTodos = (opts.length === 0) || (data.selected === 'Todos') || (!Array.isArray(data.selected)) || (data.selected.length === 0) || (data.selected.length === opts.length);
+    const selArr = isTodos ? [] : data.selected;
+
+    if (labelEl) {
+      if (opts.length === 0) {
+        labelEl.textContent = 'TODAS (Nenhuma cadastrada neste município)';
+      } else if (isTodos) {
+        labelEl.textContent = `TODAS AS ESCOLAS DO MUNICÍPIO (${opts.length})`;
+      } else if (selArr.length === 1) {
+        const found = opts.find(o => o.value === selArr[0]);
+        labelEl.textContent = found ? found.label : selArr[0];
+      } else {
+        labelEl.textContent = `${selArr.length} Escola(s) Selecionada(s)`;
+      }
+    }
+    if (hiddenInput) {
+      hiddenInput.value = isTodos ? 'Todos' : selArr.join('||');
+    }
+
+    const normFiltro = (filtroTexto || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    let html = `
+      <div class="link-gen-item" onclick="marcarTodasEscolasLinkGen(true)"
+        style="display:flex; align-items:center; gap:10px; padding:9px 14px; cursor:pointer; font-size:12.5px; font-weight:800; color:#fff; border-bottom:2px solid rgba(192,132,252,0.35); background:rgba(192,132,252,0.14);">
+        <span class="link-gen-check" style="width:18px; height:18px; border:2px solid ${isTodos ? '#c084fc' : '#64748b'}; border-radius:4px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; background:${isTodos ? '#9333ea' : 'rgba(0,0,0,0.4)'};">
+          ${isTodos ? '<span style="color:#fff; font-size:12px; font-weight:900; line-height:1;">✓</span>' : ''}
+        </span>
+        <span style="color:#e9d5ff; font-weight:900;">TODAS AS ESCOLAS (${opts.length})</span>
+      </div>
+    `;
+
+    if (opts.length === 0) {
+      html += '<div style="padding:12px 14px; color:#94a3b8; font-size:12px; text-align:center;">Nenhuma escola cadastrada neste município ainda. Use <b>➕ Pré-cadastrar Escola</b> acima ou gere o link para Todas.</div>';
+    } else {
+      opts.forEach(opt => {
+        const normLbl = opt.label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (normFiltro && !normLbl.includes(normFiltro)) return;
+        const isChecked = !isTodos && selArr.includes(opt.value);
+        const valEsc = opt.value.replace(/'/g, "\\'");
+        html += `
+          <div class="link-gen-item" onclick="toggleEscolaLinkGen('${valEsc}', event)"
+            style="display:flex; align-items:center; gap:10px; padding:8px 14px; cursor:pointer; font-size:12.5px; font-weight:700; color:#f8fafc; border-bottom:1px solid rgba(255,255,255,0.06); background:${isChecked ? 'rgba(147,51,234,0.32)' : 'transparent'};"
+            onmouseover="this.style.background='${isChecked ? 'rgba(147,51,234,0.48)' : '#1e293b'}'"
+            onmouseout="this.style.background='${isChecked ? 'rgba(147,51,234,0.32)' : 'transparent'}'">
+            <span class="link-gen-check" style="width:18px; height:18px; border:2px solid ${isChecked ? '#10b981' : 'rgba(255,255,255,0.35)'}; border-radius:4px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; background:${isChecked ? '#10b981' : 'rgba(0,0,0,0.4)'};">
+              ${isChecked ? '<span style="color:#fff; font-size:12px; font-weight:900; line-height:1;">✓</span>' : ''}
+            </span>
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${opt.label}">${opt.label}</span>
+          </div>
+        `;
+      });
+    }
 
     listEl.innerHTML = html;
     return;
@@ -12040,7 +12191,121 @@ window.toggleMunicipioLinkGen = function(munNome, event) {
   const drop = document.getElementById('drop-link-gen-municipio');
   const searchInput = drop ? drop.querySelector('input[type="text"]') : null;
   renderizarLinkGenCombo('municipio', searchInput ? searchInput.value : '');
+  const selPrecad = document.getElementById('precad-escola-municipio');
+  if (selPrecad && data.selected.length === 1) selPrecad.value = data.selected[0];
+  if (typeof atualizarEscolasGeradorLink === 'function') atualizarEscolasGeradorLink(false);
   gerarLinkCadastroComParametros();
+};
+
+window.toggleEscolaLinkGen = function(escolaVal, event) {
+  if (event) event.stopPropagation();
+  const data = window._linkGenData ? window._linkGenData.escola : null;
+  if (!data) return;
+  if (!Array.isArray(data.selected)) {
+    data.selected = [];
+  }
+  const idx = data.selected.indexOf(escolaVal);
+  if (idx >= 0) {
+    data.selected.splice(idx, 1);
+  } else {
+    data.selected.push(escolaVal);
+  }
+  if (data.selected.length === 0) {
+    data.selected = 'Todos';
+  }
+  const drop = document.getElementById('drop-link-gen-escola');
+  const searchInput = drop ? drop.querySelector('input[type="text"]') : null;
+  renderizarLinkGenCombo('escola', searchInput ? searchInput.value : '');
+  gerarLinkCadastroComParametros();
+};
+
+window.marcarTodasEscolasLinkGen = function(marcar) {
+  const data = window._linkGenData ? window._linkGenData.escola : null;
+  if (!data) return;
+  data.selected = 'Todos';
+  const drop = document.getElementById('drop-link-gen-escola');
+  const searchInput = drop ? drop.querySelector('input[type="text"]') : null;
+  renderizarLinkGenCombo('escola', searchInput ? searchInput.value : '');
+  gerarLinkCadastroComParametros();
+};
+
+window.togglePreCadastroRapidoLinkGen = function() {
+  const box = document.getElementById('box-precadastro-rapido-linkgen');
+  if (!box) return;
+  const abrir = box.style.display === 'none';
+  box.style.display = abrir ? 'block' : 'none';
+  if (abrir) {
+    const selPrecad = document.getElementById('precad-escola-municipio');
+    const selMun = window._linkGenData?.municipio?.selected;
+    if (selPrecad && Array.isArray(selMun) && selMun.length === 1) {
+      selPrecad.value = selMun[0];
+    }
+    setTimeout(() => document.getElementById('precad-escola-nome')?.focus(), 50);
+  }
+};
+
+window.salvarPreCadastroRapidoLinkGen = async function() {
+  const nomeEl = document.getElementById('precad-escola-nome');
+  const munEl = document.getElementById('precad-escola-municipio');
+  const msgEl = document.getElementById('msg-precadastro-rapido');
+  const btn = document.getElementById('btn-salvar-precadastro-rapido');
+  const nome = (nomeEl?.value || '').trim();
+  const mun = (munEl?.value || '').trim();
+
+  if (!nome || !mun) {
+    if (msgEl) msgEl.innerHTML = '<span style="color:#f87171;">⚠️ Informe o Nome da Escola e o Município.</span>';
+    return;
+  }
+
+  const cat = (document.getElementById('link-gen-categoria')?.value || 'Conselho Escolar').trim();
+  const comp = (document.getElementById('link-gen-competencia')?.value || 'Municipal').trim();
+  const sup = (document.getElementById('link-gen-super')?.value || '').trim();
+
+  const novaEscola = {
+    id: 'precad_' + Date.now(),
+    nome: nome,
+    municipio: mun,
+    categoria: cat === 'Todos' ? 'Conselho Escolar' : cat,
+    competencia: comp === 'Todos' ? 'Municipal' : comp,
+    super: sup === 'Todos' ? '' : sup
+  };
+
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Salvando...'; }
+  if (msgEl) msgEl.innerHTML = '<span style="color:#38bdf8;">⏳ Gravando pré-cadastro na Planilha Oficial...</span>';
+
+  try {
+    const baseApi = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? '' : 'https://seduc-backend.onrender.com';
+    const resp = await fetch(baseApi + '/api/entidades', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(novaEscola),
+      mode: 'cors'
+    });
+    const resJson = resp.ok ? await resp.json() : null;
+    if (resJson && resJson.sucesso) {
+      if (resJson.linha) novaEscola.linhaPlanilha = resJson.linha;
+      if (resJson.codigoLocalizador) novaEscola.codigoLocalizador = resJson.codigoLocalizador;
+      if (!Array.isArray(window._escolasCache)) window._escolasCache = [];
+      window._escolasCache.unshift(novaEscola);
+
+      // Seleciona o município e a escola recém pré-cadastrada automaticamente
+      window._linkGenData.municipio.selected = [mun];
+      renderizarLinkGenCombo('municipio');
+      window.atualizarEscolasGeradorLink(false);
+      window._linkGenData.escola.selected = [nome];
+      renderizarLinkGenCombo('escola');
+      gerarLinkCadastroComParametros();
+
+      if (nomeEl) nomeEl.value = '';
+      if (msgEl) msgEl.innerHTML = `<span style="color:#34d399; font-weight:700;">✅ Pré-cadastro salvo (Linha ${resJson.linha || ''}) e link gerado exclusivamente para "${nome}"!</span>`;
+    } else {
+      throw new Error((resJson && resJson.erro) || 'Falha ao gravar pré-cadastro.');
+    }
+  } catch (err) {
+    if (msgEl) msgEl.innerHTML = `<span style="color:#f87171;">❌ Erro: ${err.message}</span>`;
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '💾 Pré-cadastrar & Gerar Link'; }
+  }
 };
 
 window.marcarTodosMunicipiosLinkGen = function(marcar) {
@@ -12058,6 +12323,7 @@ window.marcarTodosMunicipiosLinkGen = function(marcar) {
   const drop = document.getElementById('drop-link-gen-municipio');
   const searchInput = drop ? drop.querySelector('input[type="text"]') : null;
   renderizarLinkGenCombo('municipio', searchInput ? searchInput.value : '');
+  if (typeof atualizarEscolasGeradorLink === 'function') atualizarEscolasGeradorLink(false);
   gerarLinkCadastroComParametros();
 };
 
@@ -12222,7 +12488,9 @@ function gerarLinkCadastroComParametros() {
   const elTxtChave = document.getElementById('txt-link-gen-chave');
   if (elTxtChave) elTxtChave.textContent = formatarChave20(_chaveLinkAtual);
 
-  const url = `${window.location.origin}${basePath}cadastro.html?mun=${encodeURIComponent(mun)}&cat=${encodeURIComponent(cat)}&comp=${encodeURIComponent(comp)}&sup=${encodeURIComponent(sup)}&parc=${encodeURIComponent(parc)}&chave=${encodeURIComponent(_chaveLinkAtual)}`;
+  const escolaHidden = (document.getElementById('link-gen-escola')?.value || 'Todos').trim();
+  const escolaQuery = (escolaHidden && escolaHidden !== 'Todos') ? `&escola=${encodeURIComponent(escolaHidden)}` : '';
+  const url = `${window.location.origin}${basePath}cadastro.html?mun=${encodeURIComponent(mun)}&cat=${encodeURIComponent(cat)}&comp=${encodeURIComponent(comp)}&sup=${encodeURIComponent(sup)}&parc=${encodeURIComponent(parc)}${escolaQuery}&chave=${encodeURIComponent(_chaveLinkAtual)}`;
 
   const inputOut = document.getElementById('link-gen-resultado');
   if (inputOut) inputOut.value = url;

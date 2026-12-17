@@ -131,7 +131,7 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/banner-cam-topo.png?v=1.3.89', window.location.href).href;
+    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.172', window.location.href).href;
 
     const pCodeLink = esc.plusCode
       ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(esc.plusCode)}" target="_blank" style="color:#0284c7; text-decoration:underline; font-weight:700;">${esc.plusCode} ↗ (Google Maps)</a>`
@@ -403,8 +403,9 @@
         background: transparent !important;
       }
       .report-banner-img {
-        width: 10cm !important;
-        max-width: 10cm !important;
+        width: auto !important;
+        max-width: 7.5cm !important;
+        max-height: 2.1cm !important;
         height: auto !important;
         object-fit: contain !important;
         background: transparent !important;
@@ -490,40 +491,44 @@
       <div class="section-header">🏫 1. Identificação da Entidade / Escola</div>
       <div class="data-grid">
         <div class="data-cell span-2">
-          <span class="cell-label">Nome da Escola / Entidade</span>
-          <span class="cell-val destaque">${esc.nome || 'Não informada'}</span>
+          <span class="cell-label">1.1 - Nome da Escola / Entidade</span>
+          <span class="cell-val destaque">${esc.nome || 'Não informado'}</span>
         </div>
         <div class="data-cell">
-          <span class="cell-label">Município / Distrito</span>
-          <span class="cell-val">${esc.municipio || '-'}</span>
+          <span class="cell-label">1.2 - Município / Distrito</span>
+          <span class="cell-val">${esc.municipio || 'Não informado'}</span>
         </div>
         <div class="data-cell">
-          <span class="cell-label">Código INEP</span>
+          <span class="cell-label">1.4 - Código INEP</span>
           <span class="cell-val" style="font-family:monospace; font-weight:800; color:#0284c7;">${esc.codigoInep || esc.inep || 'Não informado'}</span>
         </div>
         <div class="data-cell">
-          <span class="cell-label">CNPJ Oficial</span>
+          <span class="cell-label">1.3 - CNPJ Oficial</span>
           <span class="cell-val" style="font-family:monospace; font-weight:700;">${esc.cnpj || 'Não informado'}</span>
         </div>
         <div class="data-cell">
-          <span class="cell-label">Total de Matrícula (Alunos)</span>
-          <span class="cell-val" style="font-weight:800; color:#059669;">${esc.totalMatricula || esc.alunos || '0'}</span>
+          <span class="cell-label">1.6 - Nº de Alunos (Matrículas)</span>
+          <span class="cell-val" style="font-weight:800; color:#059669;">${(esc.totalMatricula !== undefined && esc.totalMatricula !== '') ? esc.totalMatricula : (esc.alunos || '0')}</span>
         </div>
         <div class="data-cell">
-          <span class="cell-label">Superintendência (SUPER)</span>
-          <span class="cell-val">${esc.super || '-'}</span>
+          <span class="cell-label">Alunos Laudados (Só Info)</span>
+          <span class="cell-val" style="font-weight:800; color:#0284c7;">${(esc.alunosLaudados !== undefined && esc.alunosLaudados !== '') ? esc.alunosLaudados : (esc.laudados || '0')}</span>
         </div>
         <div class="data-cell">
-          <span class="cell-label">Competência / Esfera</span>
-          <span class="cell-val">${esc.competencia || 'Municipal'}</span>
+          <span class="cell-label">1.7 - Competência / Esfera</span>
+          <span class="cell-val">${esc.competencia || 'Não informado'}</span>
         </div>
         <div class="data-cell span-2">
-          <span class="cell-label">Categoria</span>
+          <span class="cell-label">1.5 - Modalidades & Quantidades de Alunos</span>
+          <span class="cell-val">${esc.modalidades || esc.modalidade || 'Não informado'}</span>
+        </div>
+        <div class="data-cell">
+          <span class="cell-label">1.8 - Superintendência (SUPER)</span>
+          <span class="cell-val">${esc.super || 'Não informado'}</span>
+        </div>
+        <div class="data-cell">
+          <span class="cell-label">Categoria da Entidade</span>
           <span class="cell-val">${esc.categoria || 'Conselho Escolar'}</span>
-        </div>
-        <div class="data-cell span-2">
-          <span class="cell-label">Modalidades de Ensino Atendidas</span>
-          <span class="cell-val">${esc.modalidades || esc.modalidade || 'Geral'}</span>
         </div>
         <div class="data-cell span-all">
           <span class="cell-label">Tipo de Parceria / Vinculação</span>
@@ -537,32 +542,32 @@
       <div class="section-header">👥 2. Gestão, Direção & Contatos</div>
       <div class="data-grid">
         <div class="data-cell span-2">
-          <span class="cell-label">Diretor(a) / Gestor(a) Geral</span>
+          <span class="cell-label">2.1 - Diretor(a) / Presidente</span>
           <span class="cell-val">${esc.diretor || 'Não informado'}</span>
         </div>
         <div class="data-cell">
-          <span class="cell-label">Contato Diretor / WhatsApp</span>
-          <span class="cell-val">${esc.contatoDiretor || '-'}</span>
+          <span class="cell-label">2.2 - Contato Diretor / WhatsApp</span>
+          <span class="cell-val">${esc.contatoDiretor || 'Não informado'}</span>
         </div>
         <div class="data-cell">
-          <span class="cell-label">Telefone da Unidade / Sede</span>
-          <span class="cell-val">${esc.telefone || '-'}</span>
+          <span class="cell-label">2.3 - Telefone da Unidade / Sede</span>
+          <span class="cell-val">${esc.telefone || 'Não informado'}</span>
         </div>
         <div class="data-cell span-2">
-          <span class="cell-label">E-mail Institucional</span>
-          <span class="cell-val">${esc.email || '-'}</span>
+          <span class="cell-label">2.4 - E-mail Institucional</span>
+          <span class="cell-val">${esc.email || 'Não informado'}</span>
         </div>
         <div class="data-cell">
-          <span class="cell-label">Secretário(a) / SEMED</span>
-          <span class="cell-val">${esc.secretario || '-'}</span>
+          <span class="cell-label">2.5 - Secretário(a) / SEMED</span>
+          <span class="cell-val">${esc.secretario || 'Não informado'}</span>
         </div>
         <div class="data-cell">
-          <span class="cell-label">Contato do Secretário(a)</span>
-          <span class="cell-val">${esc.contatoSecretario || '-'}</span>
+          <span class="cell-label">2.6 - Contato do Secretário(a)</span>
+          <span class="cell-val">${esc.contatoSecretario || 'Não informado'}</span>
         </div>
         <div class="data-cell span-all">
-          <span class="cell-label">Redes Sociais Oficiais</span>
-          <span class="cell-val">${esc.redesSociais || esc.redes || 'Não possui'}</span>
+          <span class="cell-label">2.7 - Redes Sociais Institucionais</span>
+          <span class="cell-val">${esc.redesSociais || esc.redes || [esc.instagram, esc.facebook, esc.youtube, esc.outroSite].filter(Boolean).join(' | ') || (esc.semRedeSocial === 'Sim' ? 'Não possui' : 'Não informado')}</span>
         </div>
       </div>
     </div>
@@ -572,67 +577,79 @@
       <div class="section-header">📍 3. Endereço & Localização Geográfica</div>
       <div class="data-grid">
         <div class="data-cell">
-          <span class="cell-label">Localidade</span>
-          <span class="cell-val" style="font-weight:700;">${esc.localidade || esc.localizacao || 'Urbana'}</span>
+          <span class="cell-label">3.1 - Localidade</span>
+          <span class="cell-val" style="font-weight:700;">${esc.localidade || esc.localizacao || 'Não informado'}</span>
         </div>
         <div class="data-cell span-2">
-          <span class="cell-label">Logradouro / Endereço</span>
-          <span class="cell-val">${esc.endereco || '-'}</span>
+          <span class="cell-label">3.2 - Logradouro / Endereço</span>
+          <span class="cell-val">${esc.endereco || 'Não informado'}</span>
         </div>
         <div class="data-cell">
-          <span class="cell-label">Bairro</span>
-          <span class="cell-val">${esc.bairro || '-'}</span>
-        </div>
-        <div class="data-cell">
-          <span class="cell-label">CEP</span>
-          <span class="cell-val">${esc.cep || '-'}</span>
+          <span class="cell-label">3.3 - Bairro / Distrito / Linha</span>
+          <span class="cell-val">${esc.bairro || 'Não informado'}</span>
         </div>
         <div class="data-cell span-2">
-          <span class="cell-label">Complemento / Ponto de Referência</span>
-          <span class="cell-val">${esc.complemento || '-'}</span>
+          <span class="cell-label">3.4 - Complemento / Ponto de Referência</span>
+          <span class="cell-val">${esc.complemento || 'Não informado'}</span>
         </div>
         <div class="data-cell">
-          <span class="cell-label">Zona Rural</span>
-          <span class="cell-val">Linha: ${esc.linha || '-'} | Km: ${esc.rodoviaKm || '-'}</span>
+          <span class="cell-label">3.5 - CEP</span>
+          <span class="cell-val">${esc.cep || 'Não informado'}</span>
         </div>
-        <div class="data-cell span-all">
-          <span class="cell-label">Código Plus Code / Localização Georreferenciada</span>
+        <div class="data-cell">
+          <span class="cell-label">3.6 - Linha / Estrada</span>
+          <span class="cell-val">${esc.linha || '-'}</span>
+        </div>
+        <div class="data-cell">
+          <span class="cell-label">3.7 - Rodovia / BR / KM</span>
+          <span class="cell-val">${esc.rodoviaKm || '-'}</span>
+        </div>
+        <div class="data-cell">
+          <span class="cell-label">3.8 - Sítio / Fazenda / Gleba / Rio</span>
+          <span class="cell-val">${esc.sitioRio || '-'}</span>
+        </div>
+        <div class="data-cell span-2">
+          <span class="cell-label">3.9 - Código Plus Code / Localização Georreferenciada</span>
           <span class="cell-val">${pCodeLink}</span>
         </div>
       </div>
     </div>
 
-    <!-- 4. INFRAESTRUTURA & ESTRUTURA FÍSICA -->
+    <!-- 4. INFRAESTRUTURA & ESTRUTURA FÍSICA (TODOS OS 29 CAMPOS + OBSERVAÇÕES) -->
     <div class="section-block">
-      <div class="section-header">🏗️ 4. Infraestrutura & Sistemas Construtivos</div>
+      <div class="section-header">🏗️ 4. Infraestrutura & Sistemas Construtivos (29 Itens)</div>
       <div class="data-grid">
-        <div class="data-cell"><span class="cell-label">Salas de Aula</span><span class="cell-val">${esc.salasAula || esc.salas || '0'}</span></div>
-        <div class="data-cell"><span class="cell-label">Salas Administrativas</span><span class="cell-val">${esc.salasAdm || '0'}</span></div>
-        <div class="data-cell"><span class="cell-label">Banheiros</span><span class="cell-val">${esc.banheiros || '0'}</span></div>
-        <div class="data-cell"><span class="cell-label">Sala de Recursos (AEE)</span><span class="cell-val">${esc.salaAEE || '0'}</span></div>
-        <div class="data-cell"><span class="cell-label">Pátio Coberto</span><span class="cell-val">${esc.patioCoberto || esc.patio || '0'}</span></div>
-        <div class="data-cell"><span class="cell-label">Refeitório</span><span class="cell-val">${esc.refeitorio || '0'}</span></div>
-        <div class="data-cell"><span class="cell-label">Cozinha</span><span class="cell-val">${esc.cozinha || '0'}</span></div>
-        <div class="data-cell"><span class="cell-label">Biblioteca</span><span class="cell-val">${esc.biblioteca || '0'}</span></div>
-        <div class="data-cell"><span class="cell-label">Laboratório Info</span><span class="cell-val">${esc.labInfo || '0'}</span></div>
-        <div class="data-cell"><span class="cell-label">Auditório</span><span class="cell-val">${esc.auditorio || '0'}</span></div>
-        <div class="data-cell"><span class="cell-label">Depósito / DML</span><span class="cell-val">${esc.depositoGeral || esc.deposito || '0'}</span></div>
-        <div class="data-cell"><span class="cell-label">Almoxarifado</span><span class="cell-val">${esc.almoxarifadoAdm || '0'}</span></div>
-        <div class="data-cell span-2">
-          <span class="cell-label">Quadra Poliesportiva</span>
-          <span class="cell-val">${esc.quadra || 'Não possui'}${esc.quadraCoberta ? ' • ' + esc.quadraCoberta : ''}${esc.quadraPiso ? ' (' + esc.quadraPiso + ')' : ''}</span>
-        </div>
-        <div class="data-cell"><span class="cell-label">Fonte de Água</span><span class="cell-val">${esc.fonteAgua || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">Energia Solar</span><span class="cell-val">${esc.energiaSolar || 'Não'}</span></div>
-        <div class="data-cell"><span class="cell-label">Murada / Gradeada</span><span class="cell-val">${esc.muradaGradeada || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">Acessibilidade</span><span class="cell-val">${esc.acessibilidade || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">PPCI (Incêndio)</span><span class="cell-val">${esc.ppci || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">Tipo de Aberturas</span><span class="cell-val">${esc.tipoAbertura || 'Padrão'}</span></div>
-        <div class="data-cell"><span class="cell-label">Tipo de Forro</span><span class="cell-val">${esc.tipoForro || 'Padrão'}</span></div>
-        <div class="data-cell"><span class="cell-label">Piso Predial</span><span class="cell-val">${esc.tipoPiso || 'Padrão'}</span></div>
-        <div class="data-cell"><span class="cell-label">Cobertura / Telhado</span><span class="cell-val">${esc.tipoTelhado || 'Padrão'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.1 - Salas de Aula (Qtde)</span><span class="cell-val">${(esc.salasAula !== undefined && esc.salasAula !== '') ? esc.salasAula : (esc.salas || 'Não informado')}</span></div>
+        <div class="data-cell"><span class="cell-label">4.2 - Salas Adm. (Qtde)</span><span class="cell-val">${(esc.salasAdm !== undefined && esc.salasAdm !== '') ? esc.salasAdm : 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.3 - Banheiros (Qtde)</span><span class="cell-val">${(esc.banheiros !== undefined && esc.banheiros !== '') ? esc.banheiros : 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.4 - Acessibilidade</span><span class="cell-val">${esc.acessibilidade || 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.5 - Sala do AEE</span><span class="cell-val">${esc.salaAEE || 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.6 - Auditório</span><span class="cell-val">${esc.auditorio || 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.7 - Biblioteca</span><span class="cell-val">${esc.biblioteca || 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.8 - Lab. de Informática</span><span class="cell-val">${esc.labInfo || 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.9 - Hall de Acolhimento</span><span class="cell-val">${esc.hall || 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.10 - Pátio Coberto</span><span class="cell-val">${esc.patioCoberto || esc.patio || 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.11 - Refeitório</span><span class="cell-val">${esc.refeitorio || 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.12 - Cozinha (Cocção)</span><span class="cell-val">${esc.cozinha || esc.areaCoccao || 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.13 - Depósito Seco</span><span class="cell-val">${esc.depositoSeco || 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.14 - Depósito Perecíveis</span><span class="cell-val">${esc.depositoPereciveis || 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.15 - Almoxarifado Adm.</span><span class="cell-val">${esc.almoxarifadoAdm || 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.16 - Depósito Geral</span><span class="cell-val">${esc.depositoGeral || esc.deposito || 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.17 - DML (Mat. Limpeza)</span><span class="cell-val">${esc.dml || 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.18 - Quadra Poliesportiva</span><span class="cell-val">${esc.quadra || 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.19 - Quadra Coberta</span><span class="cell-val">${esc.quadraCoberta || 'Não se aplica'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.20 - Piso da Quadra</span><span class="cell-val">${esc.quadraPiso || 'Não se aplica'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.21 - Fechamento Perímetro</span><span class="cell-val">${esc.fechamentoPerimetro || esc.muradaGradeada || 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.22 - PPCI (Incêndio)</span><span class="cell-val">${esc.ppci || 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.23 - SPDA (Para-raios)</span><span class="cell-val">${esc.spda || 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.24 - Energia Solar</span><span class="cell-val">${esc.energiaSolar || 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.25 - Fonte de Água</span><span class="cell-val">${esc.fonteAgua || 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.26 - Tipo de Abertura</span><span class="cell-val">${esc.tipoAbertura || 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.27 - Tipo de Forro</span><span class="cell-val">${esc.tipoForro || 'Não informado'}</span></div>
+        <div class="data-cell"><span class="cell-label">4.28 - Tipo de Piso</span><span class="cell-val">${esc.tipoPiso || 'Não informado'}</span></div>
+        <div class="data-cell span-all"><span class="cell-label">4.29 - Tipo de Telhado (Cobertura)</span><span class="cell-val">${esc.tipoTelhado || 'Não informado'}</span></div>
         <div class="data-cell span-all">
-          <span class="cell-label">Observações Gerais</span>
+          <span class="cell-label">Observações Gerais da Infraestrutura</span>
           <span class="cell-val">${esc.observacoes || esc.obs || 'Nenhuma observação registrada.'}</span>
         </div>
       </div>
@@ -643,16 +660,28 @@
       <div class="section-header">👤 5. Dados do Responsável pelo Preenchimento (Registrador)</div>
       <div class="data-grid">
         <div class="data-cell span-2">
-          <span class="cell-label">Nome do Informante</span>
+          <span class="cell-label">1.9 - Nome do Registrador</span>
           <span class="cell-val">${esc.registradorNome || 'Não informado'}</span>
         </div>
         <div class="data-cell">
-          <span class="cell-label">Cargo / Função</span>
-          <span class="cell-val">${esc.registradorCargo || '-'}</span>
+          <span class="cell-label">1.10 - Telefone Celular</span>
+          <span class="cell-val">${esc.registradorTelefone || 'Não informado'}</span>
         </div>
         <div class="data-cell">
-          <span class="cell-label">Telefone Celular</span>
-          <span class="cell-val">${esc.registradorTelefone || '-'}</span>
+          <span class="cell-label">1.12 - Cargo / Função</span>
+          <span class="cell-val">${esc.registradorCargo || 'Não informado'}</span>
+        </div>
+        <div class="data-cell span-2">
+          <span class="cell-label">1.11 - E-mail do Registrador</span>
+          <span class="cell-val">${esc.registradorEmail || 'Não informado'}</span>
+        </div>
+        <div class="data-cell">
+          <span class="cell-label">Código Localizador</span>
+          <span class="cell-val" style="font-family:monospace; font-weight:800; color:#0284c7;">${esc.codigoLocalizador || '-'}</span>
+        </div>
+        <div class="data-cell">
+          <span class="cell-label">Data / Hora do Registro</span>
+          <span class="cell-val">${esc.dataHoraRegistro || esc.dataHora || '-'}</span>
         </div>
       </div>
     </div>
@@ -782,7 +811,7 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/banner-cam-topo.png?v=1.3.89', window.location.href).href;
+    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.172', window.location.href).href;
 
     // Agrupa por Município (ACOMODE E INFORME MUNICÍPIO COMO GRUPO)
     const agrupadoPorMunicipio = {};
