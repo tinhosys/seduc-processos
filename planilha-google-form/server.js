@@ -156,10 +156,10 @@ app.post("/api/auth", async (req, res) => {
   const whatsappNorm = whatsapp.toString().replace(/\D/g, "");
 
   try {
-    // Ler aba "Acessos" da planilha (A=NOME, B=WHATSAPP, C=NIVEL DE ACESSO, D=SETOR, E=BLOQUEADO/LIBERADO, F=SENHA, G=CONTAGEM ACESSO, H=DATA ACESSO)
+    // Ler aba "Acessos" da planilha (A=NOME SIMPLES, B=WHATSAPP, C=NIVEL, D=SETOR, E=STATUS, F=SENHA, G=CONTAGEM, H=ULTIMO ACESSO, I=NOME COMPLETO, J=CARGO/FUNCAO, K=MATRICULA, L=ACESSOS SENHA PADRAO)
     const result = await sheets.spreadsheets.values.get({
       spreadsheetId: SPREADSHEET_ID,
-      range: "Acessos!A:H"
+      range: "Acessos!A:L"
     });
 
     const rows = result.data.values || [];
@@ -179,12 +179,16 @@ app.post("/api/auth", async (req, res) => {
       return res.status(403).json({ erro: "Acesso negado. Seu WhatsApp não está cadastrado ou autorizado." });
     }
 
-    const nome          = (usuario[0] || whatsappNorm).trim();
+    const nomeSimples   = (usuario[0] || whatsappNorm).trim();
     const waValue       = (usuario[1] || "").trim();
     const nivel         = (usuario[2] || "").trim().toLowerCase();
     const setor         = (usuario[3] || "").trim();
     const statusRaw     = (usuario[4] || "1").toString().trim();
     const senhaPlanilha = (usuario[5] || "").toString().trim();
+    const nomeCompleto  = (usuario[8] || nomeSimples).trim();
+    const cargo         = (usuario[9] || "").trim();
+    const matricula     = (usuario[10] || "").trim();
+    const acessosPadraoAtual = Number(usuario[11] || "0") || 0;
 
     const status = statusRaw === "0" || statusRaw.toLowerCase() === "bloqueado" ? "bloqueado" : "liberado";
 
@@ -200,8 +204,22 @@ app.post("/api/auth", async (req, res) => {
       return res.status(403).json({ erro: "Nível de acesso inválido. Contate o administrador." });
     }
 
+    // Regra de senha padrão '0000' (máximo 10 acessos)
+    const MAX_ACESSOS_SENHA_PADRAO = 10;
+    const usandoSenhaPadrao = (senhaPlanilha === "0000");
+    if (usandoSenhaPadrao && acessosPadraoAtual >= MAX_ACESSOS_SENHA_PADRAO) {
+      return res.status(403).json({
+        erro: "Limite máximo de 10 acessos com a senha padrão (0000) foi atingido. Entre em contato com o administrador do sistema para redefinir sua senha.",
+        limiteSenhaPadrao: true,
+        acessosSenhaPadrao: acessosPadraoAtual,
+        maxAcessosSenhaPadrao: MAX_ACESSOS_SENHA_PADRAO
+      });
+    }
+
+    const novosAcessosPadrao = usandoSenhaPadrao ? (acessosPadraoAtual + 1) : acessosPadraoAtual;
+
     // Incrementar contagem (coluna G/index 6) e atualizar data de acesso (coluna H/index 7) no Sheets
-    const contagemAtual = Number(usuario[6] || "0");
+    const contagemAtual = Number(usuario[6] || "0") || 0;
     const novaContagem = contagemAtual + 1;
     const dataHoraAtual = new Date().toLocaleString("pt-BR", { timeZone: "America/Porto_Velho" });
 
@@ -212,13 +230,45 @@ app.post("/api/auth", async (req, res) => {
       requestBody: { values: [[novaContagem, dataHoraAtual]] }
     });
 
-    // Criar sessão
+    if (usandoSenhaPadrao) {
+      await sheets.spreadsheets.values.update({
+        spreadsheetId: SPREADSHEET_ID,
+        range: `Acessos!L${userRowIndex}`,
+        valueInputOption: "USER_ENTERED",
+        requestBody: { values: [[novosAcessosPadrao]] }
+      });
+    }
+
+    // Criar sessão com perfil completo
     const token = gerarToken();
-    sessoes.set(token, { whatsapp: whatsappNorm, nome, nivel, setor, criadoEm: Date.now() });
+    sessoes.set(token, {
+      whatsapp: whatsappNorm,
+      nome: nomeSimples,
+      nomeSimples,
+      nomeCompleto,
+      cargo,
+      matricula,
+      nivel,
+      setor,
+      criadoEm: Date.now()
+    });
 
-    console.log(`[AUTH] Login: ${nome} (${whatsappNorm}) | Nível: ${nivel} | Setor: ${setor} | Token: ${token.substring(0,8)}...`);
+    console.log(`[AUTH] Login: ${nomeCompleto} (${whatsappNorm}) | Nível: ${nivel} | Setor: ${setor} | Cargo: ${cargo} | Matrícula: ${matricula}`);
 
-    return res.json({ token, whatsapp: whatsappNorm, nome, nivel, setor });
+    return res.json({
+      token,
+      whatsapp: whatsappNorm,
+      nome: nomeSimples,
+      nomeSimples,
+      nomeCompleto,
+      cargo,
+      matricula,
+      nivel,
+      setor,
+      solicitarTrocaSenha: usandoSenhaPadrao,
+      acessosSenhaPadrao: novosAcessosPadrao,
+      maxAcessosSenhaPadrao: MAX_ACESSOS_SENHA_PADRAO
+    });
   } catch (err) {
     console.error("[AUTH] Erro:", err);
     return res.status(500).json({ erro: "Erro ao verificar acesso. Tente novamente." });
@@ -291,6 +341,14 @@ app.put("/api/auth/senha", authMiddleware, async (req, res) => {
       range: `Acessos!F${userRowIndex}`,
       valueInputOption: "USER_ENTERED",
       requestBody: { values: [[novaSenhaStr]] }
+    });
+
+    // Zera contador de acessos com senha padrão (coluna L)
+    await sheets.spreadsheets.values.update({
+      spreadsheetId: SPREADSHEET_ID,
+      range: `Acessos!L${userRowIndex}`,
+      valueInputOption: "USER_ENTERED",
+      requestBody: { values: [["0"]] }
     });
 
     res.json({ sucesso: true, mensagem: "Senha atualizada com sucesso!" });
@@ -1008,7 +1066,7 @@ app.get("/api/acessos", adminOnly, async (req, res) => {
   try {
     const result = await sheets.spreadsheets.values.get({
       spreadsheetId: SPREADSHEET_ID,
-      range: "Acessos!A:H"
+      range: "Acessos!A:L"
     });
 
     const rows = result.data.values || [];
@@ -1018,22 +1076,29 @@ app.get("/api/acessos", adminOnly, async (req, res) => {
 
     const validRows = [];
 
-    // Colunas: A=NOME, B=WHATSAPP, C=NIVEL DE ACESSO, D=SETOR, E=BLOQUEADO/LIBERADO, F=SENHA, G=CONTAGEM ACESSO, H=DATA ACESSO
+    // Colunas: A=NOME SIMPLES, B=WHATSAPP, C=NIVEL, D=SETOR, E=STATUS, F=SENHA, G=CONTAGEM, H=DATA, I=NOME COMPLETO, J=CARGO/FUNCAO, K=MATRICULA, L=ACESSOS SENHA PADRAO
     rows.slice(1).forEach((row, index) => {
       if (!row || row.length === 0 || row.every(cell => !cell || String(cell).trim() === "")) {
         return;
       }
       const statusRaw = (row[4] || "1").toString().trim();
       const status = statusRaw === "0" || statusRaw.toLowerCase() === "bloqueado" ? "bloqueado" : "liberado";
+      const nomeSimples = (row[0] || "").trim();
+      const nomeCompleto = (row[8] || nomeSimples).trim();
       validRows.push({
-        nome:     (row[0] || "").trim(),
+        nome: nomeSimples,
+        nomeSimples: nomeSimples,
+        nomeCompleto: nomeCompleto,
         whatsapp: (row[1] || "").trim(),
         nivel:    (row[2] || "").trim().toLowerCase(),
         setor:    (row[3] || "").trim(),
         status:   status,
-        senha:    (row[5] || "").toString().trim(),
+        senha:    (row[5] || "0000").toString().trim(),
         contagem: (row[6] || "0").toString().trim(),
         data:     (row[7] || "").toString().trim(),
+        cargo:    (row[9] || "").trim(),
+        matricula:(row[10] || "").trim(),
+        acessosSenhaPadrao: Number(row[11] || "0") || 0,
         _rowNumber: index + 2
       });
     });
@@ -1047,36 +1112,51 @@ app.get("/api/acessos", adminOnly, async (req, res) => {
 
 app.post("/api/acessos", adminOnly, async (req, res) => {
   try {
-    const { nivel, nome, whatsapp, setor, status, senha } = req.body;
-    if (!whatsapp || !nivel || !nome || !senha) {
-      return res.status(400).json({ erro: "Nome, WhatsApp, nível de acesso e senha são obrigatórios." });
+    const { nivel, nome, nomeSimples, nomeCompleto, cargo, matricula, whatsapp, setor, status, senha } = req.body;
+    const nomeCompTrim = (nomeCompleto || nome || "").toString().trim();
+    const nomeSimpTrim = (nomeSimples || nome || (nomeCompTrim.split(/\s+/)[0] || "")).toString().trim();
+    const senhaTrim    = (senha && senha.toString().trim()) ? senha.toString().trim() : "0000";
+
+    if (!whatsapp || !nivel || !nomeCompTrim) {
+      return res.status(400).json({ erro: "Nome completo, Telefone/WhatsApp e nível de acesso são obrigatórios." });
     }
 
-    const nomeTrim     = nome.trim();
     const whatsappTrim = whatsapp.trim();
     const whatsappNorm = whatsappTrim.replace(/\D/g, "");
     const nivelNorm    = nivel.trim().toLowerCase();
     const setorTrim    = (setor || "").trim();
-    const statusVal    = (status === "bloqueado") ? "0" : "1"; // Converte para 1/0
-    const senhaTrim    = senha.toString().trim();
+    const cargoTrim    = (cargo || "").trim();
+    const matTrim      = (matricula || "").trim();
+    const statusVal    = (status === "bloqueado") ? "0" : "1";
 
     // Validar se o whatsapp já existe (WHATSAPP está na coluna B)
     const result = await sheets.spreadsheets.values.get({
       spreadsheetId: SPREADSHEET_ID,
-      range: "Acessos!B:B"
+      range: "Acessos!A1:L"
     });
     const rows = result.data.values || [];
-    const whatsappExists = rows.some(r => (r[0] || "").toString().replace(/\D/g, "") === whatsappNorm);
-    if (whatsappExists) {
-      return res.status(400).json({ erro: "Este WhatsApp já está cadastrado." });
+
+    // Garante cabeçalhos das colunas I..L se ainda não existirem
+    if (rows.length > 0 && (!rows[0][8] || !rows[0][11])) {
+      await sheets.spreadsheets.values.update({
+        spreadsheetId: SPREADSHEET_ID,
+        range: "Acessos!I1:L1",
+        valueInputOption: "USER_ENTERED",
+        requestBody: { values: [["NOME COMPLETO", "CARGO / FUNÇÃO", "MATRÍCULA", "ACESSOS SENHA PADRÃO"]] }
+      });
     }
 
-    // Ordem correta: NOME | WHATSAPP | NIVEL | SETOR | STATUS | SENHA | CONTAGEM ACESSO | DATA ACESSO
-    const newRow = [nomeTrim, whatsappTrim, nivelNorm, setorTrim, statusVal, senhaTrim, "0", ""];
+    const whatsappExists = rows.slice(1).some(r => (r[1] || "").toString().replace(/\D/g, "") === whatsappNorm);
+    if (whatsappExists) {
+      return res.status(400).json({ erro: "Este Telefone/WhatsApp já está cadastrado." });
+    }
+
+    // A=NOME SIMPLES | B=WHATSAPP | C=NIVEL | D=SETOR | E=STATUS | F=SENHA | G=CONTAGEM | H=DATA | I=NOME COMPLETO | J=CARGO | K=MATRICULA | L=ACESSOS SENHA PADRAO
+    const newRow = [nomeSimpTrim, whatsappTrim, nivelNorm, setorTrim, statusVal, senhaTrim, "0", "", nomeCompTrim, cargoTrim, matTrim, "0"];
 
     await sheets.spreadsheets.values.append({
       spreadsheetId: SPREADSHEET_ID,
-      range: "Acessos!A:H",
+      range: "Acessos!A:L",
       valueInputOption: "USER_ENTERED",
       insertDataOption: "INSERT_ROWS",
       requestBody: { values: [newRow] }
@@ -1096,26 +1176,43 @@ app.put("/api/acessos/:row", adminOnly, async (req, res) => {
       return res.status(400).json({ erro: "Linha inválida." });
     }
 
-    const { nivel, nome, whatsapp, setor, status, senha } = req.body;
-    if (!whatsapp || !nivel || !nome || !senha) {
-      return res.status(400).json({ erro: "Nome, WhatsApp, nível de acesso e senha são obrigatórios." });
+    const { nivel, nome, nomeSimples, nomeCompleto, cargo, matricula, whatsapp, setor, status, senha, resetarSenhaPadrao } = req.body;
+    const nomeCompTrim = (nomeCompleto || nome || "").toString().trim();
+    const nomeSimpTrim = (nomeSimples || nome || (nomeCompTrim.split(/\s+/)[0] || "")).toString().trim();
+    const senhaTrim    = (senha && senha.toString().trim()) ? senha.toString().trim() : "0000";
+
+    if (!whatsapp || !nivel || !nomeCompTrim) {
+      return res.status(400).json({ erro: "Nome completo, Telefone/WhatsApp e nível de acesso são obrigatórios." });
     }
 
-    const nomeTrim     = nome.trim();
     const whatsappTrim = whatsapp.trim();
     const nivelNorm    = nivel.trim().toLowerCase();
     const setorTrim    = (setor || "").trim();
-    const statusVal    = (status === "bloqueado") ? "0" : "1"; // Converte para 1/0
-    const senhaTrim    = senha.toString().trim();
+    const cargoTrim    = (cargo || "").trim();
+    const matTrim      = (matricula || "").trim();
+    const statusVal    = (status === "bloqueado") ? "0" : "1";
 
-    // Ordem correta: NOME | WHATSAPP | NIVEL | SETOR | STATUS | SENHA (mantém colunas G e H intocadas no Sheets)
-    const updatedRow = [nomeTrim, whatsappTrim, nivelNorm, setorTrim, statusVal, senhaTrim];
-
+    // Atualiza colunas A..F (mantém G e H intocadas)
     await sheets.spreadsheets.values.update({
       spreadsheetId: SPREADSHEET_ID,
       range: `Acessos!A${rowNumber}:F${rowNumber}`,
       valueInputOption: "USER_ENTERED",
-      requestBody: { values: [updatedRow] }
+      requestBody: { values: [[nomeSimpTrim, whatsappTrim, nivelNorm, setorTrim, statusVal, senhaTrim]] }
+    });
+
+    // Atualiza colunas I..K (Nome Completo, Cargo/Função, Matrícula) e opcionalmente zera L se senha trocada ou reset solicitado
+    const curLRes = await sheets.spreadsheets.values.get({
+      spreadsheetId: SPREADSHEET_ID,
+      range: `Acessos!L${rowNumber}`
+    });
+    const curLVal = (curLRes.data.values && curLRes.data.values[0] && curLRes.data.values[0][0]) ? curLRes.data.values[0][0] : "0";
+    const novoLVal = (resetarSenhaPadrao || senhaTrim !== "0000") ? "0" : curLVal;
+
+    await sheets.spreadsheets.values.update({
+      spreadsheetId: SPREADSHEET_ID,
+      range: `Acessos!I${rowNumber}:L${rowNumber}`,
+      valueInputOption: "USER_ENTERED",
+      requestBody: { values: [[nomeCompTrim, cargoTrim, matTrim, novoLVal]] }
     });
 
     res.json({ sucesso: true, mensagem: "Usuário atualizado com sucesso." });

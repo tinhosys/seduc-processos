@@ -131,7 +131,26 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.174', window.location.href).href;
+    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.175', window.location.href).href;
+
+    // Dados completos do servidor logado (Nome completo SEM abreviação, Matrícula e Cargo/Função)
+    let _uVal = null;
+    try {
+      if (typeof window.getSessaoAtual === 'function') _uVal = window.getSessaoAtual();
+      if (!_uVal) {
+        const rawU = sessionStorage.getItem('sap_user_data') || localStorage.getItem('sap_user_data');
+        if (rawU) _uVal = JSON.parse(rawU);
+      }
+    } catch (e) {}
+    const validadorNomeCompleto = (_uVal && (_uVal.nomeCompleto || _uVal.nome)) ? String(_uVal.nomeCompleto || _uVal.nome).trim() : 'Servidor validador da informação';
+    const validadorMat = (_uVal && _uVal.matricula) ? String(_uVal.matricula).trim() : '';
+    const validadorCargo = (_uVal && _uVal.cargo) ? String(_uVal.cargo).trim() : '';
+    const detalhePartes = [];
+    if (validadorMat) detalhePartes.push('Matrícula: ' + validadorMat);
+    if (validadorCargo) detalhePartes.push(validadorCargo);
+    const validadorDetalheHtml = detalhePartes.length > 0
+      ? `<div class="sig-role" style="font-weight:700; color:#1e293b; margin-top:1px;">${detalhePartes.join(' • ')}</div>`
+      : '';
 
     const pCodeLink = esc.plusCode
       ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(esc.plusCode)}" target="_blank" style="color:#0284c7; text-decoration:underline; font-weight:700;">${esc.plusCode} ↗ (Google Maps)</a>`
@@ -698,7 +717,8 @@
       <div class="sig-box">
         <div class="sig-space"></div>
         <div class="sig-line">
-          <div class="sig-name">Servidor validador da informação</div>
+          <div class="sig-name">${validadorNomeCompleto}</div>
+          ${validadorDetalheHtml}
           <div class="sig-role">Validação do Cadastro - SEDUC/CAM</div>
         </div>
       </div>
@@ -811,7 +831,7 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.174', window.location.href).href;
+    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.175', window.location.href).href;
 
     // Agrupa por Município (ACOMODE E INFORME MUNICÍPIO COMO GRUPO)
     const agrupadoPorMunicipio = {};

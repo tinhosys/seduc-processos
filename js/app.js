@@ -1097,7 +1097,7 @@ window.aoSairCNPJPopup = aoSairCNPJPopup;
 // SEDUC PROCESSOS — SISTEMA DE GESTÃO E ANÁLISE TÉCNICA
 // Versão do Sistema: v1.139
 // ============================================================
-window.APP_VERSION = 'v1.174';
+window.APP_VERSION = 'v1.175';
 
 // ---- GRAPHITE FORM HELPERS & SINCRONIZACAO (IMAGENS 2 E 3) ----
 function formatarMoedaBR(val) {
@@ -1176,7 +1176,7 @@ window.atualizarBadgeAnoForm = function(val) {
 };
 
 function sincronizarVersaoSiscam() {
-  const v = window.APP_VERSION || 'v1.174';
+  const v = window.APP_VERSION || 'v1.175';
   document.querySelectorAll('#badge-versao-login, #badge-versao-topbar, .siscam-badge-versao, [data-app-version]').forEach(el => {
     if (el) {
       el.innerHTML = '<span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM ' + v + ' <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>';
@@ -8655,15 +8655,53 @@ window.novoAcessoForm = function() {
   if(nomeInput) nomeInput.focus();
 };
 
+window.aoDigitarNomeCompletoAcesso = function(val) {
+  const row = document.getElementById('acesso-row')?.value;
+  const simpEl = document.getElementById('acesso-nome');
+  if (!simpEl || row) return; // Só auto-preenche ao criar novo usuário se ainda não foi editado manualmente
+  if (!simpEl.dataset.manualEdit) {
+    const primeiro = (val || '').trim().split(/\s+/)[0] || '';
+    simpEl.value = primeiro;
+  }
+};
+
+window.resetarParaSenhaPadraoForm = function() {
+  const senhaEl = document.getElementById('acesso-senha');
+  const resetEl = document.getElementById('acesso-resetar-padrao');
+  const infoEl = document.getElementById('acesso-info-contadores');
+  if (senhaEl) senhaEl.value = '0000';
+  if (resetEl) resetEl.value = '1';
+  if (infoEl) infoEl.value = infoEl.value.replace(/Padrão:\s*\d+\/10/, 'Padrão: 0/10 (será zerado)');
+  if (typeof toast === 'function') toast('Senha definida para padrão 0000. Clique em Salvar para aplicar e zerar o contador (0/10).', 'info');
+};
+
+function _setCamposFormAcessoDisabled(disabled) {
+  const ids = [
+    'acesso-nome-completo', 'acesso-nome', 'acesso-cargo', 'acesso-matricula',
+    'acesso-whatsapp', 'acesso-setor', 'acesso-nivel', 'acesso-status',
+    'acesso-senha', 'btn-reset-senha-padrao', 'btn-salvar-acesso'
+  ];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = disabled;
+  });
+}
+
 function abrirModalAcesso(index = null) {
   const rowInput = document.getElementById('acesso-row');
+  const nomeCompInput = document.getElementById('acesso-nome-completo');
   const nomeInput = document.getElementById('acesso-nome');
+  const cargoInput = document.getElementById('acesso-cargo');
+  const matInput = document.getElementById('acesso-matricula');
   const whatsappInput = document.getElementById('acesso-whatsapp');
   const nivelInput = document.getElementById('acesso-nivel');
+  const statusInput = document.getElementById('acesso-status');
   const setorInput = document.getElementById('acesso-setor');
   const senhaInput = document.getElementById('acesso-senha');
+  const resetInput = document.getElementById('acesso-resetar-padrao');
+  const infoCont = document.getElementById('acesso-info-contadores');
+  const infoUlt = document.getElementById('acesso-info-ultimo');
   const btnCancelar = document.getElementById('btn-cancelar-edicao');
-  const btnSalvar = document.getElementById('btn-salvar-acesso');
   const form = document.getElementById('form-acesso');
 
   if (!rowInput) return;
@@ -8672,22 +8710,27 @@ function abrirModalAcesso(index = null) {
     if (form) form.style.display = 'grid';
     const user = listaAcessos[index];
     rowInput.value = user._rowNumber;
-    nomeInput.value = user.nome;
-    whatsappInput.value = user.whatsapp || '';
-    nivelInput.value = user.nivel;
-    if(setorInput) setorInput.value = user.setor || '';
-    senhaInput.value = user.senha || '';
+    if (nomeCompInput) nomeCompInput.value = user.nomeCompleto || user.nome || '';
+    if (nomeInput) {
+      nomeInput.value = user.nomeSimples || user.nome || '';
+      nomeInput.dataset.manualEdit = '1';
+    }
+    if (cargoInput) cargoInput.value = user.cargo || '';
+    if (matInput) matInput.value = user.matricula || '';
+    if (whatsappInput) whatsappInput.value = user.whatsapp || '';
+    if (nivelInput) nivelInput.value = user.nivel || 'leitor';
+    if (statusInput) statusInput.value = user.status === 'bloqueado' ? 'bloqueado' : 'liberado';
+    if (setorInput) setorInput.value = user.setor || '';
+    if (senhaInput) senhaInput.value = user.senha || '0000';
+    if (resetInput) resetInput.value = '0';
+    if (infoCont) infoCont.value = `Total: ${user.contagem || 0} | Padrão: ${user.acessosSenhaPadrao || 0}/10`;
+    if (infoUlt) infoUlt.value = user.data || '—';
 
-    nomeInput.disabled = false;
-    whatsappInput.disabled = true; // WhatsApp não pode ser alterado na ediǜo
-    nivelInput.disabled = false;
-    if(setorInput) setorInput.disabled = false;
-    senhaInput.disabled = false;
-
-    if (btnSalvar) btnSalvar.disabled = false;
+    _setCamposFormAcessoDisabled(false);
+    if (whatsappInput) whatsappInput.disabled = true; // WhatsApp é chave na edição
     if (btnCancelar) btnCancelar.style.display = 'inline-flex';
-    
-    nomeInput.focus();
+
+    if (nomeCompInput) nomeCompInput.focus();
   } else {
     cancelarEdicaoAcesso();
   }
@@ -8697,51 +8740,49 @@ function cancelarEdicaoAcesso() {
   const form = document.getElementById('form-acesso');
   const rowInput = document.getElementById('acesso-row');
   const nomeInput = document.getElementById('acesso-nome');
-  const whatsappInput = document.getElementById('acesso-whatsapp');
-  const nivelInput = document.getElementById('acesso-nivel');
-  const setorInput = document.getElementById('acesso-setor');
-  const senhaInput = document.getElementById('acesso-senha');
   const btnCancelar = document.getElementById('btn-cancelar-edicao');
-  const btnSalvar = document.getElementById('btn-salvar-acesso');
 
   if (form) {
     form.reset();
     form.style.display = 'none';
   }
   if (rowInput) rowInput.value = '';
+  if (nomeInput) delete nomeInput.dataset.manualEdit;
 
-  if (nomeInput) nomeInput.disabled = true;
-  if (whatsappInput) whatsappInput.disabled = true;
-  if (nivelInput) nivelInput.disabled = true;
-  if (setorInput) setorInput.disabled = true;
-  if (senhaInput) senhaInput.disabled = true;
-  if (btnSalvar) btnSalvar.disabled = true;
+  _setCamposFormAcessoDisabled(true);
   if (btnCancelar) btnCancelar.style.display = 'none';
 }
 
 window.novoAcessoForm = function() {
   cancelarEdicaoAcesso();
+  const form = document.getElementById('form-acesso');
+  if (form) form.style.display = 'grid';
 
   const title = document.getElementById('cadastro-acesso-title');
+  const nomeCompInput = document.getElementById('acesso-nome-completo');
   const nomeInput = document.getElementById('acesso-nome');
-  const whatsappInput = document.getElementById('acesso-whatsapp');
-  const nivelInput = document.getElementById('acesso-nivel');
   const senhaInput = document.getElementById('acesso-senha');
+  const statusInput = document.getElementById('acesso-status');
+  const infoCont = document.getElementById('acesso-info-contadores');
+  const infoUlt = document.getElementById('acesso-info-ultimo');
   const btnCancelar = document.getElementById('btn-cancelar-edicao');
-  const btnSalvar = document.getElementById('btn-salvar-acesso');
 
-  if (title) title.innerHTML = '<span>➕</span> Novo Registro de Acesso';
+  if (title) {
+    const span = title.querySelector('span');
+    if (span) span.innerHTML = '➕ Novo Registro de Acesso';
+  }
 
-  // Habilitar campos
-  if (nomeInput) nomeInput.disabled = false;
-  if (whatsappInput) whatsappInput.disabled = false;
-  if (nivelInput) nivelInput.disabled = false;
-  if (senhaInput) senhaInput.disabled = false;
-
-  if (btnSalvar) btnSalvar.disabled = false;
+  _setCamposFormAcessoDisabled(false);
+  if (senhaInput) senhaInput.value = '0000';
+  if (statusInput) statusInput.value = 'liberado';
+  if (infoCont) infoCont.value = 'Total: 0 | Padrão: 0/10';
+  if (infoUlt) infoUlt.value = 'Novo cadastro';
+  if (nomeInput) {
+    delete nomeInput.dataset.manualEdit;
+    nomeInput.oninput = () => { nomeInput.dataset.manualEdit = '1'; };
+  }
   if (btnCancelar) btnCancelar.style.display = 'inline-flex';
-
-  if (nomeInput) nomeInput.focus();
+  if (nomeCompInput) nomeCompInput.focus();
 };
 
 function fecharModalAcesso() {
@@ -8753,69 +8794,65 @@ function renderListaAcessosUI() {
   if (!tbody) return;
 
   if (listaAcessos.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px; color:var(--text-muted);">Nenhum usuário cadastrado.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:20px; color:var(--text-muted);">Nenhum usuário cadastrado.</td></tr>`;
     return;
   }
 
   tbody.innerHTML = listaAcessos.map((user, index) => {
     const nivelDisplay = {
-      leitor: `
-        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; background: rgba(245, 158, 11, 0.12); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.2); text-transform: uppercase; letter-spacing: 0.5px; user-select: none;">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-          Leitor
-        </span>
-      `,
-      editor: `
-        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; background: rgba(16, 185, 129, 0.12); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.2); text-transform: uppercase; letter-spacing: 0.5px; user-select: none;">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-          Editor
-        </span>
-      `,
-      adm: `
-          <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; background: rgba(59, 130, 246, 0.12); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.2); text-transform: uppercase; letter-spacing: 0.5px; user-select: none;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-            Admin
-          </span>
-        `,
-        gerente: `
-          <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; background: rgba(139, 92, 246, 0.12); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.2); text-transform: uppercase; letter-spacing: 0.5px; user-select: none;">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
-            Gerente
-          </span>
-        `
-    }[user.nivel] || `<span style="font-size:12px; font-weight:600; color:var(--text-primary);">${user.nivel}</span>`;
+      leitor: `<span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;background:rgba(245,158,11,0.12);color:#fbbf24;border:1px solid rgba(245,158,11,0.25);text-transform:uppercase;">Leitor</span>`,
+      editor: `<span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;background:rgba(16,185,129,0.12);color:#34d399;border:1px solid rgba(16,185,129,0.25);text-transform:uppercase;">Editor</span>`,
+      adm: `<span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;background:rgba(59,130,246,0.12);color:#60a5fa;border:1px solid rgba(59,130,246,0.25);text-transform:uppercase;">Admin</span>`,
+      gerente: `<span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;background:rgba(139,92,246,0.12);color:#a78bfa;border:1px solid rgba(139,92,246,0.25);text-transform:uppercase;">Gerente</span>`
+    }[user.nivel] || `<span style="font-size:12px;font-weight:600;color:var(--text-primary);">${user.nivel}</span>`;
 
+    const nomeComp = user.nomeCompleto || user.nome || '—';
+    const nomeSimp = user.nomeSimples || user.nome || '';
+    const cargoTxt = user.cargo || '—';
+    const matTxt = user.matricula ? `Mat: ${user.matricula}` : '';
     const whatsappDisplay = user.whatsapp || '—';
-    const senhaDisplay = user.senha || '—';
+    const senhaDisplay = user.senha || '0000';
+    const padraoCount = Number(user.acessosSenhaPadrao || 0);
+    const isPadrao = senhaDisplay === '0000';
+    const badgePadrao = isPadrao
+      ? `<div style="font-size:10px;font-weight:800;margin-top:2px;color:${padraoCount >= 10 ? '#ef4444' : '#fbbf24'};">Padrão: ${padraoCount}/10</div>`
+      : '';
     const contagemDisplay = user.contagem || '0';
     const dataDisplay = user.data || '—';
 
     return `
       <tr style="border-bottom:1px solid var(--border);">
-        <td style="padding:12px 16px; font-size:14px; font-weight:600; color:var(--text-primary);">${user.nome}</td>
-        <td style="padding:12px 16px; font-size:14px; color:var(--text-secondary);">${whatsappDisplay}</td>
-        <td style="padding:12px 16px; font-size:14px; color:var(--text-secondary);">${nivelDisplay}</td>
-          <td style="padding:12px 16px; font-size:14px; color:var(--text-secondary);">${user.setor || '-'}</td>
-        <td style="padding:12px 16px; font-size:14px;">
-          <div style="display:flex; align-items:center; gap:8px;">
-            <label class="switch" style="transform:scale(0.85); margin:0;">
+        <td style="padding:10px; font-size:13px; color:var(--text-primary);">
+          <div style="font-weight:700; line-height:1.3;">${nomeComp}</div>
+          ${nomeSimp && nomeSimp !== nomeComp ? `<div style="font-size:11px; color:#facc15; font-weight:600;">Exibição: ${nomeSimp}</div>` : ''}
+        </td>
+        <td style="padding:10px; font-size:12px; color:var(--text-secondary);">
+          <div style="font-weight:600; color:#e2e8f0;">${cargoTxt}</div>
+          ${matTxt ? `<div style="font-size:11px; color:#38bdf8; font-family:monospace;">${matTxt}</div>` : ''}
+        </td>
+        <td style="padding:10px; font-size:12.5px; color:var(--text-secondary);">${whatsappDisplay}</td>
+        <td style="padding:10px; font-size:12px;">${nivelDisplay}</td>
+        <td style="padding:10px; font-size:12.5px; color:var(--text-secondary);">${user.setor || '-'}</td>
+        <td style="padding:10px; font-size:12px;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <label class="switch" style="transform:scale(0.8); margin:0;">
               <input type="checkbox" onchange="toggleStatusAcesso(${user._rowNumber}, this.checked)" ${user.status === 'liberado' ? 'checked' : ''}>
               <span class="slider"></span>
             </label>
-            <span style="font-size:11px; font-weight:800; letter-spacing:0.5px; width:24px; color:${user.status === 'liberado' ? '#10b981' : '#ef4444'};">
+            <span style="font-size:10.5px; font-weight:800; color:${user.status === 'liberado' ? '#10b981' : '#ef4444'};">
               ${user.status === 'liberado' ? 'ON' : 'OFF'}
             </span>
           </div>
         </td>
-        <td style="padding:12px 16px; font-size:14px; font-family:monospace; font-weight:600; color:var(--text-secondary);">${senhaDisplay}</td>
-        <td style="padding:12px 16px; font-size:14px; color:var(--text-secondary); font-weight:600;">${contagemDisplay}</td>
-        <td style="padding:12px 16px; font-size:13px; color:var(--text-muted);">${dataDisplay}</td>
-        <td style="padding:12px 16px; font-size:14px; text-align:right; white-space:nowrap;">
-          <button class="btn btn-ghost btn-sm" onclick="abrirModalAcesso(${index})" style="display:inline-flex; align-items:center; gap:6px; padding:6px 12px; font-size:12px; border:1px solid rgba(59, 130, 246, 0.2); border-radius:6px; background:rgba(59, 130, 246, 0.08); color:#60a5fa; font-weight:600; cursor:pointer; transition:var(--transition);">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-            Editar
+        <td style="padding:10px; font-size:13px; font-family:monospace; font-weight:700; color:var(--text-secondary);">
+          ${senhaDisplay}${badgePadrao}
+        </td>
+        <td style="padding:10px; font-size:13px; color:var(--text-secondary); font-weight:700;">${contagemDisplay}</td>
+        <td style="padding:10px; font-size:11.5px; color:var(--text-muted);">${dataDisplay}</td>
+        <td style="padding:10px; font-size:13px; text-align:right; white-space:nowrap;">
+          <button class="btn btn-ghost btn-sm" onclick="abrirModalAcesso(${index})" style="display:inline-flex; align-items:center; gap:5px; padding:5px 10px; font-size:11.5px; border:1px solid rgba(59, 130, 246, 0.25); border-radius:6px; background:rgba(59, 130, 246, 0.1); color:#60a5fa; font-weight:600; cursor:pointer;">
+            ✏️ Editar
           </button>
-          
         </td>
       </tr>
     `;
@@ -8824,25 +8861,26 @@ function renderListaAcessosUI() {
 
 async function toggleStatusAcesso(rowNumber, isChecked) {
   const status = isChecked ? 'liberado' : 'bloqueado';
-  const token = sessionStorage.getItem('sap_session_token');
+  const token = sessionStorage.getItem('sap_session_token') || localStorage.getItem('sap_session_token');
 
-  // Optimistic update
   const user = listaAcessos.find(u => u._rowNumber === rowNumber);
-  if (user) {
-    user.status = status;
-  }
+  if (user) user.status = status;
   renderListaAcessosUI();
 
   try {
     if (!user) throw new Error('Usuário não encontrado.');
 
     const payload = {
-      nome: user.nome,
+      nome: user.nomeSimples || user.nome,
+      nomeSimples: user.nomeSimples || user.nome,
+      nomeCompleto: user.nomeCompleto || user.nome,
+      cargo: user.cargo || '',
+      matricula: user.matricula || '',
       whatsapp: user.whatsapp,
       nivel: user.nivel,
       setor: user.setor || '',
       status: status,
-      senha: user.senha
+      senha: user.senha || '0000'
     };
 
     const res = await fetch(API_BASE + `/api/acessos/${rowNumber}`, {
@@ -8859,11 +8897,10 @@ async function toggleStatusAcesso(rowNumber, isChecked) {
       throw new Error(err.erro || 'Erro ao alterar status.');
     }
 
-    toast(`Acesso do usuário ${user.nome} foi ${status === 'liberado' ? 'ativado' : 'inativado'}!`, 'info');
+    toast(`Acesso do usuário ${user.nomeCompleto || user.nome} foi ${status === 'liberado' ? 'ativado' : 'inativado'}!`, 'info');
   } catch (error) {
     console.error(error);
     toast(error.message, 'error');
-    // Revert
     if (user) {
       user.status = status === 'liberado' ? 'bloqueado' : 'liberado';
       renderListaAcessosUI();
@@ -8873,10 +8910,11 @@ async function toggleStatusAcesso(rowNumber, isChecked) {
 
 async function carregarAcessos() {
   const tbody = document.getElementById('table-acessos');
-  tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px; color:var(--text-muted);">Carregando acessos...</td></tr>`;
+  if (!tbody) return;
+  tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:20px; color:var(--text-muted);">Carregando acessos...</td></tr>`;
 
   try {
-    const token = sessionStorage.getItem('sap_session_token');
+    const token = sessionStorage.getItem('sap_session_token') || localStorage.getItem('sap_session_token');
     const res = await fetch(API_BASE + '/api/acessos', {
       headers: { 'Authorization': `Bearer ${token}` }
     });
@@ -8887,10 +8925,7 @@ async function carregarAcessos() {
     }
 
     listaAcessos = await res.json();
-    
-    // Corrige os campos deslocados
     listaAcessos = listaAcessos.map(u => {
-      // Se a coluna senha tem 1/0, e a contagem tem a senha real (ex 4791)
       if (u.senha === 1 || u.senha === 0 || u.senha === '1' || u.senha === '0') {
         return {
           ...u,
@@ -8902,47 +8937,54 @@ async function carregarAcessos() {
       }
       return u;
     });
-    
-    
+
     renderListaAcessosUI();
   } catch (error) {
     console.error(error);
     toast(error.message, 'error');
-    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:20px; color:#ef4444;">${error.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:20px; color:#ef4444;">${error.message}</td></tr>`;
   }
 }
 
 async function salvarAcessoForm(event) {
   event.preventDefault();
   const row = document.getElementById('acesso-row').value;
-  const nome = document.getElementById('acesso-nome').value;
-  const whatsapp = document.getElementById('acesso-whatsapp').value;
+  const nomeCompleto = (document.getElementById('acesso-nome-completo')?.value || '').trim();
+  const nomeSimples = (document.getElementById('acesso-nome')?.value || '').trim() || (nomeCompleto.split(/\s+/)[0] || '');
+  const cargo = (document.getElementById('acesso-cargo')?.value || '').trim();
+  const matricula = (document.getElementById('acesso-matricula')?.value || '').trim();
+  const whatsapp = (document.getElementById('acesso-whatsapp')?.value || '').trim();
   const nivel = document.getElementById('acesso-nivel').value;
-    const setor = document.getElementById('acesso-setor').value.trim();
-  const senha = document.getElementById('acesso-senha').value;
-  
-  let status = 'liberado';
-  if (row) {
-    const user = listaAcessos.find(u => u._rowNumber === Number(row));
-    if (user) {
-      status = user.status;
-    }
-  }
+  const status = document.getElementById('acesso-status')?.value || 'liberado';
+  const setor = (document.getElementById('acesso-setor')?.value || '').trim();
+  const senha = (document.getElementById('acesso-senha')?.value || '').trim() || '0000';
+  const resetarSenhaPadrao = document.getElementById('acesso-resetar-padrao')?.value === '1';
 
-  const payload = { nome, whatsapp, nivel, status, senha, setor };
-  const token = sessionStorage.getItem('sap_session_token');
+  const payload = {
+    nome: nomeSimples,
+    nomeSimples,
+    nomeCompleto,
+    cargo,
+    matricula,
+    whatsapp,
+    nivel,
+    status,
+    senha,
+    setor,
+    resetarSenhaPadrao
+  };
+  const token = sessionStorage.getItem('sap_session_token') || localStorage.getItem('sap_session_token');
 
   try {
     let url = API_BASE + '/api/acessos';
     let method = 'POST';
-
     if (row) {
       url += '/' + row;
       method = 'PUT';
     }
 
     const res = await fetch(url, {
-      method: method,
+      method,
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`
@@ -8955,7 +8997,7 @@ async function salvarAcessoForm(event) {
       throw new Error(err.erro || 'Erro ao salvar acesso.');
     }
 
-    toast(row ? 'Usuário atualizado!' : 'Usuário cadastrado!', 'success');
+    toast(row ? 'Usuário atualizado com sucesso!' : 'Usuário cadastrado com senha padrão 0000!', 'success');
     cancelarEdicaoAcesso();
     carregarAcessos();
   } catch (error) {
@@ -20772,7 +20814,7 @@ window.verificarProcessoExistentePrincipal = verificarProcessoExistentePrincipal
 
 
 // ============================================================
-// IDENTIFICAÇÃO DO USUÁRIO LOGADO PARA GRAVAÇÃO NA PLANILHA (v1.174)
+// IDENTIFICAÇÃO DO USUÁRIO LOGADO PARA GRAVAÇÃO NA PLANILHA (v1.175)
 // ============================================================
 window.obterUsuarioLogadoSistema = function() {
   try {
@@ -20783,7 +20825,7 @@ window.obterUsuarioLogadoSistema = function() {
     }
     if (u) {
       try { localStorage.setItem('sap_user_data', JSON.stringify(u)); } catch (e) {}
-      const nome = (u.nome || u.name || u.email || u.whatsapp || '').toString().trim();
+      const nome = (u.nomeCompleto || u.nome || u.name || u.email || u.whatsapp || '').toString().trim();
       const papel = (u.cargo || u.setor || u.nivel || '').toString().trim();
       if (nome) return papel ? `${nome} (${papel})` : nome;
     }
