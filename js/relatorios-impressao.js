@@ -89,10 +89,10 @@
         if (nComp.includes('privada') && !escComp.includes('privada')) return false;
       }
 
-      // Filtro SUPER
+      // Filtro SUPER (normalizado sem conflito de hífen ou apóstrofo)
       if (!isTodosSuper) {
-        const cleanSup = nSuper.replace(/^super\s*-\s*/i, '').replace(/^super\s+/i, '').replace(/^cre\s*-\s*/i, '').trim();
-        const cleanEscSup = escSuper.replace(/^super\s*-\s*/i, '').replace(/^super\s+/i, '').replace(/^cre\s*-\s*/i, '').trim();
+        const cleanSup = nSuper.replace(/^super\s*-?\s*/i, '').replace(/^cre\s*-?\s*/i, '').replace(/d['’]oeste/g, 'do oeste').replace(/[^a-z0-9]+/g, ' ').trim();
+        const cleanEscSup = escSuper.replace(/^super\s*-?\s*/i, '').replace(/^cre\s*-?\s*/i, '').replace(/d['’]oeste/g, 'do oeste').replace(/[^a-z0-9]+/g, ' ').trim();
         if (cleanSup && cleanEscSup && !cleanEscSup.includes(cleanSup) && !cleanSup.includes(cleanEscSup)) return false;
       }
 
@@ -131,7 +131,7 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.172', window.location.href).href;
+    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.173', window.location.href).href;
 
     const pCodeLink = esc.plusCode
       ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(esc.plusCode)}" target="_blank" style="color:#0284c7; text-decoration:underline; font-weight:700;">${esc.plusCode} ↗ (Google Maps)</a>`
@@ -811,7 +811,7 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.172', window.location.href).href;
+    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.173', window.location.href).href;
 
     // Agrupa por Município (ACOMODE E INFORME MUNICÍPIO COMO GRUPO)
     const agrupadoPorMunicipio = {};

@@ -1102,6 +1102,40 @@
       box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.3) !important;
     }
 
+    /* BOTÕES DAS GUIAS (1..4) EM VERMELHO (PENDENTE) OU VERDE (COMPLETO) - IMAGEM 2 */
+    .tab-btn.tab-sigap-pendente {
+      background: rgba(220, 38, 38, 0.16) !important;
+      border-color: #ef4444 !important;
+      color: #fca5a5 !important;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.25);
+    }
+    .tab-btn.tab-sigap-pendente .tab-num {
+      background: #dc2626 !important;
+      color: #ffffff !important;
+    }
+    .tab-btn.tab-sigap-pendente.active {
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.38), rgba(153, 27, 27, 0.45)) !important;
+      border-color: #f87171 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.55) !important;
+    }
+    .tab-btn.tab-sigap-ok {
+      background: rgba(16, 185, 129, 0.16) !important;
+      border-color: #10b981 !important;
+      color: #6ee7b7 !important;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
+    }
+    .tab-btn.tab-sigap-ok .tab-num {
+      background: #059669 !important;
+      color: #ffffff !important;
+    }
+    .tab-btn.tab-sigap-ok.active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.38), rgba(5, 150, 105, 0.45)) !important;
+      border-color: #34d399 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.55) !important;
+    }
+
     /* COMBO DE LOCALIZAÇÃO RÁPIDA DE ESCOLA NO TOPO (MODO EDIÇÃO DIRETA SEM PRAZO - IMAGEM 7) */
     .direct-edit-topbar-box {
       position: relative;
@@ -1158,7 +1192,7 @@
     <div class="top-header-row">
       <div style="min-width: 130px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <div class="siscam-badge-delta" style="display:inline-flex; align-items:center; gap:6px; color:#38bdf8; font-size:12.5px; font-weight:900; letter-spacing:1.2px; background:rgba(56,189,248,0.12); padding:4px 10px; border-radius:6px; border:1px solid rgba(56,189,248,0.35); text-shadow:0 0 8px rgba(56,189,248,0.7); font-family:'Segoe UI',monospace,sans-serif;" title="Sistema Integrado CAM - SEDUC/RO">
-          <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM v1.172 <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>
+          <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM v1.173 <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>
         </div>
         <span id="badge-modo-direto-topo" style="display:none; align-items:center; gap:5px; background:rgba(16,185,129,0.2); border:1px solid #34d399; color:#34d399; font-size:11px; font-weight:800; padding:4px 10px; border-radius:6px; white-space:nowrap;">
           🔓 EDIÇÃO DIRETA • SEM PRAZO
@@ -1198,7 +1232,7 @@
            target="_blank" rel="noopener noreferrer"
            title="Fale conosco no WhatsApp: (69) 99906-4881">
           <img id="img-banner-lateral"
-               src="img/banner-cadastre-escolas-vertical.png?v=v1.172"
+               src="img/banner-cadastre-escolas-vertical.png?v=v1.173"
                alt="Cadastre Todas as Escolas do Seu Município - CAM SEDUC/RO - Chame no WhatsApp (69) 99906-4881"
                class="sidebar-banner-img">
         </a>
@@ -2211,10 +2245,10 @@
   <div id="toast-msg"></div>
 
   <!-- SCRIPTS ESSENCIAIS -->
-  <script src="js/combobox-dynamic.js?v=v1.172"></script>
-  <script src="js/dados.js?v=v1.172"></script>
-  <script src="js/escolas.js?v=v1.172"></script>
-  <script src="js/relatorios-impressao.js?v=1.172"></script>
+  <script src="js/combobox-dynamic.js?v=v1.173"></script>
+  <script src="js/dados.js?v=v1.173"></script>
+  <script src="js/escolas.js?v=v1.173"></script>
+  <script src="js/relatorios-impressao.js?v=1.173"></script>
 
   <script>
     /* ============================================================
@@ -3311,8 +3345,22 @@
 
     function atualizarBotaoSigapAba(numAba) {
       const btn = document.getElementById(`btn-sigap-aba-${numAba}`);
-      if (!btn) return;
+      const tabBtn = document.getElementById(`tab-btn-${numAba}`);
       const pendentes = obterCamposPendentesAba(numAba);
+
+      if (tabBtn) {
+        if (pendentes.length === 0) {
+          tabBtn.classList.remove('tab-sigap-pendente');
+          tabBtn.classList.add('tab-sigap-ok');
+          tabBtn.title = `Etapa ${numAba} completa — todos os campos preenchidos!`;
+        } else {
+          tabBtn.classList.remove('tab-sigap-ok');
+          tabBtn.classList.add('tab-sigap-pendente');
+          tabBtn.title = `Etapa ${numAba} com ${pendentes.length} campo(s) pendente(s)`;
+        }
+      }
+
+      if (!btn) return;
       if (pendentes.length === 0) {
         btn.classList.remove('btn-sigap-pendente');
         btn.classList.add('btn-sigap-avancar');
@@ -3366,26 +3414,16 @@
     }
     window.acaoBotaoSigapAba = acaoBotaoSigapAba;
 
-    // Alternar Abas do Formulário (com trava SIGAP ao avançar em links externos)
+    // Alternar Abas do Formulário (permite verificar outras guias informando pendências, mas só salva quando todas estiverem completas)
     function ativarAba(abaNum, forcar = false) {
-      if (!forcar && !_modoEdicaoDireta && typeof abaNum === 'number' && abaNum > _abaAtualSigap) {
+      if (!forcar && typeof abaNum === 'number' && abaNum > _abaAtualSigap) {
+        const etapasPendentes = [];
         for (let step = 1; step < abaNum; step++) {
           const pend = obterCamposPendentesAba(step);
-          if (pend.length > 0) {
-            ativarAba(step, true);
-            destacarCamposPendentes(pend);
-            const amostra = pend.slice(0, 6).map(p => `• ${p.nome}`).join('\n') + (pend.length > 6 ? `\n... e mais ${pend.length - 6} campo(s)` : '');
-            exibirMensagemSiSCAM(
-              `Só é possível avançar após preencher todos os campos da Etapa ${step} (Padrão SIGAP):\n\n${amostra}`,
-              {
-                titulo: '∴ SiSCAM ∴',
-                subtitulo: `Etapa ${step} Incompleta`,
-                tipo: 'requerido',
-                focoElemento: pend[0]?.el || null
-              }
-            );
-            return;
-          }
+          if (pend.length > 0) etapasPendentes.push(`Etapa ${step} (${pend.length})`);
+        }
+        if (etapasPendentes.length > 0) {
+          showToast(`⚠️ Visualizando Etapa ${abaNum}. Pendências em: ${etapasPendentes.join(', ')} (necessário preencher para salvar).`, 4500);
         }
       }
 
@@ -4157,25 +4195,38 @@
 
       const mapa = new Map();
 
+      const normTextoGeo = (s) => (s || '')
+        .toString()
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/d['’]oeste/g, 'do oeste')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+
+      const nMunClean = normTextoGeo(nMun);
+      const cleanSupParam = normTextoGeo(nSuper.replace(/^super\s*-?\s*/i, '').replace(/^cre\s*-?\s*/i, ''));
+
       pools.forEach(arr => {
         arr.forEach(esc => {
-          const escMun = (esc.municipio || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          const escMun = normTextoGeo(esc.municipio || '');
           const escCat = (esc.categoria || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
           const escComp = (esc.competencia || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-          const escSuper = (esc.super || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          const escSuper = normTextoGeo((esc.super || '').replace(/^super\s*-?\s*/i, '').replace(/^cre\s*-?\s*/i, ''));
 
-          // Filtro Município
+          // Filtro Município (normalizado sem conflito de hífen ou apóstrofo)
           if (!isTodosMun) {
             const bateMun = window._municipiosPermitidos && window._municipiosPermitidos.length > 0
               ? window._municipiosPermitidos.some(m => {
-                  const mClean = m.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                  const mClean = normTextoGeo(m);
                   return escMun === mClean || escMun.includes(mClean) || mClean.includes(escMun);
                 })
-              : (escMun.includes(nMun) || nMun.includes(escMun));
+              : (escMun.includes(nMunClean) || nMunClean.includes(escMun));
             if (!bateMun) return;
           }
 
-          // Filtro Categoria Vinculada (Imagem 5)
+          // Filtro Categoria Vinculada (permite escolas sem categoria preenchida na planilha aparecerem em Conselho Escolar)
           if (!isTodosCat) {
             if (nCat.includes('conselho')) {
               if (escCat && !escCat.includes('conselho') && !escCat.includes('escola')) return;
@@ -4188,19 +4239,17 @@
             }
           }
 
-          // Filtro Competência Vinculada
-          if (!isTodosComp) {
+          // Filtro Competência Vinculada (permite registro sem competência definida se o município bate)
+          if (!isTodosComp && escComp) {
             if (nComp.includes('municipal') && !escComp.includes('municipal')) return;
             if (nComp.includes('estadual') && !escComp.includes('estadual')) return;
             if (nComp.includes('federal') && !escComp.includes('federal')) return;
             if (nComp.includes('privada') && !escComp.includes('privada')) return;
           }
 
-          // Filtro Superintendência (SUPER)
-          if (!isTodosSuper) {
-            const cleanSup = nSuper.replace(/^super\s*-\s*/i, '').replace(/^super\s+/i, '').replace(/^cre\s*-\s*/i, '').trim();
-            const cleanEscSup = escSuper.replace(/^super\s*-\s*/i, '').replace(/^super\s+/i, '').replace(/^cre\s*-\s*/i, '').trim();
-            if (cleanSup && cleanEscSup && !cleanEscSup.includes(cleanSup) && !cleanSup.includes(cleanEscSup)) return;
+          // Filtro Superintendência (SUPER) — ignora diferença de hífen (ex: "Ji-Paraná" vs "Ji Paraná")
+          if (!isTodosSuper && cleanSupParam && escSuper) {
+            if (!escSuper.includes(cleanSupParam) && !cleanSupParam.includes(escSuper)) return;
           }
 
           // Filtro estrito por Escola(s) vinculada(s) no link (Marcação Roxa Imagem 1)
@@ -5290,7 +5339,7 @@
               <span style="font-size:22px;">&#128424;&#65039;</span>
               <div>
                 <div class="siscam-modal-badge-title">
-                  <span class="siscam-delta">&#9650;</span> SiSCAM v1.172 <span class="siscam-delta">&#9650;</span>
+                  <span class="siscam-delta">&#9650;</span> SiSCAM v1.173 <span class="siscam-delta">&#9650;</span>
                 </div>
                 <div class="siscam-modal-subtag">Central de Impress&atilde;o e Relat&oacute;rios Oficiais</div>
               </div>

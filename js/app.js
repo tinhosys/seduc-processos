@@ -1097,7 +1097,7 @@ window.aoSairCNPJPopup = aoSairCNPJPopup;
 // SEDUC PROCESSOS — SISTEMA DE GESTÃO E ANÁLISE TÉCNICA
 // Versão do Sistema: v1.139
 // ============================================================
-window.APP_VERSION = 'v1.172';
+window.APP_VERSION = 'v1.173';
 
 // ---- GRAPHITE FORM HELPERS & SINCRONIZACAO (IMAGENS 2 E 3) ----
 function formatarMoedaBR(val) {
@@ -1176,7 +1176,7 @@ window.atualizarBadgeAnoForm = function(val) {
 };
 
 function sincronizarVersaoSiscam() {
-  const v = window.APP_VERSION || 'v1.172';
+  const v = window.APP_VERSION || 'v1.173';
   document.querySelectorAll('#badge-versao-login, #badge-versao-topbar, .siscam-badge-versao, [data-app-version]').forEach(el => {
     if (el) {
       el.innerHTML = '<span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM ' + v + ' <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>';
@@ -12489,7 +12489,9 @@ function gerarLinkCadastroComParametros() {
   if (elTxtChave) elTxtChave.textContent = formatarChave20(_chaveLinkAtual);
 
   const escolaHidden = (document.getElementById('link-gen-escola')?.value || 'Todos').trim();
-  const escolaQuery = (escolaHidden && escolaHidden !== 'Todos') ? `&escola=${encodeURIComponent(escolaHidden)}` : '';
+  const escolaQuery = (escolaHidden && escolaHidden !== 'Todos')
+    ? `&escola=${encodeURIComponent(escolaHidden)}`
+    : '&escola=Todas';
   const url = `${window.location.origin}${basePath}cadastro.html?mun=${encodeURIComponent(mun)}&cat=${encodeURIComponent(cat)}&comp=${encodeURIComponent(comp)}&sup=${encodeURIComponent(sup)}&parc=${encodeURIComponent(parc)}${escolaQuery}&chave=${encodeURIComponent(_chaveLinkAtual)}`;
 
   const inputOut = document.getElementById('link-gen-resultado');
