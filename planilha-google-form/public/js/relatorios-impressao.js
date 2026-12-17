@@ -286,7 +286,7 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.180', window.location.href).href;
+    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.181', window.location.href).href;
 
     const win = window.open('', '_blank');
     if (!win) {
@@ -303,7 +303,7 @@
     const dataHoraEmissaoAgora = new Date().toLocaleString('pt-BR', { timeZone: 'America/Porto_Velho', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
     const inepVal = String(esc.codigoInep || esc.inep || '').replace(/\D/g, '');
     const codigoCripto8 = gerarCodigoCriptografia8(inepVal, dataHoraEmissaoAgora, validadorMat);
-    const urlValidacao = `https://www.cam2627.com.br/valida%C3%A7%C3%A3o/?chave=${codigoCripto8}`;
+    const urlValidacao = `https://www.cam2627.com.br/valida/?chave=${codigoCripto8}`;
     // Registra a emissão na base oficial de validações em paralelo
     registrarChaveValidacaoNoServidor({
       chave: codigoCripto8,
@@ -315,14 +315,6 @@
       nomeEntidade: esc.nome || '',
       municipio: esc.municipio || ''
     });
-    const validadorDetalheHtml = `
-      <div class="sig-role" style="text-align:left; font-weight:700; color:#1e293b; margin-top:1px;">Cargo/Função: ${validadorCargo}</div>
-      <div class="sig-role" style="text-align:left; font-weight:700; color:#1e293b; margin-top:1px;">Matrícula: ${validadorMat}</div>
-      <div class="sig-role" style="text-align:left; font-family:monospace; font-weight:900; color:#0284c7; margin-top:2px; letter-spacing:1.2px; font-size:8pt;">Chave de Validação: ${codigoCripto8}</div>
-      <div class="sig-role" style="text-align:left; font-size:6.8pt; color:#0369a1; margin-top:1px;">
-        Validar em: <a href="${urlValidacao}" target="_blank" style="color:#0284c7; font-weight:700; text-decoration:underline;">cam2627.com.br/validação</a>
-      </div>
-    `;
 
     const pCodeLink = esc.plusCode
       ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(esc.plusCode)}" target="_blank" style="color:#0284c7; text-decoration:underline; font-weight:700;">${esc.plusCode} ↗ (Google Maps)</a>`
@@ -874,13 +866,23 @@
       </div>
     </div>
 
-    <!-- FUNDAMENTAÇÃO LEGAL & VALIDAÇÃO CENTRALIZADA -->
-    <div style="margin-top:10px; margin-bottom:6px; text-align:center;">
-      <p style="font-size:7.6pt; color:#1e293b; line-height:1.4; margin:0 auto 10px auto; max-width:94%; text-align:justify; font-style:italic;">
+    <!-- FUNDAMENTAÇÃO LEGAL & VALIDAÇÃO EM LARGURA TOTAL A4 -->
+    <div style="margin-top:8px; margin-bottom:6px; width:100%;">
+      <p style="font-size:7.4pt; color:#1e293b; line-height:1.38; margin:0 0 8px 0; text-align:justify; font-style:italic;">
         As informações contidas acima fundamentam-se no art. 30, inciso VI, da Lei nº 13.019/2014, alterada pela Lei nº 13.204, de 14/12/2015, que prevê o credenciamento prévio das organizações da sociedade civil pelo órgão gestor da respectiva política pública.
       </p>
-      <div style="display:flex; justify-content:center; align-items:center;">
-        <div class="validador-box-selo" style="border:1.8px solid #000000; border-radius:4px; padding:8px 14px; display:inline-flex; align-items:center; gap:12px; text-align:left; background:#ffffff; min-width:300px; max-width:440px;">
+      <div class="validador-box-selo" style="width:100%; box-sizing:border-box; border:1.8px solid #000000; border-radius:4px; background:#ffffff; display:grid; grid-template-columns:1fr 1fr; overflow:hidden;">
+        <!-- METADE ESQUERDA (LARANJA): EMITIDO POR + NOME, CARGO/FUNÇÃO, MATRÍCULA -->
+        <div style="padding:8px 12px; border-right:1.5px solid #000000; text-align:left; display:flex; flex-direction:column; justify-content:center; line-height:1.35;">
+          <div style="font-size:6.8pt; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.4px; margin-bottom:3px;">
+            Validação do Credenciamento — Emitido por:
+          </div>
+          <div class="sig-name" style="text-align:left; font-size:9.2pt; font-weight:900; color:#0f172a;">${validadorNomeCompleto}</div>
+          <div class="sig-role" style="text-align:left; font-size:7.6pt; font-weight:700; color:#1e293b; margin-top:2px;">Cargo/Função: ${validadorCargo}</div>
+          <div class="sig-role" style="text-align:left; font-size:7.6pt; font-weight:700; color:#1e293b; margin-top:1px;">Matrícula: ${validadorMat}</div>
+        </div>
+        <!-- METADE DIREITA (SELO AZUL + CHAVE + LINK + DATA/HORA EMISSÃO) -->
+        <div style="padding:8px 12px; text-align:left; display:flex; align-items:center; gap:11px; line-height:1.35;">
           <div style="flex-shrink:0; display:flex; align-items:center; justify-content:center;">
             <svg width="46" height="46" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="Selo de Validação SEDUC/CAM">
               <path d="M32 3 L37.2 7.4 L43.8 6.2 L46.8 12.2 L53.4 13.6 L53.8 20.3 L59.2 24.4 L57 30.8 L60.4 36.6 L55.8 41.6 L56.6 48.3 L50.4 50.9 L48.6 57.4 L41.9 57.4 L37.6 62.4 L32 59.8 L26.4 62.4 L22.1 57.4 L15.4 57.4 L13.6 50.9 L7.4 48.3 L8.2 41.6 L3.6 36.6 L7 30.8 L4.8 24.4 L10.2 20.3 L10.6 13.6 L17.2 12.2 L20.2 6.2 L26.8 7.4 Z" fill="#0284c7"/>
@@ -888,10 +890,16 @@
               <path d="M22.5 32.5 L29.2 39.2 L43 25.2" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
-          <div style="flex:1; min-width:0; text-align:left; line-height:1.32;">
-            <div class="sig-name" style="text-align:left; font-size:9pt; font-weight:800; color:#0f172a; margin-bottom:2px;">${validadorNomeCompleto}</div>
-            ${validadorDetalheHtml}
-            <div class="sig-role" style="text-align:left; font-size:7pt; color:#475569; margin-top:2px;">Validação do Cadastro - SEDUC/CAM</div>
+          <div style="flex:1; min-width:0; text-align:left;">
+            <div style="font-size:7.6pt; font-weight:700; color:#0f172a;">
+              Validar em: <a href="${urlValidacao}" target="_blank" style="color:#0284c7; font-weight:800; text-decoration:underline;">cam2627.com.br/valida</a>
+            </div>
+            <div style="font-family:monospace; font-size:9pt; font-weight:900; color:#0284c7; letter-spacing:1.2px; margin-top:2px;">
+              Chave de Validação: ${codigoCripto8}
+            </div>
+            <div style="font-size:7.4pt; font-weight:700; color:#334155; margin-top:2px;">
+              Emitido em: ${dataHoraEmissaoAgora}
+            </div>
           </div>
         </div>
       </div>
@@ -900,7 +908,6 @@
     <!-- RODAPÉ OFICIAL -->
     <div class="report-footer">
       <div>SEDUC / CAM - COORDENADORIA DE ARTICULAÇÃO COM OS MUNICIPIOS</div>
-      <div>${dataHoraStr}</div>
       <div>Página 1 de 1</div>
     </div>
 
@@ -1004,7 +1011,7 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.180', window.location.href).href;
+    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.181', window.location.href).href;
 
     // Agrupa por Município (ACOMODE E INFORME MUNICÍPIO COMO GRUPO)
     const agrupadoPorMunicipio = {};

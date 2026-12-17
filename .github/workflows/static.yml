@@ -29,7 +29,7 @@ jobs:
         run: |
           mkdir -p _site
           # Copiar apenas os arquivos necessários para o frontend estático do GitHub Pages
-          cp -r index.html cadastro.html css js img proalfa.json validação validacao _site/ 2>/dev/null || true
+          cp -r index.html cadastro.html css js img proalfa.json valida validação validacao _site/ 2>/dev/null || true
           # Se houver outros arquivos estáticos leves na raiz necessários
           cp favicon.ico _site/ 2>/dev/null || true
 
