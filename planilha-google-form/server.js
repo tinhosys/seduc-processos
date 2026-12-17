@@ -156,18 +156,18 @@ app.post("/api/auth", async (req, res) => {
   const whatsappNorm = whatsapp.toString().replace(/\D/g, "");
 
   try {
-    // Ler aba "Acessos" da planilha (A=NOME SIMPLES, B=WHATSAPP, C=NIVEL, D=SETOR, E=STATUS, F=SENHA, G=CONTAGEM, H=ULTIMO ACESSO, I=NOME COMPLETO, J=CARGO/FUNCAO, K=MATRICULA, L=ACESSOS SENHA PADRAO)
+    // Ler aba "Acessos" dinamicamente pelo cabeçalho (A=nome completo, B=NOME simples, C=cargo/função, D=matricula, E=WHATSAPP, F=SETOR, G=NIVEL DE ACESSO, H=BLOQUEADO/LIBERADO, I=SENHA, J=CONTAGEM ACESSO, K=DATA ACESSO, L=ACESSOS SENHA PADRAO)
     const result = await sheets.spreadsheets.values.get({
       spreadsheetId: SPREADSHEET_ID,
-      range: "Acessos!A:L"
+      range: "Acessos!A:M"
     });
 
     const rows = result.data.values || [];
+    const colMap = getAcessosColMap(rows[0] || []);
     let userRowIndex = -1;
 
-    // Skip header row
     const usuario = rows.slice(1).find((row, index) => {
-      const waPlanilha = (row[1] || "").toString().replace(/\D/g, "");
+      const waPlanilha = (row[colMap.whatsapp] || "").toString().replace(/\D/g, "");
       if (waPlanilha === whatsappNorm) {
         userRowIndex = index + 2;
         return true;
@@ -179,16 +179,16 @@ app.post("/api/auth", async (req, res) => {
       return res.status(403).json({ erro: "Acesso negado. Seu WhatsApp não está cadastrado ou autorizado." });
     }
 
-    const nomeSimples   = (usuario[0] || whatsappNorm).trim();
-    const waValue       = (usuario[1] || "").trim();
-    const nivel         = (usuario[2] || "").trim().toLowerCase();
-    const setor         = (usuario[3] || "").trim();
-    const statusRaw     = (usuario[4] || "1").toString().trim();
-    const senhaPlanilha = (usuario[5] || "").toString().trim();
-    const nomeCompleto  = (usuario[8] || nomeSimples).trim();
-    const cargo         = (usuario[9] || "").trim();
-    const matricula     = (usuario[10] || "").trim();
-    const acessosPadraoAtual = Number(usuario[11] || "0") || 0;
+    const nomeSimples   = (usuario[colMap.nomeSimples] || usuario[colMap.nomeCompleto] || whatsappNorm).trim();
+    const nomeCompleto  = (usuario[colMap.nomeCompleto] || nomeSimples).trim();
+    const cargo         = (usuario[colMap.cargo] || "").trim();
+    const matricula     = (usuario[colMap.matricula] || "").trim();
+    const waValue       = (usuario[colMap.whatsapp] || "").trim();
+    const setor         = (usuario[colMap.setor] || "").trim();
+    const nivel         = (usuario[colMap.nivel] || "").trim().toLowerCase();
+    const statusRaw     = (usuario[colMap.status] !== undefined && usuario[colMap.status] !== "" ? usuario[colMap.status] : "1").toString().trim();
+    const senhaPlanilha = (usuario[colMap.senha] || "").toString().trim();
+    const acessosPadraoAtual = Number(usuario[colMap.acessosPadrao] || "0") || 0;
 
     const status = statusRaw === "0" || statusRaw.toLowerCase() === "bloqueado" ? "bloqueado" : "liberado";
 
@@ -218,22 +218,32 @@ app.post("/api/auth", async (req, res) => {
 
     const novosAcessosPadrao = usandoSenhaPadrao ? (acessosPadraoAtual + 1) : acessosPadraoAtual;
 
-    // Incrementar contagem (coluna G/index 6) e atualizar data de acesso (coluna H/index 7) no Sheets
-    const contagemAtual = Number(usuario[6] || "0") || 0;
+    // Incrementar contagem e atualizar último acesso nas colunas reais da planilha
+    const contagemAtual = Number(usuario[colMap.contagem] || "0") || 0;
     const novaContagem = contagemAtual + 1;
     const dataHoraAtual = new Date().toLocaleString("pt-BR", { timeZone: "America/Porto_Velho" });
 
+    const colContLetter = columnToLetter(colMap.contagem + 1);
+    const colDataLetter = columnToLetter(colMap.data + 1);
+    const colPadraoLetter = columnToLetter(colMap.acessosPadrao + 1);
+
     await sheets.spreadsheets.values.update({
       spreadsheetId: SPREADSHEET_ID,
-      range: `Acessos!G${userRowIndex}:H${userRowIndex}`,
+      range: `Acessos!${colContLetter}${userRowIndex}`,
       valueInputOption: "USER_ENTERED",
-      requestBody: { values: [[novaContagem, dataHoraAtual]] }
+      requestBody: { values: [[novaContagem]] }
+    });
+    await sheets.spreadsheets.values.update({
+      spreadsheetId: SPREADSHEET_ID,
+      range: `Acessos!${colDataLetter}${userRowIndex}`,
+      valueInputOption: "USER_ENTERED",
+      requestBody: { values: [[dataHoraAtual]] }
     });
 
     if (usandoSenhaPadrao) {
       await sheets.spreadsheets.values.update({
         spreadsheetId: SPREADSHEET_ID,
-        range: `Acessos!L${userRowIndex}`,
+        range: `Acessos!${colPadraoLetter}${userRowIndex}`,
         valueInputOption: "USER_ENTERED",
         requestBody: { values: [[novosAcessosPadrao]] }
       });
@@ -310,15 +320,16 @@ app.put("/api/auth/senha", authMiddleware, async (req, res) => {
 
     const result = await sheets.spreadsheets.values.get({
       spreadsheetId: SPREADSHEET_ID,
-      range: "Acessos!A:H"
+      range: "Acessos!A:M"
     });
 
     const rows = result.data.values || [];
+    const colMap = getAcessosColMap(rows[0] || []);
     let userRowIndex = -1;
     let usuarioEncontrado = null;
 
     rows.slice(1).find((row, index) => {
-      const waPlanilha = (row[1] || "").toString().replace(/\D/g, "");
+      const waPlanilha = (row[colMap.whatsapp] || "").toString().replace(/\D/g, "");
       if (waPlanilha === whatsappSessao) {
         userRowIndex = index + 2;
         usuarioEncontrado = row;
@@ -331,22 +342,24 @@ app.put("/api/auth/senha", authMiddleware, async (req, res) => {
       return res.status(404).json({ erro: "Usuário não encontrado." });
     }
 
-    const senhaPlanilha = (usuarioEncontrado[5] || "").toString().trim();
+    const senhaPlanilha = (usuarioEncontrado[colMap.senha] || "").toString().trim();
     if (senhaPlanilha !== senhaAtual.toString().trim()) {
       return res.status(401).json({ erro: "Senha atual incorreta." });
     }
 
+    const colSenhaLetter = columnToLetter(colMap.senha + 1);
+    const colPadraoLetter = columnToLetter(colMap.acessosPadrao + 1);
+
     await sheets.spreadsheets.values.update({
       spreadsheetId: SPREADSHEET_ID,
-      range: `Acessos!F${userRowIndex}`,
+      range: `Acessos!${colSenhaLetter}${userRowIndex}`,
       valueInputOption: "USER_ENTERED",
       requestBody: { values: [[novaSenhaStr]] }
     });
 
-    // Zera contador de acessos com senha padrão (coluna L)
     await sheets.spreadsheets.values.update({
       spreadsheetId: SPREADSHEET_ID,
-      range: `Acessos!L${userRowIndex}`,
+      range: `Acessos!${colPadraoLetter}${userRowIndex}`,
       valueInputOption: "USER_ENTERED",
       requestBody: { values: [["0"]] }
     });
@@ -1056,6 +1069,32 @@ app.post("/api/registros", editorOnly, async (req, res) => {
 
 // ====== ENDPOINTS: GERENCIAMENTO DE ACESSOS (ADMIN ONLY) ======
 
+function getAcessosColMap(headerRow = []) {
+  const norm = s => String(s || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const headers = (headerRow || []).map(norm);
+  const findIdx = (preds, fallback) => {
+    for (const p of preds) {
+      const i = headers.findIndex(h => p(h));
+      if (i !== -1) return i;
+    }
+    return fallback;
+  };
+  return {
+    nomeCompleto:  findIdx([h => h.includes("nome completo")], 0),
+    nomeSimples:   findIdx([h => h.includes("nome simples") || h === "nome"], 1),
+    cargo:         findIdx([h => h.includes("cargo") || h.includes("funcao")], 2),
+    matricula:     findIdx([h => h.includes("matricula")], 3),
+    whatsapp:      findIdx([h => h.includes("whatsapp") || h.includes("telefone") || h.includes("celular")], 4),
+    setor:         findIdx([h => h.includes("setor")], 5),
+    nivel:         findIdx([h => h.includes("nivel")], 6),
+    status:        findIdx([h => h.includes("bloqueado") || h.includes("status") || h.includes("liberado")], 7),
+    senha:         findIdx([h => h === "senha"], 8),
+    contagem:      findIdx([h => h.includes("contagem")], 9),
+    data:          findIdx([h => h.includes("data") || h.includes("ultimo acesso")], 10),
+    acessosPadrao: findIdx([h => h.includes("padrao")], 11)
+  };
+}
+
 async function getAcessosSheetId() {
   const meta = await sheets.spreadsheets.get({ spreadsheetId: SPREADSHEET_ID });
   const sheet = meta.data.sheets.find(s => s.properties.title === "Acessos");
@@ -1066,7 +1105,7 @@ app.get("/api/acessos", adminOnly, async (req, res) => {
   try {
     const result = await sheets.spreadsheets.values.get({
       spreadsheetId: SPREADSHEET_ID,
-      range: "Acessos!A:L"
+      range: "Acessos!A:M"
     });
 
     const rows = result.data.values || [];
@@ -1074,31 +1113,31 @@ app.get("/api/acessos", adminOnly, async (req, res) => {
       return res.json([]);
     }
 
+    const colMap = getAcessosColMap(rows[0] || []);
     const validRows = [];
 
-    // Colunas: A=NOME SIMPLES, B=WHATSAPP, C=NIVEL, D=SETOR, E=STATUS, F=SENHA, G=CONTAGEM, H=DATA, I=NOME COMPLETO, J=CARGO/FUNCAO, K=MATRICULA, L=ACESSOS SENHA PADRAO
     rows.slice(1).forEach((row, index) => {
       if (!row || row.length === 0 || row.every(cell => !cell || String(cell).trim() === "")) {
         return;
       }
-      const statusRaw = (row[4] || "1").toString().trim();
+      const statusRaw = (row[colMap.status] !== undefined && row[colMap.status] !== "" ? row[colMap.status] : "1").toString().trim();
       const status = statusRaw === "0" || statusRaw.toLowerCase() === "bloqueado" ? "bloqueado" : "liberado";
-      const nomeSimples = (row[0] || "").trim();
-      const nomeCompleto = (row[8] || nomeSimples).trim();
+      const nomeSimples = (row[colMap.nomeSimples] || row[colMap.nomeCompleto] || "").trim();
+      const nomeCompleto = (row[colMap.nomeCompleto] || nomeSimples).trim();
       validRows.push({
         nome: nomeSimples,
         nomeSimples: nomeSimples,
         nomeCompleto: nomeCompleto,
-        whatsapp: (row[1] || "").trim(),
-        nivel:    (row[2] || "").trim().toLowerCase(),
-        setor:    (row[3] || "").trim(),
-        status:   status,
-        senha:    (row[5] || "0000").toString().trim(),
-        contagem: (row[6] || "0").toString().trim(),
-        data:     (row[7] || "").toString().trim(),
-        cargo:    (row[9] || "").trim(),
-        matricula:(row[10] || "").trim(),
-        acessosSenhaPadrao: Number(row[11] || "0") || 0,
+        cargo: (row[colMap.cargo] || "").trim(),
+        matricula: (row[colMap.matricula] || "").trim(),
+        whatsapp: (row[colMap.whatsapp] || "").trim(),
+        setor: (row[colMap.setor] || "").trim(),
+        nivel: (row[colMap.nivel] || "").trim().toLowerCase(),
+        status: status,
+        senha: (row[colMap.senha] || "0000").toString().trim(),
+        contagem: (row[colMap.contagem] || "0").toString().trim(),
+        data: (row[colMap.data] || "").toString().trim(),
+        acessosSenhaPadrao: Number(row[colMap.acessosPadrao] || "0") || 0,
         _rowNumber: index + 2
       });
     });
@@ -1129,34 +1168,49 @@ app.post("/api/acessos", adminOnly, async (req, res) => {
     const matTrim      = (matricula || "").trim();
     const statusVal    = (status === "bloqueado") ? "0" : "1";
 
-    // Validar se o whatsapp já existe (WHATSAPP está na coluna B)
     const result = await sheets.spreadsheets.values.get({
       spreadsheetId: SPREADSHEET_ID,
-      range: "Acessos!A1:L"
+      range: "Acessos!A1:M"
     });
     const rows = result.data.values || [];
+    const headerRow = rows[0] || [];
+    const colMap = getAcessosColMap(headerRow);
 
-    // Garante cabeçalhos das colunas I..L se ainda não existirem
-    if (rows.length > 0 && (!rows[0][8] || !rows[0][11])) {
+    // Garante cabeçalho da coluna ACESSOS SENHA PADRAO (L1) se ainda não existir
+    if (rows.length > 0 && !headerRow[colMap.acessosPadrao]) {
+      const colPadraoLetter = columnToLetter(colMap.acessosPadrao + 1);
       await sheets.spreadsheets.values.update({
         spreadsheetId: SPREADSHEET_ID,
-        range: "Acessos!I1:L1",
+        range: `Acessos!${colPadraoLetter}1`,
         valueInputOption: "USER_ENTERED",
-        requestBody: { values: [["NOME COMPLETO", "CARGO / FUNÇÃO", "MATRÍCULA", "ACESSOS SENHA PADRÃO"]] }
+        requestBody: { values: [["ACESSOS SENHA PADRAO"]] }
       });
     }
 
-    const whatsappExists = rows.slice(1).some(r => (r[1] || "").toString().replace(/\D/g, "") === whatsappNorm);
+    const whatsappExists = rows.slice(1).some(r => (r[colMap.whatsapp] || "").toString().replace(/\D/g, "") === whatsappNorm);
     if (whatsappExists) {
       return res.status(400).json({ erro: "Este Telefone/WhatsApp já está cadastrado." });
     }
 
-    // A=NOME SIMPLES | B=WHATSAPP | C=NIVEL | D=SETOR | E=STATUS | F=SENHA | G=CONTAGEM | H=DATA | I=NOME COMPLETO | J=CARGO | K=MATRICULA | L=ACESSOS SENHA PADRAO
-    const newRow = [nomeSimpTrim, whatsappTrim, nivelNorm, setorTrim, statusVal, senhaTrim, "0", "", nomeCompTrim, cargoTrim, matTrim, "0"];
+    const maxIdx = Math.max(...Object.values(colMap));
+    const newRow = new Array(maxIdx + 1).fill("");
+    newRow[colMap.nomeCompleto]  = nomeCompTrim;
+    newRow[colMap.nomeSimples]   = nomeSimpTrim;
+    newRow[colMap.cargo]         = cargoTrim;
+    newRow[colMap.matricula]     = matTrim;
+    newRow[colMap.whatsapp]      = whatsappTrim;
+    newRow[colMap.setor]         = setorTrim;
+    newRow[colMap.nivel]         = nivelNorm;
+    newRow[colMap.status]        = statusVal;
+    newRow[colMap.senha]         = senhaTrim;
+    newRow[colMap.contagem]      = "0";
+    newRow[colMap.data]          = "";
+    newRow[colMap.acessosPadrao] = "0";
 
+    const lastLetter = columnToLetter(maxIdx + 1);
     await sheets.spreadsheets.values.append({
       spreadsheetId: SPREADSHEET_ID,
-      range: "Acessos!A:L",
+      range: `Acessos!A:${lastLetter}`,
       valueInputOption: "USER_ENTERED",
       insertDataOption: "INSERT_ROWS",
       requestBody: { values: [newRow] }
@@ -1192,33 +1246,61 @@ app.put("/api/acessos/:row", adminOnly, async (req, res) => {
     const matTrim      = (matricula || "").trim();
     const statusVal    = (status === "bloqueado") ? "0" : "1";
 
-    // Atualiza colunas A..F (mantém G e H intocadas)
+    // Lê cabeçalho e linha atual para preservar Contagem e Último Acesso intactos
+    const headerRes = await sheets.spreadsheets.values.get({
+      spreadsheetId: SPREADSHEET_ID,
+      range: "Acessos!A1:M1"
+    });
+    const headerRow = (headerRes.data.values && headerRes.data.values[0]) ? headerRes.data.values[0] : [];
+    const colMap = getAcessosColMap(headerRow);
+    const maxIdx = Math.max(...Object.values(colMap));
+    const lastLetter = columnToLetter(maxIdx + 1);
+
+    if (!headerRow[colMap.acessosPadrao]) {
+      const colPadraoLetter = columnToLetter(colMap.acessosPadrao + 1);
+      await sheets.spreadsheets.values.update({
+        spreadsheetId: SPREADSHEET_ID,
+        range: `Acessos!${colPadraoLetter}1`,
+        valueInputOption: "USER_ENTERED",
+        requestBody: { values: [["ACESSOS SENHA PADRAO"]] }
+      });
+    }
+
+    const curRowRes = await sheets.spreadsheets.values.get({
+      spreadsheetId: SPREADSHEET_ID,
+      range: `Acessos!A${rowNumber}:${lastLetter}${rowNumber}`
+    });
+    const curRow = (curRowRes.data.values && curRowRes.data.values[0]) ? curRowRes.data.values[0] : [];
+
+    const updatedRow = new Array(maxIdx + 1).fill("");
+    for (let i = 0; i < curRow.length && i <= maxIdx; i++) {
+      updatedRow[i] = curRow[i];
+    }
+
+    updatedRow[colMap.nomeCompleto]  = nomeCompTrim;
+    updatedRow[colMap.nomeSimples]   = nomeSimpTrim;
+    updatedRow[colMap.cargo]         = cargoTrim;
+    updatedRow[colMap.matricula]     = matTrim;
+    updatedRow[colMap.whatsapp]      = whatsappTrim;
+    updatedRow[colMap.setor]         = setorTrim;
+    updatedRow[colMap.nivel]         = nivelNorm;
+    updatedRow[colMap.status]        = statusVal;
+    updatedRow[colMap.senha]         = senhaTrim;
+    // Mantém contagem e data preservados da linha atual; zera acessosPadrao se senha != 0000 ou reset solicitado
+    const curPadrao = curRow[colMap.acessosPadrao] || "0";
+    updatedRow[colMap.acessosPadrao] = (resetarSenhaPadrao || senhaTrim !== "0000") ? "0" : curPadrao;
+
     await sheets.spreadsheets.values.update({
       spreadsheetId: SPREADSHEET_ID,
-      range: `Acessos!A${rowNumber}:F${rowNumber}`,
+      range: `Acessos!A${rowNumber}:${lastLetter}${rowNumber}`,
       valueInputOption: "USER_ENTERED",
-      requestBody: { values: [[nomeSimpTrim, whatsappTrim, nivelNorm, setorTrim, statusVal, senhaTrim]] }
-    });
-
-    // Atualiza colunas I..K (Nome Completo, Cargo/Função, Matrícula) e opcionalmente zera L se senha trocada ou reset solicitado
-    const curLRes = await sheets.spreadsheets.values.get({
-      spreadsheetId: SPREADSHEET_ID,
-      range: `Acessos!L${rowNumber}`
-    });
-    const curLVal = (curLRes.data.values && curLRes.data.values[0] && curLRes.data.values[0][0]) ? curLRes.data.values[0][0] : "0";
-    const novoLVal = (resetarSenhaPadrao || senhaTrim !== "0000") ? "0" : curLVal;
-
-    await sheets.spreadsheets.values.update({
-      spreadsheetId: SPREADSHEET_ID,
-      range: `Acessos!I${rowNumber}:L${rowNumber}`,
-      valueInputOption: "USER_ENTERED",
-      requestBody: { values: [[nomeCompTrim, cargoTrim, matTrim, novoLVal]] }
+      requestBody: { values: [updatedRow] }
     });
 
     res.json({ sucesso: true, mensagem: "Usuário atualizado com sucesso." });
   } catch (error) {
     console.error("[ACESSOS] Erro ao atualizar acesso:", error);
-    res.status(500).json({ erro: "Erro ao atualizar usuário." });
+    res.status(500).json({ erro: "Erro ao atualizar usuário: " + (error.message || "") });
   }
 });
 
