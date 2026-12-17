@@ -1097,7 +1097,7 @@ window.aoSairCNPJPopup = aoSairCNPJPopup;
 // SEDUC PROCESSOS — SISTEMA DE GESTÃO E ANÁLISE TÉCNICA
 // Versão do Sistema: v1.139
 // ============================================================
-window.APP_VERSION = 'v1.176';
+window.APP_VERSION = 'v1.177';
 
 // ---- GRAPHITE FORM HELPERS & SINCRONIZACAO (IMAGENS 2 E 3) ----
 function formatarMoedaBR(val) {
@@ -1176,7 +1176,7 @@ window.atualizarBadgeAnoForm = function(val) {
 };
 
 function sincronizarVersaoSiscam() {
-  const v = window.APP_VERSION || 'v1.176';
+  const v = window.APP_VERSION || 'v1.177';
   document.querySelectorAll('#badge-versao-login, #badge-versao-topbar, .siscam-badge-versao, [data-app-version]').forEach(el => {
     if (el) {
       el.innerHTML = '<span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM ' + v + ' <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>';
@@ -20814,7 +20814,7 @@ window.verificarProcessoExistentePrincipal = verificarProcessoExistentePrincipal
 
 
 // ============================================================
-// IDENTIFICAÇÃO DO USUÁRIO LOGADO PARA GRAVAÇÃO NA PLANILHA (v1.176)
+// IDENTIFICAÇÃO DO USUÁRIO LOGADO PARA GRAVAÇÃO NA PLANILHA (v1.177)
 // ============================================================
 window.obterUsuarioLogadoSistema = function() {
   try {

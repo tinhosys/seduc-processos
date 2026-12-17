@@ -285,6 +285,66 @@ app.post("/api/auth", async (req, res) => {
   }
 });
 
+// ====== ENDPOINT: DADOS ATUALIZADOS DO SERVIDOR LOGADO NA ABA ACESSOS ======
+app.get("/api/auth/me", async (req, res) => {
+  try {
+    const sessao = validarSessao(req);
+    const waQuery = (req.query.whatsapp || "").toString().replace(/\D/g, "");
+    const nomeQuery = (req.query.nome || "").toString().trim().toLowerCase();
+    const waTarget = (sessao && sessao.whatsapp ? sessao.whatsapp.toString().replace(/\D/g, "") : "") || waQuery;
+
+    if (!waTarget && !nomeQuery) {
+      return res.status(400).json({ erro: "Identificador do servidor não informado." });
+    }
+
+    const result = await sheets.spreadsheets.values.get({
+      spreadsheetId: SPREADSHEET_ID,
+      range: "Acessos!A:M"
+    });
+    const rows = result.data.values || [];
+    if (rows.length < 2) return res.status(404).json({ erro: "Nenhum registro na aba Acessos." });
+
+    const colMap = getAcessosColMap(rows[0] || []);
+    const usuario = rows.slice(1).find(row => {
+      const waRow = (row[colMap.whatsapp] || "").toString().replace(/\D/g, "");
+      if (waTarget && waRow === waTarget) return true;
+      if (!waTarget && nomeQuery) {
+        const ns = (row[colMap.nomeSimples] || "").trim().toLowerCase();
+        const nc = (row[colMap.nomeCompleto] || "").trim().toLowerCase();
+        return ns === nomeQuery || nc === nomeQuery;
+      }
+      return false;
+    });
+
+    if (!usuario) {
+      return res.status(404).json({ erro: "Servidor não encontrado na planilha Acessos." });
+    }
+
+    const nomeSimples = (usuario[colMap.nomeSimples] || usuario[colMap.nomeCompleto] || "").trim();
+    const nomeCompleto = (usuario[colMap.nomeCompleto] || nomeSimples).trim();
+    const cargo = (usuario[colMap.cargo] || "").trim();
+    const matricula = (usuario[colMap.matricula] || "").trim();
+    const setor = (usuario[colMap.setor] || "").trim();
+    const nivel = (usuario[colMap.nivel] || "").trim().toLowerCase();
+    const whatsapp = (usuario[colMap.whatsapp] || "").trim();
+
+    return res.json({
+      sucesso: true,
+      nome: nomeSimples,
+      nomeSimples,
+      nomeCompleto,
+      cargo,
+      matricula,
+      setor,
+      nivel,
+      whatsapp
+    });
+  } catch (err) {
+    console.error("[AUTH/ME] Erro:", err);
+    return res.status(500).json({ erro: "Erro ao consultar dados do servidor logado." });
+  }
+});
+
 // ====== ENDPOINT: LOGOUT ======
 app.post("/api/logout", (req, res) => {
   const header = req.headers.authorization || "";

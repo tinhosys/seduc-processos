@@ -116,7 +116,150 @@
   }
 
   // 3. Ficha Cadastral Individual Completa (A4 - 1 Folha)
-  function imprimirRelatorioRegistroAtual(escolaObj) {
+  function gerarCodigoCriptografia8() {
+    const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    const numeros = '23456789';
+    const todos = letras + numeros;
+    const randIndex = (max) => {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        window.crypto.getRandomValues(arr);
+        return arr[0] % max;
+      }
+      return Math.floor(Math.random() * max);
+    };
+    // Garante mistura obrigatória de letras e números nos 8 caracteres
+    const chars = [
+      letras[randIndex(letras.length)],
+      letras[randIndex(letras.length)],
+      numeros[randIndex(numeros.length)],
+      numeros[randIndex(numeros.length)]
+    ];
+    while (chars.length < 8) {
+      chars.push(todos[randIndex(todos.length)]);
+    }
+    for (let i = chars.length - 1; i > 0; i--) {
+      const j = randIndex(i + 1);
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+    return chars.join('');
+  }
+
+  async function buscarServidorValidadorNaPlanilha() {
+    let uLocal = null;
+    try {
+      if (typeof window.getSessaoAtual === 'function') uLocal = window.getSessaoAtual();
+      if (!uLocal) {
+        const rawU = sessionStorage.getItem('sap_user_data') || localStorage.getItem('sap_user_data');
+        if (rawU) uLocal = JSON.parse(rawU);
+      }
+    } catch (e) {}
+
+    const wa = uLocal && uLocal.whatsapp ? String(uLocal.whatsapp).replace(/\D/g, '') : '';
+    const nome = uLocal && (uLocal.nomeSimples || uLocal.nome) ? String(uLocal.nomeSimples || uLocal.nome).trim() : '';
+    const token = sessionStorage.getItem('sap_session_token') || localStorage.getItem('sap_session_token') || '';
+
+    // 1. Consulta ao vivo no backend (/api/auth/me -> aba Acessos da planilha 1m5ft9l56LbdkBuIJp44H1YWKSevuZsP2ucIG7RQxz2E)
+    if (wa || nome || token) {
+      try {
+        const baseApi = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+          ? ''
+          : 'https://seduc-backend.onrender.com';
+        const qs = new URLSearchParams();
+        if (wa) qs.set('whatsapp', wa);
+        if (nome) qs.set('nome', nome);
+        const headers = token ? { 'Authorization': 'Bearer ' + token } : {};
+        const controller = new AbortController();
+        const tid = setTimeout(() => controller.abort(), 5000);
+        const resp = await fetch(baseApi + '/api/auth/me?' + qs.toString(), { headers, mode: 'cors', signal: controller.signal });
+        clearTimeout(tid);
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data && data.sucesso) {
+            const atualizado = Object.assign({}, uLocal || {}, {
+              nome: data.nomeSimples || data.nome || nome,
+              nomeSimples: data.nomeSimples || data.nome || nome,
+              nomeCompleto: data.nomeCompleto || data.nomeSimples || nome,
+              cargo: data.cargo || '',
+              matricula: data.matricula || '',
+              setor: data.setor || (uLocal && uLocal.setor) || '',
+              nivel: data.nivel || (uLocal && uLocal.nivel) || '',
+              whatsapp: data.whatsapp || (uLocal && uLocal.whatsapp) || ''
+            });
+            try {
+              localStorage.setItem('sap_user_data', JSON.stringify(atualizado));
+              if (sessionStorage.getItem('sap_user_data')) {
+                sessionStorage.setItem('sap_user_data', JSON.stringify(atualizado));
+              }
+            } catch (e) {}
+            return atualizado;
+          }
+        }
+      } catch (e) {
+        console.warn('[Relatorio] Fallback consulta direta planilha Acessos:', e);
+      }
+
+      // 2. Fallback direto via GVIZ CSV da planilha Acessos (gid=1440894864)
+      try {
+        const gvizUrl = 'https://docs.google.com/spreadsheets/d/1m5ft9l56LbdkBuIJp44H1YWKSevuZsP2ucIG7RQxz2E/gviz/tq?tqx=out:csv&gid=1440894864';
+        const respCsv = await fetch(gvizUrl);
+        if (respCsv.ok) {
+          const txt = await respCsv.text();
+          const parseCsvLine = (line) => {
+            const cols = [];
+            let cur = '', inQ = false;
+            for (let i = 0; i < line.length; i++) {
+              const ch = line[i];
+              if (ch === '"') {
+                if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+                else inQ = !inQ;
+              } else if (ch === ',' && !inQ) {
+                cols.push(cur.trim()); cur = '';
+              } else {
+                cur += ch;
+              }
+            }
+            cols.push(cur.trim());
+            return cols;
+          };
+          const lines = txt.split(/\r?\n/).filter(Boolean);
+          if (lines.length >= 2) {
+            const hdr = parseCsvLine(lines[0]).map(h => h.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+            const iNC = hdr.findIndex(h => h.includes('nome completo'));
+            const iNS = hdr.findIndex(h => h.includes('nome simples') || h === 'nome');
+            const iCg = hdr.findIndex(h => h.includes('cargo') || h.includes('funcao'));
+            const iMt = hdr.findIndex(h => h.includes('matricula'));
+            const iWa = hdr.findIndex(h => h.includes('whatsapp') || h.includes('telefone'));
+            for (let r = 1; r < lines.length; r++) {
+              const cols = parseCsvLine(lines[r]);
+              const rowWa = (cols[iWa >= 0 ? iWa : 4] || '').replace(/\D/g, '');
+              const rowNs = (cols[iNS >= 0 ? iNS : 1] || '').trim().toLowerCase();
+              const rowNc = (cols[iNC >= 0 ? iNC : 0] || '').trim().toLowerCase();
+              if ((wa && rowWa === wa) || (!wa && nome && (rowNs === nome.toLowerCase() || rowNc === nome.toLowerCase()))) {
+                const nc = (cols[iNC >= 0 ? iNC : 0] || '').trim();
+                const ns = (cols[iNS >= 0 ? iNS : 1] || '').trim();
+                const cg = (cols[iCg >= 0 ? iCg : 2] || '').trim();
+                const mt = (cols[iMt >= 0 ? iMt : 3] || '').trim();
+                const atualizado = Object.assign({}, uLocal || {}, {
+                  nome: ns || nc || nome,
+                  nomeSimples: ns || nome,
+                  nomeCompleto: nc || ns || nome,
+                  cargo: cg,
+                  matricula: mt
+                });
+                try { localStorage.setItem('sap_user_data', JSON.stringify(atualizado)); } catch(e) {}
+                return atualizado;
+              }
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    return uLocal;
+  }
+
+  async function imprimirRelatorioRegistroAtual(escolaObj) {
     const esc = escolaObj || (typeof window.obterDadosEscolaAtual === 'function' ? window.obterDadosEscolaAtual() : null);
     if (!esc || !esc.nome) {
       const msg = 'Nenhuma escola selecionada ou preenchida no formulário.\nPreencha os dados da escola ou clique em ✏️ Editar na tabela para emitir a Ficha Cadastral Individual.';
@@ -131,26 +274,19 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.176', window.location.href).href;
+    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.177', window.location.href).href;
 
-    // Dados completos do servidor logado (Nome completo SEM abreviação, Matrícula e Cargo/Função)
-    let _uVal = null;
-    try {
-      if (typeof window.getSessaoAtual === 'function') _uVal = window.getSessaoAtual();
-      if (!_uVal) {
-        const rawU = sessionStorage.getItem('sap_user_data') || localStorage.getItem('sap_user_data');
-        if (rawU) _uVal = JSON.parse(rawU);
-      }
-    } catch (e) {}
+    // Busca dados completos e atualizados do servidor logado direto na planilha Acessos
+    const _uVal = await buscarServidorValidadorNaPlanilha();
     const validadorNomeCompleto = (_uVal && (_uVal.nomeCompleto || _uVal.nome)) ? String(_uVal.nomeCompleto || _uVal.nome).trim() : 'Servidor validador da informação';
-    const validadorMat = (_uVal && _uVal.matricula) ? String(_uVal.matricula).trim() : '';
-    const validadorCargo = (_uVal && _uVal.cargo) ? String(_uVal.cargo).trim() : '';
-    const detalhePartes = [];
-    if (validadorMat) detalhePartes.push('Matrícula: ' + validadorMat);
-    if (validadorCargo) detalhePartes.push(validadorCargo);
-    const validadorDetalheHtml = detalhePartes.length > 0
-      ? `<div class="sig-role" style="font-weight:700; color:#1e293b; margin-top:1px;">${detalhePartes.join(' • ')}</div>`
-      : '';
+    const validadorCargo = (_uVal && _uVal.cargo) ? String(_uVal.cargo).trim() : 'Não informado';
+    const validadorMat = (_uVal && _uVal.matricula) ? String(_uVal.matricula).trim() : 'Não informada';
+    const codigoCripto8 = gerarCodigoCriptografia8();
+    const validadorDetalheHtml = `
+      <div class="sig-role" style="font-weight:700; color:#1e293b; margin-top:2px;">Cargo/Função: ${validadorCargo}</div>
+      <div class="sig-role" style="font-weight:700; color:#1e293b; margin-top:1px;">Matrícula: ${validadorMat}</div>
+      <div class="sig-role" style="font-family:monospace; font-weight:800; color:#0284c7; margin-top:2px; letter-spacing:1.2px;">Chave de Validação: ${codigoCripto8}</div>
+    `;
 
     const pCodeLink = esc.plusCode
       ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(esc.plusCode)}" target="_blank" style="color:#0284c7; text-decoration:underline; font-weight:700;">${esc.plusCode} ↗ (Google Maps)</a>`
@@ -831,7 +967,7 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.176', window.location.href).href;
+    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.177', window.location.href).href;
 
     // Agrupa por Município (ACOMODE E INFORME MUNICÍPIO COMO GRUPO)
     const agrupadoPorMunicipio = {};
