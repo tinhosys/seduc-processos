@@ -2336,6 +2336,30 @@
     let _modoEdicaoDireta = false;
     let _escolasLinkFiltro = [];
     let _abaAtualSigap = 1;
+    let _usuarioLogadoEditor = '';
+
+    function obterUsuarioLogadoCadastro() {
+      if (_usuarioLogadoEditor) return _usuarioLogadoEditor;
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const editorParam = (params.get('editor') || params.get('usuario') || '').trim();
+        if (editorParam) {
+          _usuarioLogadoEditor = editorParam;
+          return _usuarioLogadoEditor;
+        }
+        const raw = sessionStorage.getItem('sap_user_data') || localStorage.getItem('sap_user_data');
+        if (raw) {
+          const u = JSON.parse(raw);
+          const nomeU = (u.nome || u.name || u.email || u.whatsapp || '').toString().trim();
+          const papelU = (u.cargo || u.setor || u.nivel || '').toString().trim();
+          if (nomeU) {
+            _usuarioLogadoEditor = papelU ? `${nomeU} (${papelU})` : nomeU;
+            return _usuarioLogadoEditor;
+          }
+        }
+      } catch (e) {}
+      return '';
+    }
 
     // Toast feedback
     function showToast(msg, duration = 3000) {
@@ -5102,6 +5126,7 @@
         observacoes: getVal('entidade-observacoes'),
         linhaPlanilha: getVal('entidade-linha-planilha') || '',
         dispositivo: (navigator.userAgentData?.platform || navigator.platform || 'Dispositivo') + ' • ' + (navigator.userAgent.includes('Mobile') ? 'Celular/Tablet' : 'Computador'),
+        usuarioEditor: obterUsuarioLogadoCadastro() || (regNome ? (regCargo ? `${regNome} (${regCargo})` : regNome) : ''),
         codigoLocalizador: (typeof _escolaAtual !== 'undefined' && _escolaAtual && (_escolaAtual.codigoLocalizador || _escolaAtual.localizador)) || gerarCodigoLocalizador(),
         dataHoraRegistro: new Date().toLocaleString('pt-BR', { timeZone: 'America/Porto_Velho', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }) || new Date().toLocaleString('pt-BR')
       };
@@ -5145,9 +5170,15 @@
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 90000);
 
+        const reqHeaders = { 'Content-Type': 'application/json' };
+        try {
+          const tok = sessionStorage.getItem('sap_session_token') || localStorage.getItem('sap_session_token');
+          if (tok) reqHeaders['Authorization'] = 'Bearer ' + tok;
+        } catch(e) {}
+
         const resp = await fetch(baseApi + '/api/entidades', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: reqHeaders,
           body: JSON.stringify(novaEntidade),
           mode: 'cors',
           signal: controller.signal
@@ -5589,9 +5620,13 @@
       }
       window._escolasLinkFiltro = _escolasLinkFiltro;
 
+      const usrLogado = obterUsuarioLogadoCadastro();
       if (_modoEdicaoDireta) {
         const badgeDireto = document.getElementById('badge-modo-direto-topo');
-        if (badgeDireto) badgeDireto.style.display = 'inline-flex';
+        if (badgeDireto) {
+          badgeDireto.style.display = 'inline-flex';
+          if (usrLogado) badgeDireto.textContent = `🔓 EDIÇÃO DIRETA • ${usrLogado}`;
+        }
         const wrapCombo = document.getElementById('wrap-combo-localizar-escola-direta');
         if (wrapCombo) wrapCombo.style.display = 'block';
       }

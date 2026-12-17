@@ -1886,14 +1886,16 @@ function mapDataToOfficialRow(data, existingRow = [], req = null) {
   const agoraFormatado = new Date().toLocaleString("pt-BR", { timeZone: "America/Porto_Velho" });
   row[64] = data.dataHoraRegistro || data.dataHora || agoraFormatado;
 
-  // Coluna 65 (66ª coluna, index 65): USUARIO_EDITOR
+  // Coluna 65 (66ª coluna, index 65): USUARIO_EDITOR (prioriza quem está logado no sistema)
   let editor = "";
-  if (data.registradorNome) {
-    editor = data.registradorCargo ? `${data.registradorNome} (${data.registradorCargo})` : data.registradorNome;
+  if (data.usuarioEditor && data.usuarioEditor.toString().trim()) {
+    editor = data.usuarioEditor.toString().trim();
   } else if (req && req.sessao && req.sessao.nome) {
-    editor = `${req.sessao.nome} (${req.sessao.cargo || req.sessao.setor || 'CAM'})`;
+    editor = `${req.sessao.nome} (${req.sessao.cargo || req.sessao.setor || req.sessao.nivel || 'CAM'})`;
+  } else if (data.registradorNome) {
+    editor = data.registradorCargo ? `${data.registradorNome} (${data.registradorCargo})` : data.registradorNome;
   } else {
-    editor = getVal(data.usuarioEditor, 65) || "Usuário do Formulário";
+    editor = getVal(null, 65) || "Usuário do Formulário";
   }
   row[65] = editor;
 

@@ -12261,13 +12261,15 @@ window.salvarPreCadastroRapidoLinkGen = async function() {
   const comp = (document.getElementById('link-gen-competencia')?.value || 'Municipal').trim();
   const sup = (document.getElementById('link-gen-super')?.value || '').trim();
 
+  const editorLogado = (typeof obterUsuarioLogadoSistema === 'function') ? obterUsuarioLogadoSistema() : '';
   const novaEscola = {
     id: 'precad_' + Date.now(),
     nome: nome,
     municipio: mun,
     categoria: cat === 'Todos' ? 'Conselho Escolar' : cat,
     competencia: comp === 'Todos' ? 'Municipal' : comp,
-    super: sup === 'Todos' ? '' : sup
+    super: sup === 'Todos' ? '' : sup,
+    usuarioEditor: editorLogado
   };
 
   if (btn) { btn.disabled = true; btn.textContent = '⏳ Salvando...'; }
@@ -20767,3 +20769,30 @@ function verificarProcessoExistentePrincipal(inputEl) {
   return;
 }
 window.verificarProcessoExistentePrincipal = verificarProcessoExistentePrincipal;
+
+
+// ============================================================
+// IDENTIFICAÇÃO DO USUÁRIO LOGADO PARA GRAVAÇÃO NA PLANILHA (v1.174)
+// ============================================================
+window.obterUsuarioLogadoSistema = function() {
+  try {
+    let u = (typeof getSessaoAtual === 'function') ? getSessaoAtual() : null;
+    if (!u) {
+      const raw = sessionStorage.getItem('sap_user_data') || localStorage.getItem('sap_user_data');
+      if (raw) u = JSON.parse(raw);
+    }
+    if (u) {
+      try { localStorage.setItem('sap_user_data', JSON.stringify(u)); } catch (e) {}
+      const nome = (u.nome || u.name || u.email || u.whatsapp || '').toString().trim();
+      const papel = (u.cargo || u.setor || u.nivel || '').toString().trim();
+      if (nome) return papel ? `${nome} (${papel})` : nome;
+    }
+  } catch (e) {}
+  return '';
+};
+
+window.abrirEdicaoDiretaSemPrazo = function() {
+  const editor = window.obterUsuarioLogadoSistema();
+  const qEditor = editor ? `&editor=${encodeURIComponent(editor)}` : '';
+  window.open(`cadastro.html?modo=direto&mun=Todos&cat=Todos&comp=Todos&sup=Todos${qEditor}`, '_blank');
+};

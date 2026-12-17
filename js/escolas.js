@@ -1245,7 +1245,8 @@ async function salvarEscola(evt) {
     contatoSecretario: g('form-escola-contatoSecretario'),
     email:             g('form-escola-email'),
     redesSociais:      g('form-escola-redesSociais'),
-    modalidades:       _modalidades.length>0 ? JSON.stringify(_modalidades) : ''
+    modalidades:       _modalidades.length>0 ? JSON.stringify(_modalidades) : '',
+    usuarioEditor:     (typeof obterUsuarioLogadoSistema === 'function') ? obterUsuarioLogadoSistema() : ''
   };
 
   const btn = document.getElementById('btn-salvar-escola');
