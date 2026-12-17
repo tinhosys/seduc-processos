@@ -276,6 +276,13 @@
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
     const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.177', window.location.href).href;
 
+    const win = window.open('', '_blank');
+    if (!win) {
+      alert('Permita pop-ups para visualizar e imprimir a Ficha Cadastral.');
+      return;
+    }
+    win.document.write('<html><body style="background:#0f172a;color:#38bdf8;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;"><h3>⏳ Carregando dados do servidor validador e gerando Ficha Cadastral...</h3></body></html>');
+
     // Busca dados completos e atualizados do servidor logado direto na planilha Acessos
     const _uVal = await buscarServidorValidadorNaPlanilha();
     const validadorNomeCompleto = (_uVal && (_uVal.nomeCompleto || _uVal.nome)) ? String(_uVal.nomeCompleto || _uVal.nome).trim() : 'Servidor validador da informação';
@@ -292,16 +299,7 @@
       ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(esc.plusCode)}" target="_blank" style="color:#0284c7; text-decoration:underline; font-weight:700;">${esc.plusCode} ↗ (Google Maps)</a>`
       : '-';
 
-    const win = window.open('', '_blank');
-    if (!win) {
-      const msgPop = 'O navegador bloqueou a abertura da janela de impressão. Por favor, permita pop-ups para este site.';
-      if (typeof window.exibirMensagemSiSCAM === 'function') {
-        window.exibirMensagemSiSCAM(msgPop, { tipo: 'aviso', subtitulo: 'Bloqueio de Impressão' });
-      } else {
-        alert(msgPop);
-      }
-      return;
-    }
+
 
     const html = `<!DOCTYPE html>
 <html lang="pt-BR">
