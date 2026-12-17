@@ -274,7 +274,7 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.177', window.location.href).href;
+    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.178', window.location.href).href;
 
     const win = window.open('', '_blank');
     if (!win) {
@@ -290,9 +290,9 @@
     const validadorMat = (_uVal && _uVal.matricula) ? String(_uVal.matricula).trim() : 'Não informada';
     const codigoCripto8 = gerarCodigoCriptografia8();
     const validadorDetalheHtml = `
-      <div class="sig-role" style="font-weight:700; color:#1e293b; margin-top:2px;">Cargo/Função: ${validadorCargo}</div>
-      <div class="sig-role" style="font-weight:700; color:#1e293b; margin-top:1px;">Matrícula: ${validadorMat}</div>
-      <div class="sig-role" style="font-family:monospace; font-weight:800; color:#0284c7; margin-top:2px; letter-spacing:1.2px;">Chave de Validação: ${codigoCripto8}</div>
+      <div class="sig-role" style="text-align:left; font-weight:700; color:#1e293b; margin-top:1px;">Cargo/Função: ${validadorCargo}</div>
+      <div class="sig-role" style="text-align:left; font-weight:700; color:#1e293b; margin-top:1px;">Matrícula: ${validadorMat}</div>
+      <div class="sig-role" style="text-align:left; font-family:monospace; font-weight:800; color:#0284c7; margin-top:2px; letter-spacing:1.1px;">Chave de Validação: ${codigoCripto8}</div>
     `;
 
     const pCodeLink = esc.plusCode
@@ -577,9 +577,15 @@
         font-size: 7.3pt !important;
       }
       .signatures-block {
-        margin-top: 26px !important;
+        margin-top: 14px !important;
         margin-bottom: 8px !important;
         gap: 25px !important;
+        align-items: flex-start !important;
+      }
+      .validador-box-selo {
+        border: 1.5px solid #000000 !important;
+        padding: 7px 10px !important;
+        margin-top: 0 !important;
       }
       .sig-space {
         height: 52px !important;
@@ -848,12 +854,20 @@
           <div class="sig-role">Assinatura do Responsável pela Entidade / Escola</div>
         </div>
       </div>
-      <div class="sig-box">
-        <div class="sig-space"></div>
-        <div class="sig-line">
-          <div class="sig-name">${validadorNomeCompleto}</div>
-          ${validadorDetalheHtml}
-          <div class="sig-role">Validação do Cadastro - SEDUC/CAM</div>
+      <div class="sig-box" style="align-self:flex-start; margin-top:0;">
+        <div class="validador-box-selo" style="border:1.8px solid #000000; border-radius:4px; padding:8px 11px; display:flex; align-items:center; gap:10px; text-align:left; background:#ffffff;">
+          <div style="flex-shrink:0; display:flex; align-items:center; justify-content:center;">
+            <svg width="46" height="46" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="Selo de Validação SEDUC/CAM">
+              <path d="M32 3 L37.2 7.4 L43.8 6.2 L46.8 12.2 L53.4 13.6 L53.8 20.3 L59.2 24.4 L57 30.8 L60.4 36.6 L55.8 41.6 L56.6 48.3 L50.4 50.9 L48.6 57.4 L41.9 57.4 L37.6 62.4 L32 59.8 L26.4 62.4 L22.1 57.4 L15.4 57.4 L13.6 50.9 L7.4 48.3 L8.2 41.6 L3.6 36.6 L7 30.8 L4.8 24.4 L10.2 20.3 L10.6 13.6 L17.2 12.2 L20.2 6.2 L26.8 7.4 Z" fill="#0284c7"/>
+              <circle cx="32" cy="32" r="20.5" fill="none" stroke="#ffffff" stroke-width="2.6"/>
+              <path d="M22.5 32.5 L29.2 39.2 L43 25.2" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div style="flex:1; min-width:0; text-align:left; line-height:1.32;">
+            <div class="sig-name" style="text-align:left; font-size:9pt; font-weight:800; color:#0f172a; margin-bottom:2px;">${validadorNomeCompleto}</div>
+            ${validadorDetalheHtml}
+            <div class="sig-role" style="text-align:left; font-size:7pt; color:#475569; margin-top:2px;">Validação do Cadastro - SEDUC/CAM</div>
+          </div>
         </div>
       </div>
     </div>
@@ -965,7 +979,7 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.177', window.location.href).href;
+    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.178', window.location.href).href;
 
     // Agrupa por Município (ACOMODE E INFORME MUNICÍPIO COMO GRUPO)
     const agrupadoPorMunicipio = {};
