@@ -1030,7 +1030,7 @@ function _escolasRenderTabela() {
       '<td style="text-align:center;" onclick="event.stopPropagation()">' +
         '<div style="display:flex;gap:6px;justify-content:center;">' +
           '<button type="button" onclick="event.stopPropagation(); imprimirFichaEscolaPorId(\'' + idKey + '\')" title="Imprimir Ficha Cadastral Oficial (PDF A4)" style="background:linear-gradient(135deg,#0284c7,#0369a1);border:1px solid rgba(56,189,248,0.65);border-radius:6px;color:#ffffff;width:32px;height:32px;padding:0;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(2,132,199,0.35);transition:transform 0.1s,opacity 0.2s;"><span style="font-family:sans-serif;font-size:15px;line-height:1;">🖨️</span></button>' +
-          '<button type="button" onclick="event.stopPropagation(); abrirModalCadastroEntidadePorId(\'' + idKey + '\')" title="Editar Cadastro Geral da Entidade (29 Campos)" style="background:linear-gradient(135deg,#10b981,#059669);border:1px solid rgba(52,211,153,0.6);border-radius:6px;color:#ffffff;width:32px;height:32px;padding:0;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(16,185,129,0.35);transition:transform 0.1s,opacity 0.2s;"><span style="font-family:sans-serif;font-size:15px;line-height:1;">✏️</span></button>' +
+          '<button type="button" onclick="event.stopPropagation(); abrirEdicaoDiretaEscolaUnica(\'' + idKey + '\')" title="Editar esta Entidade / Escola diretamente (Sem Limite de Prazo)" style="background:linear-gradient(135deg,#10b981,#059669);border:1px solid rgba(52,211,153,0.6);border-radius:6px;color:#ffffff;width:32px;height:32px;padding:0;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(16,185,129,0.35);transition:transform 0.1s,opacity 0.2s;"><span style="font-family:sans-serif;font-size:15px;line-height:1;">✏️</span></button>' +
         '</div>' +
       '</td>' +
       '</tr>';
@@ -1641,3 +1641,32 @@ function imprimirFichaEscolaPorId(idKey) {
   }
 }
 window.imprimirFichaEscolaPorId = imprimirFichaEscolaPorId;
+
+
+function abrirEdicaoDiretaEscolaUnica(idKey) {
+  const pool = Array.isArray(_escolasCache) && _escolasCache.length > 0 ? _escolasCache : (window._teCache || []);
+  const target = String(idKey || '').trim().toLowerCase();
+  const escola = pool.find(e =>
+    String(e.id || '').trim().toLowerCase() === target ||
+    String(e.codigoInep || e.inep || '').trim().toLowerCase() === target ||
+    String(e.nome || '').trim().toLowerCase() === target
+  );
+  if (!escola) {
+    if (typeof toast === 'function') toast('Escola não localizada para edição.', 'error');
+    return;
+  }
+  const editor = (typeof obterUsuarioLogadoSistema === 'function') ? obterUsuarioLogadoSistema() : '';
+  const escolaKey = String(escola.codigoInep || escola.inep || escola.nome || '').trim();
+  const params = new URLSearchParams({
+    modo: 'direto',
+    single: '1',
+    mun: escola.municipio || 'Todos',
+    cat: escola.categoria || 'Conselho Escolar',
+    comp: escola.competencia || 'Municipal',
+    sup: escola.super || 'Todos',
+    escola: escolaKey
+  });
+  if (editor) params.set('editor', editor);
+  window.open('cadastro.html?' + params.toString(), '_blank');
+}
+window.abrirEdicaoDiretaEscolaUnica = abrirEdicaoDiretaEscolaUnica;

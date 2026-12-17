@@ -116,33 +116,45 @@
   }
 
   // 3. Ficha Cadastral Individual Completa (A4 - 1 Folha)
-  function gerarCodigoCriptografia8() {
-    const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-    const numeros = '23456789';
-    const todos = letras + numeros;
-    const randIndex = (max) => {
-      if (window.crypto && window.crypto.getRandomValues) {
-        const arr = new Uint32Array(1);
-        window.crypto.getRandomValues(arr);
-        return arr[0] % max;
-      }
-      return Math.floor(Math.random() * max);
-    };
-    // Garante mistura obrigatória de letras e números nos 8 caracteres
-    const chars = [
-      letras[randIndex(letras.length)],
-      letras[randIndex(letras.length)],
-      numeros[randIndex(numeros.length)],
-      numeros[randIndex(numeros.length)]
-    ];
-    while (chars.length < 8) {
-      chars.push(todos[randIndex(todos.length)]);
+  function calcularDigitosVerificadores8(base6) {
+    const digits = String(base6).padStart(6, '0').slice(-6).split('').map(Number);
+    const pesos = [7, 13, 19, 23, 29, 31];
+    let soma = 0;
+    for (let i = 0; i < 6; i++) soma += digits[i] * pesos[i];
+    return String(((soma * 37) + 19) % 97).padStart(2, '0');
+  }
+
+  function gerarCodigoCriptografia8(inep, dataHoraStr, matricula) {
+    const inepNum = parseInt(String(inep || '0').replace(/\D/g, '').slice(-8) || '0', 10) || 11000001;
+    const matNum = parseInt(String(matricula || '0').replace(/\D/g, '').slice(-8) || '0', 10) || 100001;
+    const tsDigits = String(dataHoraStr || '').replace(/\D/g, '');
+    const tsNum = parseInt(tsDigits.slice(-9) || String(Date.now()).slice(-9), 10) || (Date.now() % 1000000);
+    let nonce = Math.floor(Math.random() * 90000) + 10000;
+    if (window.crypto && window.crypto.getRandomValues) {
+      const arr = new Uint32Array(1);
+      window.crypto.getRandomValues(arr);
+      nonce = (arr[0] % 90000) + 10000;
     }
-    for (let i = chars.length - 1; i > 0; i--) {
-      const j = randIndex(i + 1);
-      [chars[i], chars[j]] = [chars[j], chars[i]];
+    const mix = Math.abs((inepNum * 7919) + (tsNum * 104729) + (matNum * 3571) + (nonce * 9973)) % 1000000;
+    const base6 = String(mix).padStart(6, '0');
+    const dv2 = calcularDigitosVerificadores8(base6);
+    return base6 + dv2;
+  }
+
+  async function registrarChaveValidacaoNoServidor(payload) {
+    try {
+      const baseApi = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+        ? ''
+        : 'https://seduc-backend.onrender.com';
+      await fetch(baseApi + '/api/validacoes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        mode: 'cors'
+      });
+    } catch (e) {
+      console.warn('[Validacao] Falha ao registrar chave remota:', e);
     }
-    return chars.join('');
   }
 
   async function buscarServidorValidadorNaPlanilha() {
@@ -274,7 +286,7 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.179', window.location.href).href;
+    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.180', window.location.href).href;
 
     const win = window.open('', '_blank');
     if (!win) {
@@ -288,11 +300,28 @@
     const validadorNomeCompleto = (_uVal && (_uVal.nomeCompleto || _uVal.nome)) ? String(_uVal.nomeCompleto || _uVal.nome).trim() : 'Servidor validador da informação';
     const validadorCargo = (_uVal && _uVal.cargo) ? String(_uVal.cargo).trim() : 'Não informado';
     const validadorMat = (_uVal && _uVal.matricula) ? String(_uVal.matricula).trim() : 'Não informada';
-    const codigoCripto8 = gerarCodigoCriptografia8();
+    const dataHoraEmissaoAgora = new Date().toLocaleString('pt-BR', { timeZone: 'America/Porto_Velho', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const inepVal = String(esc.codigoInep || esc.inep || '').replace(/\D/g, '');
+    const codigoCripto8 = gerarCodigoCriptografia8(inepVal, dataHoraEmissaoAgora, validadorMat);
+    const urlValidacao = `https://www.cam2627.com.br/valida%C3%A7%C3%A3o/?chave=${codigoCripto8}`;
+    // Registra a emissão na base oficial de validações em paralelo
+    registrarChaveValidacaoNoServidor({
+      chave: codigoCripto8,
+      dataHoraEmissao: dataHoraEmissaoAgora,
+      nomeEmissor: validadorNomeCompleto,
+      cargoEmissor: validadorCargo,
+      matriculaEmissor: validadorMat,
+      inep: inepVal,
+      nomeEntidade: esc.nome || '',
+      municipio: esc.municipio || ''
+    });
     const validadorDetalheHtml = `
       <div class="sig-role" style="text-align:left; font-weight:700; color:#1e293b; margin-top:1px;">Cargo/Função: ${validadorCargo}</div>
       <div class="sig-role" style="text-align:left; font-weight:700; color:#1e293b; margin-top:1px;">Matrícula: ${validadorMat}</div>
-      <div class="sig-role" style="text-align:left; font-family:monospace; font-weight:800; color:#0284c7; margin-top:2px; letter-spacing:1.1px;">Chave de Validação: ${codigoCripto8}</div>
+      <div class="sig-role" style="text-align:left; font-family:monospace; font-weight:900; color:#0284c7; margin-top:2px; letter-spacing:1.2px; font-size:8pt;">Chave de Validação: ${codigoCripto8}</div>
+      <div class="sig-role" style="text-align:left; font-size:6.8pt; color:#0369a1; margin-top:1px;">
+        Validar em: <a href="${urlValidacao}" target="_blank" style="color:#0284c7; font-weight:700; text-decoration:underline;">cam2627.com.br/validação</a>
+      </div>
     `;
 
     const pCodeLink = esc.plusCode
@@ -838,11 +867,7 @@
           <span class="cell-label">1.11 - E-mail do Registrador</span>
           <span class="cell-val">${esc.registradorEmail || 'Não informado'}</span>
         </div>
-        <div class="data-cell">
-          <span class="cell-label">Código Localizador</span>
-          <span class="cell-val" style="font-family:monospace; font-weight:800; color:#0284c7;">${esc.codigoLocalizador || '-'}</span>
-        </div>
-        <div class="data-cell">
+        <div class="data-cell span-2">
           <span class="cell-label">Data / Hora do Registro</span>
           <span class="cell-val">${esc.dataHoraRegistro || esc.dataHora || '-'}</span>
         </div>
@@ -979,7 +1004,7 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.179', window.location.href).href;
+    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.180', window.location.href).href;
 
     // Agrupa por Município (ACOMODE E INFORME MUNICÍPIO COMO GRUPO)
     const agrupadoPorMunicipio = {};

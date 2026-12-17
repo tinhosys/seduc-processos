@@ -2036,12 +2036,13 @@ const official68Headers = [
   "USUARIO_EDITOR",
   "IP",
   "DISPOSITIVO",
-  "Alunos Laudados"
+  "Alunos Laudados",
+  "SPDA (PARA-RAIOS)"
 ];
 const official64Headers = official68Headers; // Compatibilidade com referências legadas
 
 function mapDataToOfficialRow(data, existingRow = [], req = null) {
-  const row = new Array(69).fill("");
+  const row = new Array(70).fill("");
 
   const getVal = (novo, idx) => {
     if (novo !== undefined && novo !== null && novo !== "") {
@@ -2121,9 +2122,9 @@ function mapDataToOfficialRow(data, existingRow = [], req = null) {
   }
   row[63] = codLoc.toUpperCase().trim();
 
-  // Coluna 64 (65ª coluna, index 64): DATA_HORA (Data e Hora da edição/registro no fuso de Rondônia)
+  // Coluna 64 (65ª coluna, index 64): DATA_HORA (sempre prevalece a data e hora da edição atual no fuso de Rondônia)
   const agoraFormatado = new Date().toLocaleString("pt-BR", { timeZone: "America/Porto_Velho" });
-  row[64] = data.dataHoraRegistro || data.dataHora || agoraFormatado;
+  row[64] = agoraFormatado;
 
   // Coluna 65 (66ª coluna, index 65): USUARIO_EDITOR (prioriza quem está logado no sistema)
   let editor = "";
@@ -2157,8 +2158,11 @@ function mapDataToOfficialRow(data, existingRow = [], req = null) {
   }
   row[67] = dispDetectado || getVal(null, 67);
 
-  // Coluna 68 (69ª coluna, BQ): Alunos Laudados (apenas informativo — não soma em Nº de Alunos)
+  // Coluna 68 (69ª coluna, BQ): Alunos Laudados / Qtde Neurodivergência
   row[68] = getVal(data.alunosLaudados !== undefined ? data.alunosLaudados : data.laudados, 68);
+
+  // Coluna 69 (70ª coluna, BR): SPDA (Para-raios / Descargas Atmosféricas)
+  row[69] = getVal(data.spda, 69);
 
   return row;
 }
@@ -2187,7 +2191,7 @@ app.get("/api/entidades", async (req, res) => {
 
     const response = await sheets.spreadsheets.values.get({
       spreadsheetId: ENTIDADES_SHEET_ID,
-      range: `'${targetSheetTitle}'!A1:BQ`
+      range: `'${targetSheetTitle}'!A1:BR`
     });
 
     const values = response.data.values || [];
@@ -2274,11 +2278,25 @@ app.get("/api/entidades", async (req, res) => {
         usuarioEditor: r[65] || "",
         ip: r[66] || "",
         dispositivo: r[67] || "",
-        alunosLaudados: r[68] || "0"
+        alunosLaudados: r[68] || "0",
+        spda: r[69] || ""
       };
     }).filter(e => e.nome && e.nome.trim().length > 0);
 
-    res.json({ rows, total: rows.length, planilhaId: ENTIDADES_SHEET_ID, aba: targetSheetTitle });
+    // Chave primária INEP: evita retornar duplicatas com mesmo INEP (prevalece o registro mais recente/completo)
+    const mapaPorInep = new Map();
+    const semInep = [];
+    rows.forEach(item => {
+      const inepClean = String(item.inep || "").replace(/\D/g, "");
+      if (inepClean.length >= 4) {
+        mapaPorInep.set(inepClean, item);
+      } else {
+        semInep.push(item);
+      }
+    });
+    const rowsUnicas = [...Array.from(mapaPorInep.values()), ...semInep];
+
+    res.json({ rows: rowsUnicas, total: rowsUnicas.length, planilhaId: ENTIDADES_SHEET_ID, aba: targetSheetTitle });
   } catch (error) {
     console.error("Erro ao listar entidades:", error);
     res.status(500).json({ erro: error.message });
@@ -2291,8 +2309,9 @@ app.post("/api/entidades", async (req, res) => {
     // Planilha Oficial Estrita: 1kOlpcEzduP_nCSvKo0DYNBnABYV_GWXBEN8Sfu1mCpI
     const ENTIDADES_SHEET_ID = "1kOlpcEzduP_nCSvKo0DYNBnABYV_GWXBEN8Sfu1mCpI";
     
-    // Tenta encontrar a aba exata por metadados na planilha oficial
+    // Tenta encontrar a aba exata e garante no mínimo 70 colunas (A..BR) para SPDA
     let targetSheetTitle = "ENTIDADES";
+    let targetSheetObj = null;
     try {
       const meta = await sheets.spreadsheets.get({ spreadsheetId: ENTIDADES_SHEET_ID });
       const sheetList = meta.data.sheets || [];
@@ -2301,25 +2320,41 @@ app.post("/api/entidades", async (req, res) => {
         return title === 'entidades' || title.includes('entidade');
       });
       const gid0 = sheetList.find(s => s.properties && s.properties.sheetId === 0);
-      if (matchEnt) targetSheetTitle = matchEnt.properties.title;
-      else if (gid0) targetSheetTitle = gid0.properties.title;
-      else if (sheetList.length > 0) targetSheetTitle = sheetList[0].properties.title;
+      targetSheetObj = matchEnt || gid0 || (sheetList.length > 0 ? sheetList[0] : null);
+      if (targetSheetObj) {
+        targetSheetTitle = targetSheetObj.properties.title;
+        const curCols = targetSheetObj.properties?.gridProperties?.columnCount || 69;
+        if (curCols < official68Headers.length) {
+          await sheets.spreadsheets.batchUpdate({
+            spreadsheetId: ENTIDADES_SHEET_ID,
+            requestBody: {
+              requests: [{
+                appendDimension: {
+                  sheetId: targetSheetObj.properties.sheetId,
+                  dimension: "COLUMNS",
+                  length: official68Headers.length - curCols
+                }
+              }]
+            }
+          });
+        }
+      }
     } catch(errMeta) {
       console.warn("Aviso ao buscar metadados das abas:", errMeta.message);
     }
 
-    // Lê todas as linhas existentes até a coluna BP (68 colunas)
+    // Lê todas as linhas existentes até a coluna BR (70 colunas)
     const existingRes = await sheets.spreadsheets.values.get({
       spreadsheetId: ENTIDADES_SHEET_ID,
-      range: `'${targetSheetTitle}'!A:BQ`
+      range: `'${targetSheetTitle}'!A:BR`
     });
     const allRows = existingRes.data.values || [];
 
-    // Se estiver sem cabeçalho ou com cabeçalho desatualizado (< 68 colunas), atualiza A1:BP1
+    // Atualiza cabeçalho A1:BR1 se estiver incompleto (< 70 colunas)
     if (allRows.length === 0 || allRows[0].length === 0 || allRows[0].length < official68Headers.length) {
       await sheets.spreadsheets.values.update({
         spreadsheetId: ENTIDADES_SHEET_ID,
-        range: `'${targetSheetTitle}'!A1:BQ1`,
+        range: `'${targetSheetTitle}'!A1:BR1`,
         valueInputOption: "USER_ENTERED",
         requestBody: { values: [official68Headers] }
       });
@@ -2327,7 +2362,7 @@ app.post("/api/entidades", async (req, res) => {
       else allRows[0] = official68Headers;
     }
 
-    // Identificação para UPDATE vs INSERT:
+    // Identificação para UPDATE vs INSERT — INEP É CHAVE PRIMÁRIA ABSOLUTA (não existem 2 INEP iguais)
     const inepInput = (data.inep || data.codigoInep || "").toString().replace(/\D/g, "");
     const cnpjInput = (data.cnpj || "").toString().replace(/\D/g, "");
     const nomeNorm = (data.nome || "").toString().trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -2336,43 +2371,45 @@ app.post("/api/entidades", async (req, res) => {
     let existingRowIndex = -1; // 0-based index no array allRows
     let existingRowData = null;
 
-    // 0. Prioridade máxima: Linha exata informada pelo formulário de edição
-    const rowNumExplicit = Number(data.linhaPlanilha);
-    if (rowNumExplicit >= 2 && rowNumExplicit <= allRows.length) {
-      const candidate = allRows[rowNumExplicit - 1] || [];
-      const candInep = (candidate[5] || "").toString().replace(/\D/g, "");
-      const candNome = (candidate[2] || "").toString().trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      // Confirma que a linha realmente corresponde à escola antes de sobrescrever
-      if ((inepInput && candInep === inepInput) || (nomeNorm && (candNome.includes(nomeNorm) || nomeNorm.includes(candNome)))) {
-        existingRowIndex = rowNumExplicit - 1;
-        existingRowData = candidate;
-      }
-    }
-
-    // Procura registro existente caso não tenha achado pela linha direta
-    if (existingRowIndex === -1) {
+    // 1. PRIORIDADE MÁXIMA ABSOLUTA: CHAVE PRIMÁRIA INEP (impede qualquer duplicação de INEP!)
+    if (inepInput.length >= 4) {
       for (let i = 1; i < allRows.length; i++) {
         const r = allRows[i] || [];
         const rowInep = (r[5] || "").toString().replace(/\D/g, "");
+        if (rowInep === inepInput) {
+          existingRowIndex = i;
+          existingRowData = r;
+          // Continua procurando para pegar a última ocorrência caso exista duplicata legada
+        }
+      }
+    }
+
+    // 2. Linha explícita informada (se não achou por INEP)
+    if (existingRowIndex === -1) {
+      const rowNumExplicit = Number(data.linhaPlanilha);
+      if (rowNumExplicit >= 2 && rowNumExplicit <= allRows.length) {
+        const candidate = allRows[rowNumExplicit - 1] || [];
+        const candNome = (candidate[2] || "").toString().trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        if (nomeNorm && (candNome.includes(nomeNorm) || nomeNorm.includes(candNome))) {
+          existingRowIndex = rowNumExplicit - 1;
+          existingRowData = candidate;
+        }
+      }
+    }
+
+    // 3. Fallback por CNPJ ou Nome + Município (para cadastros sem INEP)
+    if (existingRowIndex === -1) {
+      for (let i = 1; i < allRows.length; i++) {
+        const r = allRows[i] || [];
         const rowCnpj = (r[6] || "").toString().replace(/\D/g, "");
         const rowNome = (r[2] || "").toString().trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         const rowMun = (r[0] || "").toString().trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-        // 1. Match forte por INEP (se tiver 4 ou mais dígitos)
-        if (inepInput.length >= 4 && rowInep === inepInput) {
-          existingRowIndex = i;
-          existingRowData = r;
-          break;
-        }
-
-        // 2. Match por CNPJ (se tiver 14 dígitos e bater)
         if (cnpjInput.length === 14 && rowCnpj === cnpjInput) {
           existingRowIndex = i;
           existingRowData = r;
           break;
         }
-
-        // 3. Match por Nome da Escola + Município
         if (nomeNorm.length >= 3 && rowNome === nomeNorm && (munNorm.length === 0 || rowMun === munNorm)) {
           existingRowIndex = i;
           existingRowData = r;
@@ -2391,7 +2428,7 @@ app.post("/api/entidades", async (req, res) => {
 
       await sheets.spreadsheets.values.update({
         spreadsheetId: ENTIDADES_SHEET_ID,
-        range: `'${targetSheetTitle}'!A${rowNumber}:BQ${rowNumber}`,
+        range: `'${targetSheetTitle}'!A${rowNumber}:BR${rowNumber}`,
         valueInputOption: "USER_ENTERED",
         requestBody: { values: [updatedRow] }
       });
@@ -2416,7 +2453,7 @@ app.post("/api/entidades", async (req, res) => {
 
       const appendRes = await sheets.spreadsheets.values.append({
         spreadsheetId: ENTIDADES_SHEET_ID,
-        range: `'${targetSheetTitle}'!A:BQ`,
+        range: `'${targetSheetTitle}'!A:BR`,
         valueInputOption: "USER_ENTERED",
         insertDataOption: "INSERT_ROWS",
         requestBody: { values: [newRow] }
@@ -2713,6 +2750,170 @@ app.put('/api/gmac/:modulo/:rowNumber', editorOnly, async (req, res) => {
   } catch(err) {
     console.error('Erro PUT /api/gmac:', err);
     res.status(500).json({ erro: 'Erro ao atualizar registro GMAC: ' + err.message });
+  }
+});
+
+
+
+// =========================================================================
+// ENDPOINTS DE VALIDAÇÃO DOCUMENTAL (CHAVE NUMÉRICA DE 8 DÍGITOS - CAM/RO)
+// Regra matemática oculta: D1..D6 (payload lógico INEP + Data/Hora + Matrícula + Nonce) + C1C2 (checksum primo mod 97)
+// =========================================================================
+const VALIDACOES_SHEET_ID = "1kOlpcEzduP_nCSvKo0DYNBnABYV_GWXBEN8Sfu1mCpI";
+const VALIDACOES_TAB = "Validacoes";
+
+function calcularDigitosVerificadores8(base6) {
+  const digits = String(base6).padStart(6, "0").slice(-6).split("").map(Number);
+  const pesos = [7, 13, 19, 23, 29, 31];
+  let soma = 0;
+  for (let i = 0; i < 6; i++) {
+    soma += digits[i] * pesos[i];
+  }
+  const check = ((soma * 37) + 19) % 97;
+  return String(check).padStart(2, "0");
+}
+
+function verificarRegraMatematicaChave8(chave) {
+  const limpa = String(chave || "").replace(/\D/g, "");
+  if (limpa.length !== 8) return false;
+  const base6 = limpa.slice(0, 6);
+  const dvInformado = limpa.slice(6, 8);
+  const dvEsperado = calcularDigitosVerificadores8(base6);
+  return dvInformado === dvEsperado;
+}
+
+function gerarChaveValidacao8Backend(inep, dataHoraStr, matricula) {
+  const inepNum = parseInt(String(inep || "0").replace(/\D/g, "").slice(-8) || "0", 10) || 11000001;
+  const matNum = parseInt(String(matricula || "0").replace(/\D/g, "").slice(-8) || "0", 10) || 100001;
+  const tsDigits = String(dataHoraStr || "").replace(/\D/g, "");
+  const tsNum = parseInt(tsDigits.slice(-9) || String(Date.now()).slice(-9), 10) || Date.now() % 1000000;
+  const nonce = Math.floor(Math.random() * 90000) + 10000;
+
+  // Cálculo lógico combinando INEP, Data/Hora da Emissão, Matrícula do Validador e Nonce único
+  const mix = Math.abs((inepNum * 7919) + (tsNum * 104729) + (matNum * 3571) + (nonce * 9973)) % 1000000;
+  const base6 = String(mix).padStart(6, "0");
+  const dv2 = calcularDigitosVerificadores8(base6);
+  return base6 + dv2;
+}
+
+async function garantirAbaValidacoes() {
+  const meta = await sheets.spreadsheets.get({ spreadsheetId: VALIDACOES_SHEET_ID });
+  const exists = (meta.data.sheets || []).some(s => s.properties.title === VALIDACOES_TAB);
+  if (!exists) {
+    await sheets.spreadsheets.batchUpdate({
+      spreadsheetId: VALIDACOES_SHEET_ID,
+      requestBody: {
+        requests: [{
+          addSheet: { properties: { title: VALIDACOES_TAB } }
+        }]
+      }
+    });
+    await sheets.spreadsheets.values.update({
+      spreadsheetId: VALIDACOES_SHEET_ID,
+      range: `'${VALIDACOES_TAB}'!A1:I1`,
+      valueInputOption: "USER_ENTERED",
+      requestBody: {
+        values: [[
+          "CHAVE_8_DIGITOS", "DATA_HORA_EMISSAO", "NOME_EMISSOR", "CARGO_EMISSOR",
+          "MATRICULA_EMISSOR", "INEP_ENTIDADE", "NOME_ENTIDADE", "MUNICIPIO", "REGRA_VALIDA"
+        ]]
+      }
+    });
+  }
+}
+
+app.post("/api/validacoes", async (req, res) => {
+  try {
+    const body = req.body || {};
+    const inep = String(body.inep || "").replace(/\D/g, "");
+    const nomeEntidade = String(body.nomeEntidade || "").trim();
+    const municipio = String(body.municipio || "").trim();
+    const nomeEmissor = String(body.nomeEmissor || "").trim();
+    const cargoEmissor = String(body.cargoEmissor || "").trim();
+    const matriculaEmissor = String(body.matriculaEmissor || "").trim();
+    const dataHoraEmissao = String(body.dataHoraEmissao || new Date().toLocaleString("pt-BR", { timeZone: "America/Porto_Velho" })).trim();
+
+    let chave = String(body.chave || "").replace(/\D/g, "");
+    if (!verificarRegraMatematicaChave8(chave)) {
+      chave = gerarChaveValidacao8Backend(inep, dataHoraEmissao, matriculaEmissor);
+    }
+
+    await garantirAbaValidacoes();
+
+    await sheets.spreadsheets.values.append({
+      spreadsheetId: VALIDACOES_SHEET_ID,
+      range: `'${VALIDACOES_TAB}'!A:I`,
+      valueInputOption: "USER_ENTERED",
+      insertDataOption: "INSERT_ROWS",
+      requestBody: {
+        values: [[
+          "'" + chave,
+          dataHoraEmissao,
+          nomeEmissor,
+          cargoEmissor,
+          matriculaEmissor,
+          inep,
+          nomeEntidade,
+          municipio,
+          "VALIDA_MOD97"
+        ]]
+      }
+    });
+
+    return res.json({ sucesso: true, chave, dataHoraEmissao });
+  } catch (err) {
+    console.error("[VALIDACOES] Erro ao registrar chave:", err);
+    return res.status(500).json({ erro: "Erro ao registrar chave de validação." });
+  }
+});
+
+app.get("/api/validacoes/:chave", async (req, res) => {
+  try {
+    const chave = String(req.params.chave || "").replace(/\D/g, "");
+    if (chave.length !== 8) {
+      return res.status(400).json({ valida: false, erro: "A chave de validação deve conter exatamente 8 números." });
+    }
+
+    // 1. Validação matemática oculta (rejeita instantaneamente chaves forjadas/inválidas)
+    if (!verificarRegraMatematicaChave8(chave)) {
+      return res.status(404).json({ valida: false, erro: "Chave inválida. O código numérico não passou na verificação matemática de autenticidade SEDUC/CAM." });
+    }
+
+    // 2. Consulta o registro emitido na aba Validacoes
+    await garantirAbaValidacoes();
+    const resp = await sheets.spreadsheets.values.get({
+      spreadsheetId: VALIDACOES_SHEET_ID,
+      range: `'${VALIDACOES_TAB}'!A:I`
+    });
+    const rows = resp.data.values || [];
+    let match = null;
+    for (let i = rows.length - 1; i >= 1; i--) {
+      const r = rows[i] || [];
+      const rowChave = String(r[0] || "").replace(/\D/g, "");
+      if (rowChave === chave) {
+        match = r;
+        break;
+      }
+    }
+
+    if (!match) {
+      return res.status(404).json({ valida: false, erro: "Chave não localizada na base oficial de emissões SEDUC/CAM." });
+    }
+
+    return res.json({
+      valida: true,
+      chave,
+      dataHoraEmissao: match[1] || "",
+      nomeEmissor: match[2] || "",
+      cargoEmissor: match[3] || "",
+      matriculaEmissor: match[4] || "",
+      inep: match[5] || "",
+      nomeEntidade: match[6] || "",
+      municipio: match[7] || ""
+    });
+  } catch (err) {
+    console.error("[VALIDACOES] Erro ao consultar chave:", err);
+    return res.status(500).json({ valida: false, erro: "Erro ao consultar validação documental." });
   }
 });
 

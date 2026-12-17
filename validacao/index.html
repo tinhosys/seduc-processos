@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Validação de Documento Oficial — CAM / SEDUC-RO</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #0f172a 0%, #020617 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 560px;
+      background: #0f172a;
+      border: 1.5px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 28px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 30px rgba(56, 189, 248, 0.12);
+    }
+    .logo-wrap {
+      text-align: center;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+    .logo-wrap img {
+      max-height: 62px;
+      width: auto;
+      object-fit: contain;
+    }
+    .titulo {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 900;
+      color: #38bdf8;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+    .subtitulo {
+      text-align: center;
+      font-size: 12.5px;
+      color: #94a3b8;
+      margin-top: 4px;
+      margin-bottom: 22px;
+      line-height: 1.45;
+    }
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .chave-input {
+      flex: 1;
+      height: 50px;
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 10px;
+      color: #ffffff;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 5px;
+      text-align: center;
+      outline: none;
+      transition: all 0.2s;
+    }
+    .chave-input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.3);
+    }
+    .btn-validar {
+      height: 50px;
+      padding: 0 22px;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      border: 1.5px solid #38bdf8;
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .btn-validar:hover:not(:disabled) {
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
+      transform: translateY(-1px);
+    }
+    .btn-validar:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    .resultado-box {
+      display: none;
+      margin-top: 18px;
+      border-radius: 12px;
+      padding: 18px;
+      line-height: 1.6;
+    }
+    .resultado-valido {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1.5px solid #10b981;
+    }
+    .resultado-invalido {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1.5px solid #ef4444;
+    }
+    .res-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 900;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+    .campo-row {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+    }
+    .campo-lbl {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .campo-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-top: 2px;
+    }
+    .footer-info {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 11px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo-wrap">
+      <img src="../img/logo-cam-relatorio.png" alt="CAM SEDUC/RO - Coordenadoria de Articulação com os Municípios">
+    </div>
+
+    <div class="titulo">Validação de Documento Oficial</div>
+    <div class="subtitulo">
+      Ficha de Credenciamento de Entidade — SEDUC / CAM / RO<br>
+      Digite os <strong>8 números</strong> da Chave de Validação impressa no documento para conferir a autenticidade.
+    </div>
+
+    <form id="form-validacao" onsubmit="consultarChave(event)">
+      <div class="input-group">
+        <input type="text" id="input-chave" class="chave-input" maxlength="8" inputmode="numeric" pattern="[0-9]{8}"
+          placeholder="00000000" autocomplete="off" required
+          oninput="this.value = this.value.replace(/\D/g, '').slice(0, 8)">
+        <button type="submit" id="btn-validar" class="btn-validar">🔍 Validar</button>
+      </div>
+    </form>
+
+    <div id="resultado-box" class="resultado-box"></div>
+
+    <div class="footer-info">
+      ∴ SiSCAM v1.180 ∴ • Coordenadoria de Articulação com os Municípios (CAM / SEDUC-RO)<br>
+      Lei nº 13.019/2014 (alterada pela Lei nº 13.204/2015)
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+      ? ''
+      : 'https://seduc-backend.onrender.com';
+
+    function verificarRegraMatematicaLocal(chave) {
+      const limpa = String(chave || '').replace(/\D/g, '');
+      if (limpa.length !== 8) return false;
+      const digits = limpa.slice(0, 6).split('').map(Number);
+      const pesos = [7, 13, 19, 23, 29, 31];
+      let soma = 0;
+      for (let i = 0; i < 6; i++) soma += digits[i] * pesos[i];
+      const dvEsperado = String(((soma * 37) + 19) % 97).padStart(2, '0');
+      return limpa.slice(6, 8) === dvEsperado;
+    }
+
+    async function consultarChave(e) {
+      if (e) e.preventDefault();
+      const inp = document.getElementById('input-chave');
+      const btn = document.getElementById('btn-validar');
+      const box = document.getElementById('resultado-box');
+      const chave = (inp.value || '').replace(/\D/g, '');
+
+      if (chave.length !== 8) {
+        box.className = 'resultado-box resultado-invalido';
+        box.style.display = 'block';
+        box.innerHTML = '<div class="res-header" style="color:#f87171;">❌ Chave Incompleta</div><div style="font-size:13px; color:#fecaca;">Informe os 8 números exatos da Chave de Validação impressa na Ficha.</div>';
+        return;
+      }
+
+      if (!verificarRegraMatematicaLocal(chave)) {
+        box.className = 'resultado-box resultado-invalido';
+        box.style.display = 'block';
+        box.innerHTML = '<div class="res-header" style="color:#f87171;">❌ Chave Inválida</div><div style="font-size:13px; color:#fecaca;">O código numérico informado não corresponde a uma chave válida emitida pelo sistema SEDUC/CAM. Verifique os dígitos e tente novamente.</div>';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Validando...';
+      box.style.display = 'none';
+
+      try {
+        const resp = await fetch(API_BASE + '/api/validacoes/' + encodeURIComponent(chave), { mode: 'cors' });
+        const data = await resp.json();
+
+        if (!resp.ok || !data.valida) {
+          box.className = 'resultado-box resultado-invalido';
+          box.style.display = 'block';
+          box.innerHTML = `
+            <div class="res-header" style="color:#f87171;">❌ Documento Não Validado</div>
+            <div style="font-size:13px; color:#fecaca;">${data.erro || 'Chave não localizada na base oficial de emissões SEDUC/CAM.'}</div>
+          `;
+          return;
+        }
+
+        box.className = 'resultado-box resultado-valido';
+        box.style.display = 'block';
+        box.innerHTML = `
+          <div class="res-header" style="color:#34d399;">
+            <span>✅</span>
+            <span>Documento Autêntico — Chave ${data.chave}</span>
+          </div>
+          <div class="campo-row">
+            <div class="campo-lbl">Data e Hora da Emissão</div>
+            <div class="campo-val" style="color:#38bdf8;">${data.dataHoraEmissao || '-'}</div>
+          </div>
+          <div class="campo-row">
+            <div class="campo-lbl">Nome de Quem Emitiu (Servidor Validador)</div>
+            <div class="campo-val">${data.nomeEmissor || '-'}</div>
+            ${(data.cargoEmissor || data.matriculaEmissor) ? `<div style="font-size:12px; color:#cbd5e1; margin-top:2px;">${[data.cargoEmissor, data.matriculaEmissor ? 'Matrícula: ' + data.matriculaEmissor : ''].filter(Boolean).join(' • ')}</div>` : ''}
+          </div>
+          <div class="campo-row">
+            <div class="campo-lbl">INEP da Entidade</div>
+            <div class="campo-val" style="font-family:monospace; font-size:18px; color:#34d399; letter-spacing:1.5px;">${data.inep || '-'}</div>
+            ${data.nomeEntidade ? `<div style="font-size:12.5px; color:#e2e8f0; margin-top:3px; font-weight:700;">${data.nomeEntidade}${data.municipio ? ' — ' + data.municipio : ''}</div>` : ''}
+          </div>
+          <div style="font-size:11.5px; color:#a7f3d0; margin-top:8px; text-align:center;">
+            Compare os dados acima com o documento impresso para confirmar a autenticidade.
+          </div>
+        `;
+      } catch (err) {
+        box.className = 'resultado-box resultado-invalido';
+        box.style.display = 'block';
+        box.innerHTML = '<div class="res-header" style="color:#f87171;">⚠️ Erro de Conexão</div><div style="font-size:13px; color:#fecaca;">Não foi possível consultar o servidor no momento. Tente novamente em alguns segundos.</div>';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔍 Validar';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const chaveUrl = (params.get('chave') || '').replace(/\D/g, '').slice(0, 8);
+      if (chaveUrl.length === 8) {
+        document.getElementById('input-chave').value = chaveUrl;
+        consultarChave();
+      } else {
+        document.getElementById('input-chave').focus();
+      }
+    });
+  </script>
+</body>
+</html>
