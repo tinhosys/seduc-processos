@@ -20,7 +20,7 @@
     rel="stylesheet">
 
   <!-- CSS -->
-  <link rel="stylesheet" href="css/style.css?v=v1.171">
+  <link rel="stylesheet" href="css/style.css?v=v1.175">
 
   <!-- SheetJS (Excel) -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -1069,7 +1069,7 @@
     <div class="login-card-body">
       <!-- LOGO CAM -->
       <div class="login-brand-header">
-        <img src="img/logo-cam-login.png?v=v1.171" alt="CAM - Coordenadoria de Articulação com os Municípios - SEDUC / RO">
+        <img src="img/logo-cam-login.png?v=v1.175" alt="CAM - Coordenadoria de Articulação com os Municípios - SEDUC / RO">
         <p class="login-brand-subtitle">Sistema Integrado de Gestão • Acesso Restrito</p>
       </div>
 
@@ -1141,7 +1141,7 @@
 
           <!-- BADGE DE VERSÃO DINÂMICA -->
           <div id="badge-versao-login" class="siscam-badge-versao login-version-pill" data-app-version="true">
-            <span class="siscam-delta" style="font-size:12px; color:#0284c7;">∴</span> SiSCAM v1.171 <span class="siscam-delta" style="font-size:12px; color:#0284c7;">∴</span>
+            <span class="siscam-delta" style="font-size:12px; color:#0284c7;">∴</span> SiSCAM v1.175 <span class="siscam-delta" style="font-size:12px; color:#0284c7;">∴</span>
           </div>
         </div>
 
@@ -1472,7 +1472,7 @@
           <button class="btn btn-ghost sidebar-toggle" onclick="toggleSidebar()" style="display:none; font-size:20px; background:none; border:none; color:white; cursor:pointer; padding: 4px 8px;">☰</button>
           <div id="topbar-title" style="display: none;"></div>
           <!-- VERSÃO DESTACADA NO TOPO (TOPBAR) -->
-          <div id="badge-versao-topbar" class="siscam-badge-delta" style="text-align: center; color: #38bdf8; font-size: 12.5px; font-weight: 900; letter-spacing: 1.2px; background: rgba(56,189,248,0.14); padding: 4px 12px; border-radius: 6px; border: 1px solid rgba(56,189,248,0.45); display: inline-flex; align-items: center; gap: 6px; user-select: none; white-space: nowrap; box-shadow: 0 0 12px rgba(56,189,248,0.3); text-shadow: 0 0 8px rgba(56,189,248,0.8);"><span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM v1.171 <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span></div>
+          <div id="badge-versao-topbar" class="siscam-badge-delta" style="text-align: center; color: #38bdf8; font-size: 12.5px; font-weight: 900; letter-spacing: 1.2px; background: rgba(56,189,248,0.14); padding: 4px 12px; border-radius: 6px; border: 1px solid rgba(56,189,248,0.45); display: inline-flex; align-items: center; gap: 6px; user-select: none; white-space: nowrap; box-shadow: 0 0 12px rgba(56,189,248,0.3); text-shadow: 0 0 8px rgba(56,189,248,0.8);"><span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM v1.175 <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span></div>
         </div>
 
         <!-- PAINÉIS DE INFORMAÇÃO DE VALORES E CONTAGEM NA TOPBAR (IMAGEM 3) -->
@@ -3700,7 +3700,7 @@
                     <div style="display:flex; flex-direction:column; line-height:1.15;">
                       <div style="display:flex; align-items:center; gap:6px;">
                         <span style="font-size:11.5px; font-weight:900; color:#f3e8ff; letter-spacing:0.6px; text-shadow:0 0 8px rgba(168,85,247,0.6); white-space:nowrap;">ANÁLISE INTELIGENTE</span>
-                        <span style="background:rgba(56,189,248,0.25); color:#38bdf8; border:1px solid #38bdf8; padding:1px 5px; border-radius:4px; font-size:9.5px; font-weight:900; letter-spacing:0.4px; box-shadow:0 0 8px rgba(56,189,248,0.5); white-space:nowrap;">v1.171</span>
+                        <span style="background:rgba(56,189,248,0.25); color:#38bdf8; border:1px solid #38bdf8; padding:1px 5px; border-radius:4px; font-size:9.5px; font-weight:900; letter-spacing:0.4px; box-shadow:0 0 8px rgba(56,189,248,0.5); white-space:nowrap;">v1.175</span>
                       </div>
                       <span style="font-size:10px; color:#c084fc; font-weight:700; white-space:nowrap;">Motor Neural CAM • Conexão Integral</span>
                     </div>
@@ -4291,47 +4291,83 @@
               &#128065; <span class="btn-text">Ocultar</span>
             </button>
           </h3>
-          <form id="form-acesso" onsubmit="salvarAcessoForm(event)" style="display: none; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; align-items: flex-end; transition: all 0.3s ease; background: rgba(0,0,0,0.2); padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.05);">
+          <form id="form-acesso" onsubmit="salvarAcessoForm(event)" style="display: none; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 14px; align-items: flex-end; transition: all 0.3s ease; background: rgba(0,0,0,0.25); padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 1px solid rgba(56,189,248,0.2);">
             <input type="hidden" id="acesso-row">
-            
-            <div class="form-group" style="margin: 0;">
-              <label for="acesso-nome" style="display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:var(--text-secondary);">Nome Completo</label>
-              <input type="text" id="acesso-nome" required style="width:100%; height:40px; box-sizing:border-box; padding:10px 12px; border:1px solid rgba(255,255,255,0.1); border-radius:6px; font-size:14px; background:#1e293b; color:white; outline:none; transition: border-color 0.2s;" placeholder="Digite o primeiro nome ou nome popular" disabled>
+
+            <div class="form-group" style="margin: 0; grid-column: span 2;">
+              <label for="acesso-nome-completo" style="display:block; font-size:12px; font-weight:700; margin-bottom:6px; color:#38bdf8;">Nome Completo (sem abreviação) *</label>
+              <input type="text" id="acesso-nome-completo" required style="width:100%; height:40px; box-sizing:border-box; padding:10px 12px; border:1px solid rgba(255,255,255,0.14); border-radius:6px; font-size:14px; background:#1e293b; color:white; outline:none;" placeholder="Digite o nome completo sem abreviações" oninput="aoDigitarNomeCompletoAcesso(this.value)" disabled>
             </div>
 
             <div class="form-group" style="margin: 0;">
-              <label for="acesso-whatsapp" style="display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:var(--text-secondary);">WhatsApp</label>
-              <input type="text" id="acesso-whatsapp" required style="width:100%; height:40px; box-sizing:border-box; padding:10px 12px; border:1px solid rgba(255,255,255,0.1); border-radius:6px; font-size:14px; background:#1e293b; color:white; outline:none; transition: border-color 0.2s;" placeholder="Ex: (69) 9 9999-9999" oninput="this.value = maskCelular(this.value)" disabled>
+              <label for="acesso-nome" style="display:block; font-size:12px; font-weight:700; margin-bottom:6px; color:#facc15;">Nome Simples / 1º Nome (editável) *</label>
+              <input type="text" id="acesso-nome" required style="width:100%; height:40px; box-sizing:border-box; padding:10px 12px; border:1px solid rgba(255,255,255,0.14); border-radius:6px; font-size:14px; background:#1e293b; color:white; outline:none;" placeholder="Nome exibido no sistema" disabled>
             </div>
-            
+
             <div class="form-group" style="margin: 0;">
-              <label for="acesso-nivel" style="display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:var(--text-secondary);">Nível de Acesso</label>
-              <select id="acesso-nivel" required style="width:100%; height:40px; box-sizing:border-box; padding:10px 12px; border:1px solid rgba(255,255,255,0.1); border-radius:6px; font-size:14px; background:#1e293b; color:white; outline:none; transition: border-color 0.2s;" disabled>
-              <option value="leitor">👁️ LEITOR</option>
-              <option value="editor">✏️ EDITOR</option>
-                  <option value="gerente">📊 GERENTE</option>
-              <option value="adm">👑 ADMIN</option>
+              <label for="acesso-cargo" style="display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:var(--text-secondary);">Cargo / Função *</label>
+              <input type="text" id="acesso-cargo" required style="width:100%; height:40px; box-sizing:border-box; padding:10px 12px; border:1px solid rgba(255,255,255,0.14); border-radius:6px; font-size:14px; background:#1e293b; color:white; outline:none;" placeholder="Ex: Analista Educacional / Técnico" disabled>
+            </div>
+
+            <div class="form-group" style="margin: 0;">
+              <label for="acesso-matricula" style="display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:var(--text-secondary);">Matrícula *</label>
+              <input type="text" id="acesso-matricula" required style="width:100%; height:40px; box-sizing:border-box; padding:10px 12px; border:1px solid rgba(255,255,255,0.14); border-radius:6px; font-size:14px; background:#1e293b; color:white; outline:none;" placeholder="Ex: 300123456" disabled>
+            </div>
+
+            <div class="form-group" style="margin: 0;">
+              <label for="acesso-whatsapp" style="display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:var(--text-secondary);">Telefone / WhatsApp *</label>
+              <input type="text" id="acesso-whatsapp" required style="width:100%; height:40px; box-sizing:border-box; padding:10px 12px; border:1px solid rgba(255,255,255,0.14); border-radius:6px; font-size:14px; background:#1e293b; color:white; outline:none;" placeholder="Ex: (69) 9 9999-9999" oninput="this.value = maskCelular(this.value)" disabled>
+            </div>
+
+            <div class="form-group" style="margin: 0;">
+              <label for="acesso-setor" style="display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:var(--text-secondary);">Setor</label>
+              <input type="text" id="acesso-setor" style="width:100%; height:40px; box-sizing:border-box; padding:10px 12px; border:1px solid rgba(255,255,255,0.14); border-radius:6px; font-size:14px; background:#1e293b; color:white; outline:none;" placeholder="Ex: CAM / GDSM" disabled>
+            </div>
+
+            <div class="form-group" style="margin: 0;">
+              <label for="acesso-nivel" style="display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:var(--text-secondary);">Nível de Acesso *</label>
+              <select id="acesso-nivel" required style="width:100%; height:40px; box-sizing:border-box; padding:10px 12px; border:1px solid rgba(255,255,255,0.14); border-radius:6px; font-size:14px; background:#1e293b; color:white; outline:none;" disabled>
+                <option value="leitor">👁️ LEITOR</option>
+                <option value="editor">✏️ EDITOR</option>
+                <option value="gerente">📊 GERENTE</option>
+                <option value="adm">👑 ADMIN</option>
               </select>
             </div>
 
-            
-              <div class="form-group" style="margin: 0;">
-                <label for="acesso-setor" style="display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:var(--text-secondary);">Setor</label>
-                <input type="text" id="acesso-setor" style="width:100%; height:40px; box-sizing:border-box; padding:10px 12px; border:1px solid rgba(255,255,255,0.1); border-radius:6px; font-size:14px; background:#1e293b; color:white; outline:none; transition: border-color 0.2s;" placeholder="Ex: GDSM" disabled>
-              </div>
-
-<div class="form-group" style="margin: 0;">
-              <label for="acesso-senha" style="display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:var(--text-secondary);">Senha (4 números)</label>
-              <input type="password" id="acesso-senha" required maxlength="4" pattern="[0-9]*" inputmode="numeric" style="width:100%; height:40px; box-sizing:border-box; padding:10px 12px; border:1px solid rgba(255,255,255,0.1); border-radius:6px; font-size:14px; background:#1e293b; color:white; outline:none; transition: border-color 0.2s; text-align:center; letter-spacing:2px;" placeholder="Ex: 1234" oninput="this.value = this.value.replace(/\D/g, '')" disabled>
-            </div>
-            
             <div class="form-group" style="margin: 0;">
+              <label for="acesso-status" style="display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:var(--text-secondary);">Status *</label>
+              <select id="acesso-status" style="width:100%; height:40px; box-sizing:border-box; padding:10px 12px; border:1px solid rgba(255,255,255,0.14); border-radius:6px; font-size:14px; background:#1e293b; color:white; outline:none;" disabled>
+                <option value="liberado">🟢 Liberado (ON)</option>
+                <option value="bloqueado">🔴 Bloqueado (OFF)</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="margin: 0;">
+              <label for="acesso-senha" style="display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:var(--text-secondary);">Senha (padrão: 0000) *</label>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <input type="text" id="acesso-senha" required maxlength="4" pattern="[0-9]{4}" inputmode="numeric" value="0000" style="flex:1; height:40px; box-sizing:border-box; padding:10px 12px; border:1px solid rgba(255,255,255,0.14); border-radius:6px; font-size:14px; background:#1e293b; color:white; outline:none; text-align:center; letter-spacing:3px; font-family:monospace; font-weight:800;" placeholder="0000" oninput="this.value = this.value.replace(/\D/g, '')" disabled>
+                <button type="button" id="btn-reset-senha-padrao" onclick="resetarParaSenhaPadraoForm()" title="Redefinir para senha padrão 0000 e zerar contador (0/10)" style="height:40px; padding:0 10px; background:rgba(245,158,11,0.16); border:1px solid rgba(245,158,11,0.5); color:#fbbf24; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer; white-space:nowrap;" disabled>🔄 0000</button>
+              </div>
+              <input type="hidden" id="acesso-resetar-padrao" value="0">
+            </div>
+
+            <div class="form-group" style="margin: 0;">
+              <label style="display:block; font-size:11px; font-weight:600; margin-bottom:6px; color:#94a3b8;">Acessos (Total / Padrão 0000)</label>
+              <input type="text" id="acesso-info-contadores" readonly style="width:100%; height:40px; box-sizing:border-box; padding:8px 10px; border:1px dashed rgba(255,255,255,0.12); border-radius:6px; font-size:12.5px; background:rgba(15,23,42,0.7); color:#38bdf8; font-weight:700; text-align:center;" value="Total: 0 | Padrão: 0/10">
+            </div>
+
+            <div class="form-group" style="margin: 0;">
+              <label style="display:block; font-size:11px; font-weight:600; margin-bottom:6px; color:#94a3b8;">Último Acesso</label>
+              <input type="text" id="acesso-info-ultimo" readonly style="width:100%; height:40px; box-sizing:border-box; padding:8px 10px; border:1px dashed rgba(255,255,255,0.12); border-radius:6px; font-size:12px; background:rgba(15,23,42,0.7); color:#cbd5e1; text-align:center;" value="—">
+            </div>
+
+            <div class="form-group" style="margin: 0; grid-column: span 2;">
               <label style="display:block; font-size:12px; font-weight:600; margin-bottom:6px; color:var(--text-secondary); visibility: hidden;">Ações</label>
-              <div class="form-actions" style="margin: 0; display:flex; gap:8px; height: 40px; align-items: center; min-width: 250px;">
+              <div class="form-actions" style="margin: 0; display:flex; gap:8px; height: 40px; align-items: center;">
                 <button type="button" class="btn" id="btn-novo-acesso" style="background:#1e293b; border:1px solid #334155; padding:0 16px; border-radius:8px; font-weight:600; color:#cbd5e1; cursor:pointer; height:38px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; gap:6px; margin:0;" onclick="novoAcessoForm()">
                   <span>➕</span> Novo
                 </button>
-                <button type="submit" class="btn btn-primary" id="btn-salvar-acesso" style="flex:1; background:#2563eb; border:none; padding:0 16px; border-radius:8px; font-weight:700; color:#fff; cursor:pointer; height:38px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; margin:0;" disabled>Salvar</button>
+                <button type="submit" class="btn btn-primary" id="btn-salvar-acesso" style="flex:1; background:#2563eb; border:none; padding:0 16px; border-radius:8px; font-weight:700; color:#fff; cursor:pointer; height:38px; box-sizing:border-box; display:flex; align-items:center; justify-content:center; margin:0;" disabled>💾 Salvar</button>
                 <button type="button" id="btn-cancelar-edicao" class="btn btn-ghost" onclick="cancelarEdicaoAcesso()" style="background:#1e293b; border:1px solid #334155; padding:0 14px; border-radius:8px; font-weight:600; color:#cbd5e1; cursor:pointer; height:38px; box-sizing:border-box; align-items:center; justify-content:center; display:none; margin:0;">Cancelar</button>
               </div>
             </div>
@@ -4342,15 +4378,16 @@
           <table class="table" style="width:100%; border-collapse:collapse; text-align:left; table-layout: fixed;">
             <thead>
               <tr style="border-bottom:1px solid var(--border); background:var(--bg-secondary);">
-                <th style="padding:12px 16px; font-weight:600; color:var(--text-secondary); font-size:13px; width: 18%;">Nome</th>
-                <th style="padding:12px 16px; font-weight:600; color:var(--text-secondary); font-size:13px; width: 16%;">WhatsApp</th>
-                <th style="padding:12px 16px; font-weight:600; color:var(--text-secondary); font-size:13px; width: 12%;">Nível de Acesso</th>
-                  <th style="padding:12px 16px; font-weight:600; color:var(--text-secondary); font-size:13px; width: 12%;">Setor</th>
-                <th style="padding:12px 16px; font-weight:600; color:var(--text-secondary); font-size:13px; width: 12%;">Status</th>
-                <th style="padding:12px 16px; font-weight:600; color:var(--text-secondary); font-size:13px; width: 10%;">Senha</th>
-                <th style="padding:12px 16px; font-weight:600; color:var(--text-secondary); font-size:13px; width: 8%;">Acessos</th>
-                <th style="padding:12px 16px; font-weight:600; color:var(--text-secondary); font-size:13px; width: 12%;">Último Acesso</th>
-                <th style="padding:12px 16px; font-weight:600; color:var(--text-secondary); font-size:13px; text-align:right; width: 10%;">Ações</th>
+                <th style="padding:12px 10px; font-weight:600; color:var(--text-secondary); font-size:12px; width: 19%;">Nome Completo / Simples</th>
+                <th style="padding:12px 10px; font-weight:600; color:var(--text-secondary); font-size:12px; width: 14%;">Cargo / Matrícula</th>
+                <th style="padding:12px 10px; font-weight:600; color:var(--text-secondary); font-size:12px; width: 13%;">Telefone / WhatsApp</th>
+                <th style="padding:12px 10px; font-weight:600; color:var(--text-secondary); font-size:12px; width: 10%;">Nível</th>
+                <th style="padding:12px 10px; font-weight:600; color:var(--text-secondary); font-size:12px; width: 8%;">Setor</th>
+                <th style="padding:12px 10px; font-weight:600; color:var(--text-secondary); font-size:12px; width: 9%;">Status</th>
+                <th style="padding:12px 10px; font-weight:600; color:var(--text-secondary); font-size:12px; width: 9%;">Senha / Padrão</th>
+                <th style="padding:12px 10px; font-weight:600; color:var(--text-secondary); font-size:12px; width: 6%;">Acessos</th>
+                <th style="padding:12px 10px; font-weight:600; color:var(--text-secondary); font-size:12px; width: 10%;">Último Acesso</th>
+                <th style="padding:12px 10px; font-weight:600; color:var(--text-secondary); font-size:12px; text-align:right; width: 8%;">Ações</th>
               </tr>
             </thead>
             <tbody id="table-acessos">
@@ -4381,7 +4418,7 @@
             <span class="badge" style="background:rgba(16,185,129,0.15); color:#34d399; border:1px solid rgba(16,185,129,0.3); font-weight:700; padding:6px 12px; font-size:12px; border-radius:6px;">
               🟢 Sistema Online
             </span>
-            <span class="badge" style="background:rgba(59,130,246,0.25); color:#93c5fd; border:1.5px solid #60a5fa; font-weight:900; padding:6px 14px; font-size:12.5px; border-radius:8px; box-shadow:0 0 10px rgba(59,130,246,0.4); letter-spacing:0.8px;">∴ SiSCAM v1.171 ∴</span>
+            <span class="badge" style="background:rgba(59,130,246,0.25); color:#93c5fd; border:1.5px solid #60a5fa; font-weight:900; padding:6px 14px; font-size:12.5px; border-radius:8px; box-shadow:0 0 10px rgba(59,130,246,0.4); letter-spacing:0.8px;">∴ SiSCAM v1.175 ∴</span>
             <button type="button" class="btn btn-ghost btn-sm" onclick="atualizarPainelSistemaCompleto(this)" style="display:flex; align-items:center; gap:6px; background:#1e293b; color:#cbd5e1; border:1px solid #334155; padding:8px 14px; border-radius:6px; cursor:pointer;" title="Recarregar todos os dados e atualizar o formulário atual">
               🔄 Atualizar Painel
             </button>
@@ -4653,7 +4690,7 @@
             
             <!-- Terminal Header -->
             <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(0,255,102,0.2); padding-bottom:8px; margin-bottom:12px; font-size:12px; color:#00ff66;">
-              <span style="font-weight:bold;">SEDUC-CLI [v1.171] — Módulo de Integridade e Padronização</span>
+              <span style="font-weight:bold;">SEDUC-CLI [v1.175] — Módulo de Integridade e Padronização</span>
 
               <span id="cmd-status-indicator" style="color:#34d399;">STATUS: PRONTO</span>
             </div>
@@ -4867,6 +4904,15 @@
             <span id="escolas-badge" style="display:inline-flex;align-items:center;padding:8px 16px;border-radius:8px;font-size:15px;font-weight:700;background:rgba(139,92,246,0.15);color:var(--text-muted, #94a3b8);border:1px solid rgba(139,92,246,0.3);font-family:monospace;letter-spacing:0.5px;">🏫 0 Escolas</span>
             <span id="escolas-alunos-badge" style="display:inline-flex;align-items:center;padding:8px 16px;border-radius:8px;font-size:15px;font-weight:700;background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3);font-family:monospace;letter-spacing:0.5px;">🎓 0 Alunos</span>
             <span id="escolas-salas-badge" style="display:inline-flex;align-items:center;padding:8px 16px;border-radius:8px;font-size:15px;font-weight:700;background:rgba(96,165,250,0.15);color:#60a5fa;border:1px solid rgba(96,165,250,0.3);font-family:monospace;letter-spacing:0.5px;">🚪 0 Salas</span>
+            <button type="button" id="btn-edicao-direta-sem-prazo"
+              onclick="abrirEdicaoDiretaSemPrazo()"
+              title="Abrir formulário completo com combo localizador de escolas para edição direta sem limite de prazo"
+              style="display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:8px;font-size:13.5px;font-weight:800;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0f172a;border:1.5px solid #fcd34d;cursor:pointer;box-shadow:0 0 16px rgba(245,158,11,0.45);white-space:nowrap;transition:all 0.2s;"
+              onmouseover="this.style.boxShadow='0 0 22px rgba(251,191,36,0.75)'; this.style.transform='translateY(-1px)';"
+              onmouseout="this.style.boxShadow='0 0 16px rgba(245,158,11,0.45)'; this.style.transform='none';">
+              <span>✏️</span>
+              <span>Edição Direta (Sem Prazo)</span>
+            </button>
           </div>
           <div style="display:flex;align-items:stretch;gap:10px;height:38px;">
             <!-- BOTÃO GERAR LINK DE CADASTRO (MARCAÇÃO AMARELA IMAGEM 1) -->
@@ -6802,7 +6848,7 @@
 
   <!-- ============= MODAL POPUP: GERADOR DE LINK COM PARÂMETROS PRÉ-DEFINIDOS (IMAGEM 2) ============= -->
   <div id="modal-gerador-link-cadastro" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); backdrop-filter:blur(8px); z-index:99999; justify-content:center; align-items:center; padding:16px; box-sizing:border-box;">
-    <div style="background:#0f172a; border:1px solid rgba(56,189,248,0.4); border-radius:14px; max-width:540px; width:100%; box-shadow:0 25px 60px rgba(0,0,0,0.95), 0 0 35px rgba(56,189,248,0.15); overflow:hidden; position:relative; display:flex; flex-direction:column;">
+    <div style="background:#0f172a; border:1px solid rgba(56,189,248,0.4); border-radius:14px; max-width:560px; width:100%; max-height:94vh; overflow-y:auto; box-shadow:0 25px 60px rgba(0,0,0,0.95), 0 0 35px rgba(56,189,248,0.15); position:relative; display:flex; flex-direction:column;">
       
       <!-- Cabeçalho do Gerador de Link (Padrão Azul Tons sobre Tons) -->
       <div style="padding:16px 20px; border-bottom:1px solid rgba(56,189,248,0.25); display:flex; justify-content:space-between; align-items:center; background:linear-gradient(135deg, rgba(14,165,233,0.15) 0%, rgba(15,23,42,0.98) 100%);">
@@ -6823,89 +6869,143 @@
       <!-- Corpo do Gerador de Link (Padrão Azul do Sistema, Tons sobre Tons) -->
       <div style="padding:20px; display:flex; flex-direction:column; gap:13px;">
         
-        <!-- Campo 1: Município (com Acentuação Correta) -->
+        <!-- 1 (Amarelo): Município * -->
         <div class="link-gen-combo-wrap" id="wrap-link-gen-municipio" style="position:relative;">
-          <label style="display:block; font-size:12px; font-weight:700; color:#94a3b8; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.4px;">Município *</label>
+          <label style="display:block; font-size:12px; font-weight:700; color:#facc15; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.4px;">1. Município *</label>
           <input type="hidden" id="link-gen-municipio" value="Alta Floresta D'Oeste" onchange="if(typeof atualizarSuperGeradorLink==='function')atualizarSuperGeradorLink();">
           <button type="button" class="link-gen-combo-btn" id="btn-link-gen-municipio" onclick="toggleLinkGenDropdown('municipio')"
-            style="width:100%; height:44px; background:#1e293b; color:#ffffff; font-weight:700; font-size:13.5px; border:1px solid #334155; border-radius:8px; padding:0 14px; outline:none; box-shadow:0 2px 8px rgba(0,0,0,0.3); cursor:pointer; display:flex; align-items:center; justify-content:space-between; box-sizing:border-box; transition:all 0.2s;"
+            style="width:100%; height:42px; background:#1e293b; color:#ffffff; font-weight:700; font-size:13.5px; border:1px solid #334155; border-radius:8px; padding:0 14px; outline:none; box-shadow:0 2px 8px rgba(0,0,0,0.3); cursor:pointer; display:flex; align-items:center; justify-content:space-between; box-sizing:border-box; transition:all 0.2s;"
             onmouseover="this.style.borderColor='#38bdf8'; this.style.background='#0f172a';"
             onmouseout="this.style.borderColor='#334155'; this.style.background='#1e293b';">
-            <span class="link-gen-combo-label" id="label-link-gen-municipio">Alta Floresta D'Oeste</span>
+            <span class="link-gen-combo-label" id="label-link-gen-municipio">ALTA FLORESTA DO OESTE</span>
             <span style="font-size:12px; color:#38bdf8; margin-left:8px;">▾</span>
           </button>
           <div class="link-gen-combo-dropdown" id="drop-link-gen-municipio" style="display:none; position:absolute; top:calc(100% + 4px); left:0; width:100%; background:#0f172a; border:1px solid #38bdf8; border-radius:8px; box-shadow:0 14px 35px rgba(0,0,0,0.85); z-index:10000; overflow:hidden;">
-            <!-- CABEÇALHO DO COMBO: TODOS MUNICÍPIOS / LIMPAR PARÂMETRO -->
             <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:rgba(30,41,59,0.95); border-bottom:1px solid rgba(255,255,255,0.12);">
-              <button type="button" onclick="marcarTodosMunicipiosLinkGen(true)" style="background:transparent; border:none; color:#38bdf8; font-size:12px; font-weight:800; cursor:pointer; padding:2px 4px; text-decoration:underline; display:flex; align-items:center; gap:4px;" onmouseover="this.style.color='#7dd3fc'" onmouseout="this.style.color='#38bdf8'">
+              <button type="button" onclick="marcarTodosMunicipiosLinkGen(true)" style="background:transparent; border:none; color:#38bdf8; font-size:12px; font-weight:800; cursor:pointer; padding:2px 4px; text-decoration:underline; display:flex; align-items:center; gap:4px;">
                 <span>✓</span> Todos os Municípios
               </button>
-              <button type="button" onclick="marcarTodosMunicipiosLinkGen(false)" style="background:transparent; border:none; color:#f87171; font-size:12px; font-weight:800; cursor:pointer; padding:2px 4px; text-decoration:underline; display:flex; align-items:center; gap:4px;" onmouseover="this.style.color='#fca5a5'" onmouseout="this.style.color='#f87171'">
+              <button type="button" onclick="marcarTodosMunicipiosLinkGen(false)" style="background:transparent; border:none; color:#f87171; font-size:12px; font-weight:800; cursor:pointer; padding:2px 4px; text-decoration:underline; display:flex; align-items:center; gap:4px;">
                 <span>✕</span> Limpar Parâmetro
               </button>
             </div>
             <div style="padding:6px 10px; border-bottom:1px solid rgba(255,255,255,0.1); background:#0f172a;">
               <input type="text" placeholder="🔍 Buscar município..." oninput="filtrarLinkGenOpcoes('municipio', this.value)" style="width:100%; height:32px; padding:4px 8px; background:#1e293b; border:1px solid #334155; border-radius:6px; color:#fff; font-size:12px; outline:none; box-sizing:border-box;">
             </div>
-            <div class="link-gen-combo-list" id="list-link-gen-municipio" style="max-height:210px; overflow-y:auto;"></div>
+            <div class="link-gen-combo-list" id="list-link-gen-municipio" style="max-height:200px; overflow-y:auto;"></div>
           </div>
         </div>
 
-        <!-- Campo 2: Categoria da Entidade (Sem o texto riscado de vermelho 'e Vinculação Jurídica') -->
-        <div class="link-gen-combo-wrap" id="wrap-link-gen-categoria" style="position:relative;">
-          <label style="display:block; font-size:12px; font-weight:700; color:#94a3b8; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.4px;">Categoria da Entidade *</label>
-          <input type="hidden" id="link-gen-categoria" value="Conselho Escolar" onchange="if(typeof gerarLinkCadastroComParametros==='function')gerarLinkCadastroComParametros();">
-          <button type="button" class="link-gen-combo-btn" id="btn-link-gen-categoria" onclick="toggleLinkGenDropdown('categoria')"
-            style="width:100%; height:44px; background:#1e293b; color:#ffffff; font-weight:700; font-size:13.5px; border:1px solid #334155; border-radius:8px; padding:0 14px; outline:none; box-shadow:0 2px 8px rgba(0,0,0,0.3); cursor:pointer; display:flex; align-items:center; justify-content:space-between; box-sizing:border-box; transition:all 0.2s;"
-            onmouseover="this.style.borderColor='#38bdf8'; this.style.background='#0f172a';"
-            onmouseout="this.style.borderColor='#334155'; this.style.background='#1e293b';">
-            <span class="link-gen-combo-label" id="label-link-gen-categoria">Conselho Escolar (Executa Fomento - F)</span>
-            <span style="font-size:12px; color:#38bdf8; margin-left:8px;">▾</span>
-          </button>
-          <div class="link-gen-combo-dropdown" id="drop-link-gen-categoria" style="display:none; position:absolute; top:calc(100% + 4px); left:0; width:100%; background:#0f172a; border:1px solid #38bdf8; border-radius:8px; box-shadow:0 14px 35px rgba(0,0,0,0.85); z-index:10000; overflow:hidden;">
-            <div class="link-gen-combo-list" id="list-link-gen-categoria" style="max-height:210px; overflow-y:auto;"></div>
-          </div>
-        </div>
-
-        <!-- Campo 3: Competência (com Acentuação Correta) -->
-        <div class="link-gen-combo-wrap" id="wrap-link-gen-competencia" style="position:relative;">
-          <label style="display:block; font-size:12px; font-weight:700; color:#94a3b8; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.4px;">Competência *</label>
-          <input type="hidden" id="link-gen-competencia" value="Municipal" onchange="if(typeof gerarLinkCadastroComParametros==='function')gerarLinkCadastroComParametros();">
-          <button type="button" class="link-gen-combo-btn" id="btn-link-gen-competencia" onclick="toggleLinkGenDropdown('competencia')"
-            style="width:100%; height:44px; background:#1e293b; color:#ffffff; font-weight:700; font-size:13.5px; border:1px solid #334155; border-radius:8px; padding:0 14px; outline:none; box-shadow:0 2px 8px rgba(0,0,0,0.3); cursor:pointer; display:flex; align-items:center; justify-content:space-between; box-sizing:border-box; transition:all 0.2s;"
-            onmouseover="this.style.borderColor='#38bdf8'; this.style.background='#0f172a';"
-            onmouseout="this.style.borderColor='#334155'; this.style.background='#1e293b';">
-            <span class="link-gen-combo-label" id="label-link-gen-competencia">Municipal</span>
-            <span style="font-size:12px; color:#38bdf8; margin-left:8px;">▾</span>
-          </button>
-          <div class="link-gen-combo-dropdown" id="drop-link-gen-competencia" style="display:none; position:absolute; top:calc(100% + 4px); left:0; width:100%; background:#0f172a; border:1px solid #38bdf8; border-radius:8px; box-shadow:0 14px 35px rgba(0,0,0,0.85); z-index:10000; overflow:hidden;">
-            <div class="link-gen-combo-list" id="list-link-gen-competencia" style="max-height:210px; overflow-y:auto;"></div>
-          </div>
-        </div>
-
-        <!-- Campo 4: Super (com Acentuação Correta) -->
+        <!-- 2 (Verde): Superintendência de Educação (SUPER) * -->
         <div class="link-gen-combo-wrap" id="wrap-link-gen-super" style="position:relative;">
-          <label style="display:block; font-size:12px; font-weight:700; color:#94a3b8; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.4px;">Superintendência de Educação (SUPER) *</label>
+          <label style="display:block; font-size:12px; font-weight:700; color:#34d399; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.4px;">2. Superintendência de Educação (SUPER) *</label>
           <input type="hidden" id="link-gen-super" value="SUPER - Alta Floresta D'Oeste" onchange="if(typeof gerarLinkCadastroComParametros==='function')gerarLinkCadastroComParametros();">
           <button type="button" class="link-gen-combo-btn" id="btn-link-gen-super" onclick="toggleLinkGenDropdown('super')"
-            style="width:100%; height:44px; background:#1e293b; color:#ffffff; font-weight:700; font-size:13.5px; border:1px solid #334155; border-radius:8px; padding:0 14px; outline:none; box-shadow:0 2px 8px rgba(0,0,0,0.3); cursor:pointer; display:flex; align-items:center; justify-content:space-between; box-sizing:border-box; transition:all 0.2s;"
+            style="width:100%; height:42px; background:#1e293b; color:#ffffff; font-weight:700; font-size:13.5px; border:1px solid #334155; border-radius:8px; padding:0 14px; outline:none; box-shadow:0 2px 8px rgba(0,0,0,0.3); cursor:pointer; display:flex; align-items:center; justify-content:space-between; box-sizing:border-box; transition:all 0.2s;"
             onmouseover="this.style.borderColor='#38bdf8'; this.style.background='#0f172a';"
             onmouseout="this.style.borderColor='#334155'; this.style.background='#1e293b';" title="Selecione ou altere a Superintendência vinculada">
             <span class="link-gen-combo-label" id="label-link-gen-super">SUPER - Alta Floresta D'Oeste</span>
             <span style="font-size:12px; color:#38bdf8; margin-left:8px;">▾</span>
           </button>
           <div class="link-gen-combo-dropdown" id="drop-link-gen-super" style="display:none; position:absolute; top:calc(100% + 4px); left:0; width:100%; background:#0f172a; border:1px solid #38bdf8; border-radius:8px; box-shadow:0 14px 35px rgba(0,0,0,0.85); z-index:10000; overflow:hidden;">
-            <div class="link-gen-combo-list" id="list-link-gen-super" style="max-height:210px; overflow-y:auto;"></div>
+            <div class="link-gen-combo-list" id="list-link-gen-super" style="max-height:200px; overflow-y:auto;"></div>
           </div>
         </div>
 
-        <!-- Campo 5: Tipo de Parceria (Fixo conforme Imagem 3) -->
+        <!-- 3 (Vermelho): Competência * -->
+        <div class="link-gen-combo-wrap" id="wrap-link-gen-competencia" style="position:relative;">
+          <label style="display:block; font-size:12px; font-weight:700; color:#f87171; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.4px;">3. Competência *</label>
+          <input type="hidden" id="link-gen-competencia" value="Municipal" onchange="if(typeof atualizarEscolasGeradorLink==='function')atualizarEscolasGeradorLink(); if(typeof gerarLinkCadastroComParametros==='function')gerarLinkCadastroComParametros();">
+          <button type="button" class="link-gen-combo-btn" id="btn-link-gen-competencia" onclick="toggleLinkGenDropdown('competencia')"
+            style="width:100%; height:42px; background:#1e293b; color:#ffffff; font-weight:700; font-size:13.5px; border:1px solid #334155; border-radius:8px; padding:0 14px; outline:none; box-shadow:0 2px 8px rgba(0,0,0,0.3); cursor:pointer; display:flex; align-items:center; justify-content:space-between; box-sizing:border-box; transition:all 0.2s;"
+            onmouseover="this.style.borderColor='#38bdf8'; this.style.background='#0f172a';"
+            onmouseout="this.style.borderColor='#334155'; this.style.background='#1e293b';">
+            <span class="link-gen-combo-label" id="label-link-gen-competencia">Municipal</span>
+            <span style="font-size:12px; color:#38bdf8; margin-left:8px;">▾</span>
+          </button>
+          <div class="link-gen-combo-dropdown" id="drop-link-gen-competencia" style="display:none; position:absolute; top:calc(100% + 4px); left:0; width:100%; background:#0f172a; border:1px solid #38bdf8; border-radius:8px; box-shadow:0 14px 35px rgba(0,0,0,0.85); z-index:10000; overflow:hidden;">
+            <div class="link-gen-combo-list" id="list-link-gen-competencia" style="max-height:200px; overflow-y:auto;"></div>
+          </div>
+        </div>
+
+        <!-- 4 (Laranja): Categoria da Entidade * -->
+        <div class="link-gen-combo-wrap" id="wrap-link-gen-categoria" style="position:relative;">
+          <label style="display:block; font-size:12px; font-weight:700; color:#fb923c; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.4px;">4. Categoria da Entidade *</label>
+          <input type="hidden" id="link-gen-categoria" value="Conselho Escolar" onchange="if(typeof atualizarEscolasGeradorLink==='function')atualizarEscolasGeradorLink(); if(typeof gerarLinkCadastroComParametros==='function')gerarLinkCadastroComParametros();">
+          <button type="button" class="link-gen-combo-btn" id="btn-link-gen-categoria" onclick="toggleLinkGenDropdown('categoria')"
+            style="width:100%; height:42px; background:#1e293b; color:#ffffff; font-weight:700; font-size:13.5px; border:1px solid #334155; border-radius:8px; padding:0 14px; outline:none; box-shadow:0 2px 8px rgba(0,0,0,0.3); cursor:pointer; display:flex; align-items:center; justify-content:space-between; box-sizing:border-box; transition:all 0.2s;"
+            onmouseover="this.style.borderColor='#38bdf8'; this.style.background='#0f172a';"
+            onmouseout="this.style.borderColor='#334155'; this.style.background='#1e293b';">
+            <span class="link-gen-combo-label" id="label-link-gen-categoria">Conselho Escolar (Executa Fomento - F)</span>
+            <span style="font-size:12px; color:#38bdf8; margin-left:8px;">▾</span>
+          </button>
+          <div class="link-gen-combo-dropdown" id="drop-link-gen-categoria" style="display:none; position:absolute; top:calc(100% + 4px); left:0; width:100%; background:#0f172a; border:1px solid #38bdf8; border-radius:8px; box-shadow:0 14px 35px rgba(0,0,0,0.85); z-index:10000; overflow:hidden;">
+            <div class="link-gen-combo-list" id="list-link-gen-categoria" style="max-height:200px; overflow-y:auto;"></div>
+          </div>
+        </div>
+
+        <!-- 5 (Roxo): Escola / Entidade Cadastrada no Município (Checklist + Pré-cadastro Rápido) -->
+        <div class="link-gen-combo-wrap" id="wrap-link-gen-escola" style="position:relative;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:8px;">
+            <label style="display:block; font-size:12px; font-weight:700; color:#c084fc; margin:0; text-transform:uppercase; letter-spacing:0.4px;">5. Escola / Entidade (Cadastradas no Município)</label>
+            <button type="button" onclick="togglePreCadastroRapidoLinkGen()"
+              style="background:rgba(192,132,252,0.18); border:1px solid #c084fc; color:#e9d5ff; font-size:11px; font-weight:800; padding:3px 9px; border-radius:5px; cursor:pointer; white-space:nowrap;"
+              title="Pré-cadastrar uma escola apenas com Nome e Município para gerar o link imediatamente">
+              ➕ Pré-cadastrar Escola
+            </button>
+          </div>
+          <input type="hidden" id="link-gen-escola" value="Todos">
+          <button type="button" class="link-gen-combo-btn" id="btn-link-gen-escola" onclick="toggleLinkGenDropdown('escola')"
+            style="width:100%; height:42px; background:#1e293b; color:#ffffff; font-weight:700; font-size:13px; border:1px solid #7e22ce; border-radius:8px; padding:0 14px; outline:none; box-shadow:0 2px 8px rgba(126,34,206,0.25); cursor:pointer; display:flex; align-items:center; justify-content:space-between; box-sizing:border-box; transition:all 0.2s;"
+            onmouseover="this.style.borderColor='#c084fc'; this.style.background='#0f172a';"
+            onmouseout="this.style.borderColor='#7e22ce'; this.style.background='#1e293b';">
+            <span class="link-gen-combo-label" id="label-link-gen-escola" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">TODAS AS ESCOLAS DO MUNICÍPIO</span>
+            <span style="font-size:12px; color:#c084fc; margin-left:8px;">▾</span>
+          </button>
+          <div class="link-gen-combo-dropdown" id="drop-link-gen-escola" style="display:none; position:absolute; top:calc(100% + 4px); left:0; width:100%; background:#0f172a; border:1px solid #c084fc; border-radius:8px; box-shadow:0 14px 35px rgba(0,0,0,0.9); z-index:10000; overflow:hidden;">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:rgba(30,41,59,0.95); border-bottom:1px solid rgba(255,255,255,0.12);">
+              <button type="button" onclick="marcarTodasEscolasLinkGen(true)" style="background:transparent; border:none; color:#c084fc; font-size:12px; font-weight:800; cursor:pointer; padding:2px 4px; text-decoration:underline; display:flex; align-items:center; gap:4px;">
+                <span>✓</span> Todas as Escolas
+              </button>
+              <button type="button" onclick="marcarTodasEscolasLinkGen(false)" style="background:transparent; border:none; color:#f87171; font-size:12px; font-weight:800; cursor:pointer; padding:2px 4px; text-decoration:underline; display:flex; align-items:center; gap:4px;">
+                <span>✕</span> Limpar Seleção
+              </button>
+            </div>
+            <div style="padding:6px 10px; border-bottom:1px solid rgba(255,255,255,0.1); background:#0f172a;">
+              <input type="text" placeholder="🔍 Buscar escola cadastrada..." oninput="filtrarLinkGenOpcoes('escola', this.value)" style="width:100%; height:32px; padding:4px 8px; background:#1e293b; border:1px solid #334155; border-radius:6px; color:#fff; font-size:12px; outline:none; box-sizing:border-box;">
+            </div>
+            <div class="link-gen-combo-list" id="list-link-gen-escola" style="max-height:200px; overflow-y:auto;"></div>
+          </div>
+
+          <!-- PRÉ-CADASTRO RÁPIDO (SOMENTE NOME DA ESCOLA + MUNICÍPIO) -->
+          <div id="box-precadastro-rapido-linkgen" style="display:none; margin-top:8px; padding:10px 12px; background:rgba(88,28,135,0.22); border:1px dashed #c084fc; border-radius:8px;">
+            <div style="font-size:11.5px; font-weight:800; color:#e9d5ff; margin-bottom:6px;">
+              ⚡ Pré-cadastro Rápido (apenas Nome da Escola e Município)
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <input type="text" id="precad-escola-nome" placeholder="Nome completo da Escola / Entidade *"
+                style="width:100%; height:34px; padding:4px 10px; background:#0f172a; border:1px solid #7e22ce; border-radius:6px; color:#fff; font-size:12.5px; font-weight:700; box-sizing:border-box;">
+              <div style="display:flex; gap:6px; align-items:center;">
+                <select id="precad-escola-municipio"
+                  style="flex:1; height:34px; padding:4px 8px; background:#0f172a; border:1px solid #7e22ce; border-radius:6px; color:#facc15; font-size:12px; font-weight:700;">
+                </select>
+                <button type="button" id="btn-salvar-precadastro-rapido" onclick="salvarPreCadastroRapidoLinkGen()"
+                  style="height:34px; padding:0 14px; background:linear-gradient(135deg,#9333ea,#7e22ce); border:1px solid #c084fc; color:#fff; font-weight:800; font-size:12px; border-radius:6px; cursor:pointer; white-space:nowrap;">
+                  💾 Pré-cadastrar & Gerar Link
+                </button>
+              </div>
+              <div id="msg-precadastro-rapido" style="font-size:11px; color:#cbd5e1;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6: Tipo de Parceria (Fixo) -->
         <div class="link-gen-combo-wrap" id="wrap-link-gen-parceria" style="position:relative;">
           <label style="display:block; font-size:12px; font-weight:700; color:#94a3b8; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.4px;">Tipo de Parceria * (Fixo)</label>
           <input type="hidden" id="link-gen-parceria" value="Fomento (Termo de Fomento - F)">
-          <div style="width:100%; height:44px; background:#1e293b; color:#38bdf8; font-weight:800; font-size:13.5px; border:1px solid #334155; border-radius:8px; padding:0 14px; display:flex; align-items:center; justify-content:space-between; box-sizing:border-box;">
+          <div style="width:100%; height:40px; background:#1e293b; color:#38bdf8; font-weight:800; font-size:13px; border:1px solid #334155; border-radius:8px; padding:0 14px; display:flex; align-items:center; justify-content:space-between; box-sizing:border-box;">
             <span class="link-gen-combo-label" id="label-link-gen-parceria">Fomento (Termo de Fomento - F)</span>
-            <span style="font-size:11px; background:rgba(56,189,248,0.18); border:1px solid #38bdf8; color:#38bdf8; padding:3px 8px; border-radius:4px; font-weight:800; letter-spacing:0.4px;">PADRÃO FIXO</span>
+            <span style="font-size:11px; background:rgba(56,189,248,0.18); border:1px solid #38bdf8; color:#38bdf8; padding:2px 8px; border-radius:4px; font-weight:800; letter-spacing:0.4px;">PADRÃO FIXO</span>
           </div>
         </div>
 
@@ -7164,15 +7264,16 @@
   <div id="toast-container"></div>
 
   <!-- Scripts -->
-  <script src="js/combobox-dynamic.js?v=v1.171"></script>
-  <script src="js/multi-select.js?v=v1.171"></script>
-  <script src="js/auth-sap.js?v=v1.171"></script>
-  <script src="js/dados.js?v=v1.171"></script>
-  <script src="js/app.js?v=v1.171"></script>
-  <script src="js/escolas.js?v=v1.171" charset="utf-8"></script>
-  <script src="js/open-location-code.js?v=v1.171"></script>
-  <script src="js/mapa.js?v=v1.171"></script>
-  <script src="js/contatos.js?v=v1.171"></script>
+  <script src="js/combobox-dynamic.js?v=v1.175"></script>
+  <script src="js/multi-select.js?v=v1.175"></script>
+  <script src="js/auth-sap.js?v=v1.175"></script>
+  <script src="js/dados.js?v=v1.175"></script>
+  <script src="js/app.js?v=1.175"></script>
+  <script src="js/escolas.js?v=v1.175" charset="utf-8"></script>
+  <script src="js/relatorios-impressao.js?v=1.175" charset="utf-8"></script>
+  <script src="js/open-location-code.js?v=v1.175"></script>
+  <script src="js/mapa.js?v=v1.175"></script>
+  <script src="js/contatos.js?v=v1.175"></script>
 
 
   <script>
@@ -7365,13 +7466,13 @@
   <!-- ============= PRINT LAYOUT: SINTÉTICO (PAGO E STATUS POR PREFIXO) ============= -->
   <div id="print-layout-sintetico" class="print-only-layout" style="display:none;"></div>
 
-  <script src="js/diarias.js?v=v1.171"></script>
-  <script src="js/gmac.js?v=v1.171"></script>
-  <script src="js/orcamento.js?v=v1.171"></script>
-  <script src="js/gdsm.js?v=v1.171"></script>
-  <script src="js/print-proalfa.js?v=v1.171"></script>
-  <script src="js/proalfa.js?v=v1.171"></script>
-  <script src="js/cnpjs-inadimplentes.js?v=v1.171"></script>
+  <script src="js/diarias.js?v=v1.175"></script>
+  <script src="js/gmac.js?v=v1.175"></script>
+  <script src="js/orcamento.js?v=v1.175"></script>
+  <script src="js/gdsm.js?v=v1.175"></script>
+  <script src="js/print-proalfa.js?v=v1.175"></script>
+  <script src="js/proalfa.js?v=v1.175"></script>
+  <script src="js/cnpjs-inadimplentes.js?v=v1.175"></script>
 
 
 

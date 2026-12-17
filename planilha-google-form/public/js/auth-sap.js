@@ -325,6 +325,13 @@ async function realizarLogin() {
     const data = await res.json();
 
     if (!res.ok) {
+      if (data.limiteSenhaPadrao) {
+        if (errDiv) {
+          errDiv.innerHTML = '<div style="color:#f87171; font-size:12.5px; font-weight:700; line-height:1.45; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.45); padding:10px 12px; border-radius:8px;">🔒 ' + (data.erro || 'Limite de 10 acessos com a senha padrão (0000) atingido. Entre em contato com o administrador do sistema.') + '</div>';
+        }
+        if (btnLogin) btnLogin.disabled = false;
+        return;
+      }
       const msgErroOriginal = (data.erro || '').toLowerCase();
       if (msgErroOriginal.includes('bloqueado') || res.status === 403) {
         if (errDiv) {
@@ -348,11 +355,36 @@ async function realizarLogin() {
     // Sucesso: salvar sessÃ£o e carregar app
     const manterCheckbox = document.getElementById('login-manter');
     const manterConectado = manterCheckbox ? manterCheckbox.checked : false;
-    salvarSessao(data.token, { whatsapp: data.whatsapp, nome: data.nome, nivel: String(data.nivel || '').toLowerCase().trim(), setor: data.setor || '' }, manterConectado);
+    const perfilSessao = {
+      whatsapp: data.whatsapp,
+      nome: data.nomeSimples || data.nome,
+      nomeSimples: data.nomeSimples || data.nome,
+      nomeCompleto: data.nomeCompleto || data.nome,
+      cargo: data.cargo || '',
+      matricula: data.matricula || '',
+      nivel: String(data.nivel || '').toLowerCase().trim(),
+      setor: data.setor || ''
+    };
+    salvarSessao(data.token, perfilSessao, manterConectado);
+    try { localStorage.setItem('sap_user_data', JSON.stringify(perfilSessao)); } catch(e) {}
 
-    // Atualiza topbar
+    // Atualiza topbar com Nome Simples / Primeiro Nome editável
     const elName = document.getElementById('user-name');
-    if (elName) elName.textContent = data.nome;
+    if (elName) elName.textContent = perfilSessao.nomeSimples || perfilSessao.nome;
+
+    // Se acessou com a senha padrão '0000', solicita a troca de senha exibindo o contador (X/10)
+    if (data.solicitarTrocaSenha) {
+      const usados = data.acessosSenhaPadrao || 1;
+      const maxUsos = data.maxAcessosSenhaPadrao || 10;
+      const restantes = Math.max(0, maxUsos - usados);
+      setTimeout(() => {
+        const msgTroca = `⚠️ AVISO DE SEGURANÇA (SiSCAM)\n\nVocê acessou o sistema utilizando a senha padrão (0000).\nUso atual: ${usados} de ${maxUsos} acessos permitidos (restam ${restantes}).\n\nAo atingir 10 acessos com a senha padrão, seu acesso será bloqueado e será necessário entrar em contato com o administrador do sistema.\n\nDeseja trocar sua senha agora?`;
+        if (confirm(msgTroca)) {
+          if (typeof abrirModalTrocarSenha === 'function') abrirModalTrocarSenha();
+          else if (typeof navegar === 'function') navegar('senha');
+        }
+      }, 650);
+    }
 
     aplicarPermissoes(data.nivel);
     ocultarLogin();
