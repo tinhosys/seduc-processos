@@ -1192,7 +1192,7 @@
     <div class="top-header-row">
       <div style="min-width: 130px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <div class="siscam-badge-delta" style="display:inline-flex; align-items:center; gap:6px; color:#38bdf8; font-size:12.5px; font-weight:900; letter-spacing:1.2px; background:rgba(56,189,248,0.12); padding:4px 10px; border-radius:6px; border:1px solid rgba(56,189,248,0.35); text-shadow:0 0 8px rgba(56,189,248,0.7); font-family:'Segoe UI',monospace,sans-serif;" title="Sistema Integrado CAM - SEDUC/RO">
-          <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM v1.184 <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>
+          <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM v1.185 <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>
         </div>
         <span id="badge-modo-direto-topo" style="display:none; align-items:center; gap:5px; background:rgba(16,185,129,0.2); border:1px solid #34d399; color:#34d399; font-size:11px; font-weight:800; padding:4px 10px; border-radius:6px; white-space:nowrap;">
           🔓 EDIÇÃO DIRETA • SEM PRAZO
@@ -1232,7 +1232,7 @@
            target="_blank" rel="noopener noreferrer"
            title="Fale conosco no WhatsApp: (69) 99906-4881">
           <img id="img-banner-lateral"
-               src="img/banner-cadastre-escolas-vertical.png?v=v1.184"
+               src="img/banner-cadastre-escolas-vertical.png?v=v1.185"
                alt="Cadastre Todas as Escolas do Seu Município - CAM SEDUC/RO - Chame no WhatsApp (69) 99906-4881"
                class="sidebar-banner-img">
         </a>
@@ -1529,7 +1529,7 @@
               </div>
               </div>
               <div id="wrap-entidade-distrito">
-                <label id="lbl-entidade-distrito" for="entidade-distrito" style="color: #fef08a; font-weight: 700;">Distrito</label>
+                <label id="lbl-entidade-distrito" for="entidade-distrito" style="color: #fef08a; font-weight: 700;">Distrito / Localidade</label>
                 <select id="entidade-distrito" class="form-control" onchange="aoMudarDistritoNoForm(this.value)" style="font-weight: 700; color: #f8fafc;">
                   <option value="">Sede do Município (Sem distrito)</option>
                 </select>
@@ -2282,10 +2282,11 @@
   <div id="toast-msg"></div>
 
   <!-- SCRIPTS ESSENCIAIS -->
-  <script src="js/combobox-dynamic.js?v=v1.184"></script>
-  <script src="js/dados.js?v=v1.184"></script>
-  <script src="js/escolas.js?v=v1.184"></script>
-  <script src="js/relatorios-impressao.js?v=1.184"></script>
+  <script src="js/combobox-dynamic.js?v=v1.185"></script>
+  <script src="js/dados.js?v=v1.185"></script>
+  <script src="js/municipios-ro.js?v=v1.185"></script>
+  <script src="js/escolas.js?v=v1.185"></script>
+  <script src="js/relatorios-impressao.js?v=1.185"></script>
 
   <script>
     /* ============================================================
@@ -3661,178 +3662,12 @@
       "ALTA FLORESTA DO OESTE", "ALTO ALEGRE DOS PARECIS", "ALTO PARAISO", "ALVORADA DO OESTE", "ARIQUEMES", "BURITIS", "CABIXI", "CACAULÂNDIA", "CACOAL", "CAMPO NOVO DE RONDÔNIA", "CANDEIAS DO JAMARI", "CASTANHEIRAS", "CEREJEIRAS", "CHUPINGUAIA", "COLORADO DO OESTE", "CORUMBIARA", "COSTA MARQUES", "CUJUBIM", "ESPIGÃO DO OESTE", "GOVERNADOR JORGE TEIXEIRA", "GUAJARÁ MIRIM", "ITAPUÃ DO OESTE", "JARU", "JI-PARANÁ", "MACHADINHO D’OESTE", "MINISTRO ANDREAZZA", "MIRANTE DA SERRA", "MONTE NEGRO", "NOVA BRASILÂNDIA DO OESTE", "NOVA MAMORÉ", "NOVA UNIÃO", "NOVO HORIZONTE DO OESTE", "OURO PRETO DO OESTE", "PARECIS", "PIMENTA BUENO", "PIMENTEIRAS DO OESTE", "PORTO VELHO", "PRESIDENTE MEDICI", "PRIMAVERA DE RONDÔNIA", "RIO CRESPO", "ROLIM DE MOURA", "SANTA LUZIA DO OESTE", "SÃO FELIPE DO OESTE", "SÃO FRANCISCO DO GUAPORÉ", "SÃO MIGUEL DO GUAPORÉ", "SERINGUEIRAS", "TEIXEIRÓPOLIS", "THEOBROMA", "URUPÁ", "VALE DO ANARI", "VALE DO PARAISO", "VILHENA"
     ];
 
-    const SUPERINTENDENCIAS_RO = [
-      {
-        codigo: 'SUPER - Porto Velho',
-        nivel: 'Super I',
-        sede: 'Porto Velho',
-        municipios: ['PORTO VELHO', 'CANDEIAS DO JAMARI', 'ITAPUÃ DO OESTE'],
-        distritos: [
-          { nome: 'Calama', municipio: 'PORTO VELHO' },
-          { nome: 'Cujubim Grande', municipio: 'PORTO VELHO' },
-          { nome: 'Jaci-Paraná', municipio: 'PORTO VELHO' },
-          { nome: 'Nazaré', municipio: 'PORTO VELHO' },
-          { nome: 'São Carlos', municipio: 'PORTO VELHO' },
-          { nome: 'União Bandeirantes', municipio: 'PORTO VELHO' }
-        ]
-      },
-      {
-        codigo: 'SUPER - Ariquemes',
-        nivel: 'Super II',
-        sede: 'Ariquemes',
-        municipios: ['ARIQUEMES', 'ALTO PARAISO', 'CACAULÂNDIA', 'CUJUBIM', 'MONTE NEGRO', 'RIO CRESPO'],
-        distritos: []
-      },
-      {
-        codigo: 'SUPER - Cacoal',
-        nivel: 'Super II',
-        sede: 'Cacoal',
-        municipios: ['CACOAL', 'MINISTRO ANDREAZZA'],
-        distritos: [
-          { nome: 'Riozinho', municipio: 'CACOAL' }
-        ]
-      },
-      {
-        codigo: 'SUPER - Cerejeiras',
-        nivel: 'Super II',
-        sede: 'Cerejeiras',
-        municipios: ['CEREJEIRAS', 'CABIXI', 'COLORADO DO OESTE', 'CORUMBIARA', 'PIMENTEIRAS DO OESTE'],
-        distritos: []
-      },
-      {
-        codigo: 'SUPER - Guajará-Mirim',
-        nivel: 'Super II',
-        sede: 'Guajará-Mirim',
-        municipios: ['GUAJARÁ MIRIM', 'NOVA MAMORÉ'],
-        distritos: [
-          { nome: 'Iata', municipio: 'GUAJARÁ MIRIM' },
-          { nome: 'Nova Dimensão', municipio: 'NOVA MAMORÉ' },
-          { nome: 'Surpresa', municipio: 'GUAJARÁ MIRIM' }
-        ]
-      },
-      {
-        codigo: 'SUPER - Jaru',
-        nivel: 'Super II',
-        sede: 'Jaru',
-        municipios: ['JARU', 'GOVERNADOR JORGE TEIXEIRA', 'THEOBROMA'],
-        distritos: [
-          { nome: 'Bom Jesus', municipio: 'JARU' },
-          { nome: 'Colina Verde', municipio: 'GOVERNADOR JORGE TEIXEIRA' },
-          { nome: 'Santa Cruz da Serra', municipio: 'JARU' },
-          { nome: 'Tarilândia', municipio: 'JARU' }
-        ]
-      },
-      {
-        codigo: 'SUPER - Ji-Paraná',
-        nivel: 'Super II',
-        sede: 'Ji-Paraná',
-        municipios: ['JI-PARANÁ', 'ALVORADA DO OESTE', 'PRESIDENTE MEDICI'],
-        distritos: [
-          { nome: 'Estrela de Rondônia', municipio: 'PRESIDENTE MEDICI' },
-          { nome: 'Nova Colina', municipio: 'JI-PARANÁ' },
-          { nome: 'Nova Londrina', municipio: 'JI-PARANÁ' },
-          { nome: 'Novo Riachuelo', municipio: 'PRESIDENTE MEDICI' },
-          { nome: 'Vila Bandeira Branca', municipio: 'PRESIDENTE MEDICI' }
-        ]
-      },
-      {
-        codigo: 'SUPER - Ouro Preto do Oeste',
-        nivel: 'Super II',
-        sede: 'Ouro Preto do Oeste',
-        municipios: ['OURO PRETO DO OESTE', 'MIRANTE DA SERRA', 'NOVA UNIÃO', 'TEIXEIRÓPOLIS', 'URUPÁ', 'VALE DO PARAISO'],
-        distritos: [
-          { nome: 'Rondominas', municipio: 'OURO PRETO DO OESTE' }
-        ]
-      },
-      {
-        codigo: 'SUPER - Pimenta Bueno',
-        nivel: 'Super II',
-        sede: 'Pimenta Bueno',
-        municipios: ['PIMENTA BUENO', 'PARECIS', 'PRIMAVERA DE RONDÔNIA', 'SÃO FELIPE DO OESTE'],
-        distritos: []
-      },
-      {
-        codigo: 'SUPER - Rolim de Moura',
-        nivel: 'Super II',
-        sede: 'Rolim de Moura',
-        municipios: ['ROLIM DE MOURA', 'CASTANHEIRAS', 'NOVA BRASILÂNDIA DO OESTE', 'NOVO HORIZONTE DO OESTE', 'SANTA LUZIA DO OESTE'],
-        distritos: [
-          { nome: 'Migrantinópolis', municipio: 'NOVO HORIZONTE DO OESTE' },
-          { nome: 'Nova Estrela', municipio: 'ROLIM DE MOURA' }
-        ]
-      },
-      {
-        codigo: 'SUPER - Vilhena',
-        nivel: 'Super II',
-        sede: 'Vilhena',
-        municipios: ['VILHENA', 'CHUPINGUAIA'],
-        distritos: []
-      },
-      {
-        codigo: "SUPER - Alta Floresta D'Oeste",
-        nivel: 'Super III',
-        sede: "Alta Floresta D'Oeste",
-        municipios: ['ALTA FLORESTA DO OESTE', 'ALTO ALEGRE DOS PARECIS'],
-        distritos: []
-      },
-      {
-        codigo: 'SUPER - Buritis',
-        nivel: 'Super III',
-        sede: 'Buritis',
-        municipios: ['BURITIS', 'CAMPO NOVO DE RONDÔNIA'],
-        distritos: [
-          { nome: 'Jacinópolis', municipio: 'BURITIS' },
-          { nome: 'Rio Branco', municipio: 'BURITIS' },
-          { nome: 'Rio Pardo', municipio: 'BURITIS' }
-        ]
-      },
-      {
-        codigo: 'SUPER - Costa Marques',
-        nivel: 'Super III',
-        sede: 'Costa Marques',
-        municipios: ['COSTA MARQUES'],
-        distritos: [
-          { nome: 'São Domingos do Guaporé', municipio: 'COSTA MARQUES' }
-        ]
-      },
-      {
-        codigo: "SUPER - Espigão D'Oeste",
-        nivel: 'Super III',
-        sede: "Espigão D'Oeste",
-        municipios: ['ESPIGÃO DO OESTE'],
-        distritos: []
-      },
-      {
-        codigo: 'SUPER - Extrema',
-        nivel: 'Super III',
-        sede: 'Extrema (Distrito de Porto Velho)',
-        municipios: ['PORTO VELHO'],
-        distritos: [
-          { nome: 'Extrema', municipio: 'PORTO VELHO' },
-          { nome: 'Nova Califórnia', municipio: 'PORTO VELHO' },
-          { nome: 'Vista Alegre do Abunã', municipio: 'PORTO VELHO' }
-        ]
-      },
-      {
-        codigo: 'SUPER - Machadinho do Oeste',
-        nivel: 'Super III',
-        sede: 'Machadinho do Oeste',
-        municipios: ['MACHADINHO D’OESTE', 'VALE DO ANARI'],
-        distritos: []
-      },
-      {
-        codigo: 'SUPER - São Francisco do Guaporé',
-        nivel: 'Super III',
-        sede: 'São Francisco do Guaporé',
-        municipios: ['SÃO FRANCISCO DO GUAPORÉ', 'SÃO MIGUEL DO GUAPORÉ', 'SERINGUEIRAS'],
-        distritos: []
-      }
-    ];
-    window.SUPERINTENDENCIAS_RO = SUPERINTENDENCIAS_RO;
+    const SUPERINTENDENCIAS_RO = window.SUPERINTENDENCIAS_RO || [];
 
     function normalizarMunicipioParaSuper(mun) {
-      if (!mun) return '';
-      return mun.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
+      return typeof window.normalizarTextoRO === 'function'
+        ? window.normalizarTextoRO(mun)
+        : String(mun || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
     }
 
     function parseMunicipioEDistrito(rawMun) {
@@ -3842,7 +3677,6 @@
         const pts = s.split(';').map(x => x.trim()).filter(Boolean);
         return { municipio: pts[0] || '', distrito: pts[1] || '' };
       }
-      // Compatibilidade caso registro antigo tenha "EXTREMA (Distrito - Porto Velho)"
       const mPar = s.match(/^(.+?)\s*\(\s*Distrito\s*-\s*(.+?)\s*\)$/i);
       if (mPar) {
         return { municipio: mPar[2].trim(), distrito: mPar[1].trim() };
@@ -3851,40 +3685,20 @@
     }
 
     function encontrarSuperObj(valor) {
-      if (!valor) return null;
-      const n = normalizarMunicipioParaSuper(valor).replace(/^super\s*[-–]?\s*/i, '').trim();
-      if (!n || n === 'todos' || n === 'todas' || n === 'super regional') return null;
-      return SUPERINTENDENCIAS_RO.find(s => {
-        const sc = normalizarMunicipioParaSuper(s.codigo).replace(/^super\s*[-–]?\s*/i, '').trim();
-        const ss = normalizarMunicipioParaSuper(s.sede);
-        return sc === n || ss === n || sc.includes(n) || n.includes(sc);
-      }) || null;
+      return typeof window.encontrarSuperRO === 'function' ? window.encontrarSuperRO(valor) : null;
     }
 
     function obterSupersPorMunicipio(mun) {
-      if (!mun) return SUPERINTENDENCIAS_RO;
-      const norm = normalizarMunicipioParaSuper(mun);
-      const matches = SUPERINTENDENCIAS_RO.filter(s =>
-        s.municipios.some(m => {
-          const mn = normalizarMunicipioParaSuper(m);
-          return mn === norm || mn.includes(norm) || norm.includes(mn);
-        })
-      );
-      return matches.length > 0 ? matches : SUPERINTENDENCIAS_RO;
+      return typeof window.obterSupersParaMunicipiosRO === 'function'
+        ? window.obterSupersParaMunicipiosRO(mun ? [mun] : [])
+        : SUPERINTENDENCIAS_RO;
     }
 
     function getSuperPorMunicipio(mun, distrito) {
-      if (distrito) {
-        const dNorm = normalizarMunicipioParaSuper(distrito);
-        for (const s of SUPERINTENDENCIAS_RO) {
-          if (s.distritos.some(d => normalizarMunicipioParaSuper(d.nome) === dNorm)) {
-            return s.codigo;
-          }
-        }
+      if (typeof window.obterSuperParaLocalidadeRO === 'function') {
+        return window.obterSuperParaLocalidadeRO(mun, distrito);
       }
-      if (!mun) return '';
-      const supers = obterSupersPorMunicipio(mun);
-      return supers.length > 0 ? supers[0].codigo : '';
+      return '';
     }
 
     function popularSelectSuper(valorSelecionado, municipioFiltro) {
@@ -3904,11 +3718,7 @@
           return;
         }
       }
-      if (lista.length === 1) {
-        selSup.value = lista[0].codigo;
-        _superAtual = lista[0].codigo;
-        window._superAtual = _superAtual;
-      } else if (municipioFiltro && lista.length > 0) {
+      if (lista.length >= 1 && municipioFiltro) {
         selSup.value = lista[0].codigo;
         _superAtual = lista[0].codigo;
         window._superAtual = _superAtual;
@@ -3924,14 +3734,13 @@
       if (superObj) {
         selMun.innerHTML = `<option value="">Selecione o Município (${superObj.sede})...</option>` +
           superObj.municipios.map(m => `<option value="${m}">${m}</option>`).join('');
-        // Se a SUPER só atende 1 município (ex: Costa Marques, Espigão D'Oeste, Extrema -> Porto Velho), seleciona automaticamente
         if (superObj.municipios.length === 1 && !atual) {
           selMun.value = superObj.municipios[0];
         }
       } else {
         const munsBase = (window._municipiosPermitidos && window._municipiosPermitidos.length > 0)
           ? window._municipiosPermitidos
-          : LISTA_MUNICIPIOS_RO;
+          : (window.LISTA_52_MUNICIPIOS_RO_CANONICA || LISTA_MUNICIPIOS_RO);
         selMun.innerHTML = '<option value="">Selecione o Município da escola / entidade...</option>' +
           munsBase.map(m => `<option value="${m}">${m}</option>`).join('');
       }
@@ -3949,43 +3758,46 @@
 
       const munNorm = normalizarMunicipioParaSuper(municipioVal);
       if (!munNorm) {
-        selDist.innerHTML = '<option value="">Sede do Município (Sem distrito)</option>';
+        selDist.innerHTML = '<option value="">Sede do Município (Sem distrito/localidade)</option>';
         selDist.disabled = true;
-        if (hintDist) hintDist.textContent = 'Selecione um município para filtrar os distritos de sua jurisdição.';
+        if (hintDist) hintDist.textContent = 'Selecione um município para filtrar os distritos e localidades de sua jurisdição.';
         return;
       }
 
-      const superObj = encontrarSuperObj(superVal);
-      let distritosFiltrados = [];
-      if (superObj) {
-        distritosFiltrados = superObj.distritos
-          .filter(d => normalizarMunicipioParaSuper(d.municipio) === munNorm)
-          .map(d => d.nome);
-      } else {
-        const supersMun = obterSupersPorMunicipio(municipioVal);
-        supersMun.forEach(s => {
-          s.distritos.forEach(d => {
-            if (normalizarMunicipioParaSuper(d.municipio) === munNorm && !distritosFiltrados.includes(d.nome)) {
-              distritosFiltrados.push(d.nome);
-            }
-          });
-        });
-      }
+      const dadosDL = typeof window.obterDistritosLocalidadesRO === 'function'
+        ? window.obterDistritosLocalidadesRO(municipioVal, superVal)
+        : { distritos: [], localidades: [] };
 
-      if (distritosFiltrados.length === 0) {
-        selDist.innerHTML = '<option value="">Sede do Município (Sem distritos cadastrados)</option>';
+      const totalItens = dadosDL.distritos.length + dadosDL.localidades.length;
+      if (totalItens === 0) {
+        selDist.innerHTML = '<option value="">Sede do Município (Apenas sede)</option>';
         selDist.value = '';
         selDist.disabled = true;
-        if (hintDist) hintDist.textContent = 'Este município não possui distritos vinculados nesta SUPER.';
+        if (hintDist) hintDist.textContent = 'Este município possui apenas sede nesta jurisdição.';
       } else {
         selDist.disabled = false;
-        selDist.innerHTML = '<option value="">Sede do Município (Nenhum distrito)</option>' +
-          distritosFiltrados.map(d => `<option value="${d}">${d}</option>`).join('');
+        let html = '<option value="">Sede do Município (Nenhum distrito/localidade)</option>';
+        if (dadosDL.distritos.length > 0) {
+          html += '<optgroup label="📍 Distritos">' +
+            dadosDL.distritos.map(d => `<option value="${d.nome}">${d.nome}</option>`).join('') +
+            '</optgroup>';
+        }
+        if (dadosDL.localidades.length > 0) {
+          html += '<optgroup label="🏡 Localidades / Comunidades / TIs">' +
+            dadosDL.localidades.map(l => `<option value="${l.nome}">${l.nome}</option>`).join('') +
+            '</optgroup>';
+        }
+        selDist.innerHTML = html;
         if (distritoSelecionado) {
           const foundD = Array.from(selDist.options).find(o => normalizarMunicipioParaSuper(o.value) === normalizarMunicipioParaSuper(distritoSelecionado));
           if (foundD) selDist.value = foundD.value;
         }
-        if (hintDist) hintDist.textContent = `${distritosFiltrados.length} distrito(s) disponível(is) na jurisdição selecionada.`;
+        if (hintDist) {
+          const partes = [];
+          if (dadosDL.distritos.length > 0) partes.push(`${dadosDL.distritos.length} distrito(s)`);
+          if (dadosDL.localidades.length > 0) partes.push(`${dadosDL.localidades.length} localidade(s)`);
+          hintDist.textContent = `Disponível na jurisdição: ${partes.join(' e ')}.`;
+        }
       }
     }
 
@@ -4006,7 +3818,6 @@
         popularSelectDistritos('', '', '');
         return;
       }
-      // Condição sine qua non: filtra a SUPER estritamente para a jurisdição do município escolhido
       const superAtualVal = selSup ? selSup.value : '';
       popularSelectSuper(superAtualVal, mun);
       const superEscolhida = selSup ? selSup.value : '';
@@ -4019,7 +3830,6 @@
     function aoMudarDistritoNoForm(distritoVal) {
       const munAtual = document.getElementById('entidade-municipio')?.value || '';
       if (!distritoVal || !munAtual) return;
-      // Garante a SUPER exata daquele distrito (ex: Extrema / Nova Califórnia / Vista Alegre do Abunã -> SUPER - Extrema)
       const superDoDistrito = getSuperPorMunicipio(munAtual, distritoVal);
       const selSup = document.getElementById('entidade-super');
       if (superDoDistrito && selSup) {
@@ -5914,7 +5724,7 @@
               <span style="font-size:22px;">&#128424;&#65039;</span>
               <div>
                 <div class="siscam-modal-badge-title">
-                  <span class="siscam-delta">&#9650;</span> SiSCAM v1.184 <span class="siscam-delta">&#9650;</span>
+                  <span class="siscam-delta">&#9650;</span> SiSCAM v1.185 <span class="siscam-delta">&#9650;</span>
                 </div>
                 <div class="siscam-modal-subtag">Central de Impress&atilde;o e Relat&oacute;rios Oficiais</div>
               </div>
