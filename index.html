@@ -20,7 +20,7 @@
     rel="stylesheet">
 
   <!-- CSS -->
-  <link rel="stylesheet" href="css/style.css?v=v1.185">
+  <link rel="stylesheet" href="css/style.css?v=v1.186">
 
   <!-- SheetJS (Excel) -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -1069,7 +1069,7 @@
     <div class="login-card-body">
       <!-- LOGO CAM -->
       <div class="login-brand-header">
-        <img src="img/logo-cam-login.png?v=v1.185" alt="CAM - Coordenadoria de Articulação com os Municípios - SEDUC / RO">
+        <img src="img/logo-cam-login.png?v=v1.186" alt="CAM - Coordenadoria de Articulação com os Municípios - SEDUC / RO">
         <p class="login-brand-subtitle">Sistema Integrado de Gestão • Acesso Restrito</p>
       </div>
 
@@ -1141,7 +1141,7 @@
 
           <!-- BADGE DE VERSÃO DINÂMICA -->
           <div id="badge-versao-login" class="siscam-badge-versao login-version-pill" data-app-version="true">
-            <span class="siscam-delta" style="font-size:12px; color:#0284c7;">∴</span> SiSCAM v1.185 <span class="siscam-delta" style="font-size:12px; color:#0284c7;">∴</span>
+            <span class="siscam-delta" style="font-size:12px; color:#0284c7;">∴</span> SiSCAM v1.186 <span class="siscam-delta" style="font-size:12px; color:#0284c7;">∴</span>
           </div>
         </div>
 
@@ -1202,6 +1202,32 @@
             <span>GDSM</span>
           </span>
         </a>
+        <!-- Menu Escolas | Mapas (Reposicionado entre GDSM e GMAC) -->
+        <div class="nav-group" id="nav-group-escolas-topo" style="margin:0;">
+          <a href="#" class="quick-module-btn" id="btn-quick-escolas-mapas" onclick="toggleSubmenu('sub-escolas', this); return false;"
+            style="width:100%; justify-content:space-between; background:linear-gradient(135deg, rgba(251, 146, 60, 0.16), rgba(15, 23, 42, 0.85)); border:1px solid rgba(251, 146, 60, 0.45); color:#fed7aa;"
+            title="Acessar Escolas e Mapas">
+            <span style="display:flex; align-items:center; gap:8px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+              <span>ESCOLAS | MAPAS</span>
+            </span>
+            <svg class="submenu-indicator" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </a>
+          <div class="nav-submenu sub-escolas-container" id="sub-escolas" style="display: none; margin-top: 4px;">
+            <a href="#" class="nav-item nav-form-item item-escolas" data-page="escolas" onclick="navegar('escolas')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M5 21V10l7-5 7 5v11"></path><path d="M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4"></path><line x1="12" y1="2" x2="12" y2="5"></line></svg>
+              <span>Lista de Escolas</span>
+            </a>
+            <a href="#" class="nav-item nav-form-item item-mapa-escolas" data-page="mapa-escolas" onclick="navegar('mapa-escolas')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+              <span>Mapa de Escolas</span>
+            </a>
+            <a href="#" class="nav-item nav-form-item" onclick="abrirModalGeradorLink(); return false;" title="Gerar link de cadastro com parâmetros pré-definidos">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+              <span>Gerar Link de Cadastro</span>
+            </a>
+          </div>
+        </div>
         <a href="#" class="quick-module-btn btn-mod-gmac" id="btn-quick-gmac" onclick="abrirSubmenu('sub-cam'); abrirSubmenu('sub-gmac'); navegar('gmac-aee'); if(typeof carregarGMAC==='function') carregarGMAC('aee'); return false;" title="Acessar Módulo GMAC">
           <span style="display:flex; align-items:center; gap:8px;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line></svg>
@@ -1393,30 +1419,6 @@
           </div>
         </div>
 
-        <!-- Menu Escolas | Mapas (Container Principal) -->
-        <div class="nav-group">
-          <a href="#" class="nav-item" onclick="toggleSubmenu('sub-escolas', this)">
-            <span class="nav-icon" style="color: #fb923c;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-            </span>
-            <span style="flex:1; font-weight: 700; letter-spacing: 0.5px;">Escolas | Mapas</span>
-            <svg class="submenu-indicator" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
-          </a>
-          <div class="nav-submenu sub-escolas-container" id="sub-escolas" style="display: none;">
-            <a href="#" class="nav-item nav-form-item item-escolas" data-page="escolas" onclick="navegar('escolas')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M5 21V10l7-5 7 5v11"></path><path d="M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4"></path><line x1="12" y1="2" x2="12" y2="5"></line></svg>
-              <span>Lista de Escolas</span>
-            </a>
-            <a href="#" class="nav-item nav-form-item item-mapa-escolas" data-page="mapa-escolas" onclick="navegar('mapa-escolas')">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
-              <span>Mapa de Escolas</span>
-            </a>
-            <a href="#" class="nav-item nav-form-item" onclick="abrirModalGeradorLink(); return false;" title="Gerar link de cadastro com parâmetros pré-definidos">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-              <span>Gerar Link de Cadastro</span>
-            </a>
-          </div>
-        </div>
 
         <!-- Menu Configurações (Container Principal) -->
         <div class="nav-group">
@@ -1472,7 +1474,7 @@
           <button class="btn btn-ghost sidebar-toggle" onclick="toggleSidebar()" style="display:none; font-size:20px; background:none; border:none; color:white; cursor:pointer; padding: 4px 8px;">☰</button>
           <div id="topbar-title" style="display: none;"></div>
           <!-- VERSÃO DESTACADA NO TOPO (TOPBAR) -->
-          <div id="badge-versao-topbar" class="siscam-badge-delta" style="text-align: center; color: #38bdf8; font-size: 12.5px; font-weight: 900; letter-spacing: 1.2px; background: rgba(56,189,248,0.14); padding: 4px 12px; border-radius: 6px; border: 1px solid rgba(56,189,248,0.45); display: inline-flex; align-items: center; gap: 6px; user-select: none; white-space: nowrap; box-shadow: 0 0 12px rgba(56,189,248,0.3); text-shadow: 0 0 8px rgba(56,189,248,0.8);"><span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM v1.185 <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span></div>
+          <div id="badge-versao-topbar" class="siscam-badge-delta" style="text-align: center; color: #38bdf8; font-size: 12.5px; font-weight: 900; letter-spacing: 1.2px; background: rgba(56,189,248,0.14); padding: 4px 12px; border-radius: 6px; border: 1px solid rgba(56,189,248,0.45); display: inline-flex; align-items: center; gap: 6px; user-select: none; white-space: nowrap; box-shadow: 0 0 12px rgba(56,189,248,0.3); text-shadow: 0 0 8px rgba(56,189,248,0.8);"><span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM v1.186 <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span></div>
         </div>
 
         <!-- PAINÉIS DE INFORMAÇÃO DE VALORES E CONTAGEM NA TOPBAR (IMAGEM 3) -->
@@ -3700,7 +3702,7 @@
                     <div style="display:flex; flex-direction:column; line-height:1.15;">
                       <div style="display:flex; align-items:center; gap:6px;">
                         <span style="font-size:11.5px; font-weight:900; color:#f3e8ff; letter-spacing:0.6px; text-shadow:0 0 8px rgba(168,85,247,0.6); white-space:nowrap;">ANÁLISE INTELIGENTE</span>
-                        <span style="background:rgba(56,189,248,0.25); color:#38bdf8; border:1px solid #38bdf8; padding:1px 5px; border-radius:4px; font-size:9.5px; font-weight:900; letter-spacing:0.4px; box-shadow:0 0 8px rgba(56,189,248,0.5); white-space:nowrap;">v1.185</span>
+                        <span style="background:rgba(56,189,248,0.25); color:#38bdf8; border:1px solid #38bdf8; padding:1px 5px; border-radius:4px; font-size:9.5px; font-weight:900; letter-spacing:0.4px; box-shadow:0 0 8px rgba(56,189,248,0.5); white-space:nowrap;">v1.186</span>
                       </div>
                       <span style="font-size:10px; color:#c084fc; font-weight:700; white-space:nowrap;">Motor Neural CAM • Conexão Integral</span>
                     </div>
@@ -4418,7 +4420,7 @@
             <span class="badge" style="background:rgba(16,185,129,0.15); color:#34d399; border:1px solid rgba(16,185,129,0.3); font-weight:700; padding:6px 12px; font-size:12px; border-radius:6px;">
               🟢 Sistema Online
             </span>
-            <span class="badge" style="background:rgba(59,130,246,0.25); color:#93c5fd; border:1.5px solid #60a5fa; font-weight:900; padding:6px 14px; font-size:12.5px; border-radius:8px; box-shadow:0 0 10px rgba(59,130,246,0.4); letter-spacing:0.8px;">∴ SiSCAM v1.185 ∴</span>
+            <span class="badge" style="background:rgba(59,130,246,0.25); color:#93c5fd; border:1.5px solid #60a5fa; font-weight:900; padding:6px 14px; font-size:12.5px; border-radius:8px; box-shadow:0 0 10px rgba(59,130,246,0.4); letter-spacing:0.8px;">∴ SiSCAM v1.186 ∴</span>
             <button type="button" class="btn btn-ghost btn-sm" onclick="atualizarPainelSistemaCompleto(this)" style="display:flex; align-items:center; gap:6px; background:#1e293b; color:#cbd5e1; border:1px solid #334155; padding:8px 14px; border-radius:6px; cursor:pointer;" title="Recarregar todos os dados e atualizar o formulário atual">
               🔄 Atualizar Painel
             </button>
@@ -4690,7 +4692,7 @@
             
             <!-- Terminal Header -->
             <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(0,255,102,0.2); padding-bottom:8px; margin-bottom:12px; font-size:12px; color:#00ff66;">
-              <span style="font-weight:bold;">SEDUC-CLI [v1.185] — Módulo de Integridade e Padronização</span>
+              <span style="font-weight:bold;">SEDUC-CLI [v1.186] — Módulo de Integridade e Padronização</span>
 
               <span id="cmd-status-indicator" style="color:#34d399;">STATUS: PRONTO</span>
             </div>
@@ -7250,17 +7252,17 @@
   <div id="toast-container"></div>
 
   <!-- Scripts -->
-  <script src="js/combobox-dynamic.js?v=v1.185"></script>
-  <script src="js/multi-select.js?v=v1.185"></script>
-  <script src="js/auth-sap.js?v=v1.185"></script>
-  <script src="js/dados.js?v=v1.185"></script>
-  <script src="js/municipios-ro.js?v=v1.185"></script>
-  <script src="js/app.js?v=1.185"></script>
-  <script src="js/escolas.js?v=v1.185" charset="utf-8"></script>
-  <script src="js/relatorios-impressao.js?v=1.185" charset="utf-8"></script>
-  <script src="js/open-location-code.js?v=v1.185"></script>
-  <script src="js/mapa.js?v=v1.185"></script>
-  <script src="js/contatos.js?v=v1.185"></script>
+  <script src="js/combobox-dynamic.js?v=v1.186"></script>
+  <script src="js/multi-select.js?v=v1.186"></script>
+  <script src="js/auth-sap.js?v=v1.186"></script>
+  <script src="js/dados.js?v=v1.186"></script>
+  <script src="js/municipios-ro.js?v=v1.186"></script>
+  <script src="js/app.js?v=1.186"></script>
+  <script src="js/escolas.js?v=v1.186" charset="utf-8"></script>
+  <script src="js/relatorios-impressao.js?v=1.186" charset="utf-8"></script>
+  <script src="js/open-location-code.js?v=v1.186"></script>
+  <script src="js/mapa.js?v=v1.186"></script>
+  <script src="js/contatos.js?v=v1.186"></script>
 
 
   <script>
@@ -7453,13 +7455,13 @@
   <!-- ============= PRINT LAYOUT: SINTÉTICO (PAGO E STATUS POR PREFIXO) ============= -->
   <div id="print-layout-sintetico" class="print-only-layout" style="display:none;"></div>
 
-  <script src="js/diarias.js?v=v1.185"></script>
-  <script src="js/gmac.js?v=v1.185"></script>
-  <script src="js/orcamento.js?v=v1.185"></script>
-  <script src="js/gdsm.js?v=v1.185"></script>
-  <script src="js/print-proalfa.js?v=v1.185"></script>
-  <script src="js/proalfa.js?v=v1.185"></script>
-  <script src="js/cnpjs-inadimplentes.js?v=v1.185"></script>
+  <script src="js/diarias.js?v=v1.186"></script>
+  <script src="js/gmac.js?v=v1.186"></script>
+  <script src="js/orcamento.js?v=v1.186"></script>
+  <script src="js/gdsm.js?v=v1.186"></script>
+  <script src="js/print-proalfa.js?v=v1.186"></script>
+  <script src="js/proalfa.js?v=v1.186"></script>
+  <script src="js/cnpjs-inadimplentes.js?v=v1.186"></script>
 
 
 
