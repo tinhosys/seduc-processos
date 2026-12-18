@@ -551,7 +551,11 @@ async function atualizarProcesso(id, dados) {
   const payload = mapToSheet(dadosCompletos);
 
   // Atualização otimista na memória para feedback instantâneo
-  if (idx !== -1) window.processosCache[idx] = { ...dadosCompletos };
+  if (idx !== -1) {
+    const cacheObj = { ...dadosCompletos };
+    delete cacheObj._limparExecutivo;
+    window.processosCache[idx] = cacheObj;
+  }
 
   try {
     const res = await fetch(API_BASE + `/api/registros/${id}`, {
@@ -559,6 +563,9 @@ async function atualizarProcesso(id, dados) {
       headers: getHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         ...dadosCompletos,
+        executivo: dadosCompletos.executivo !== undefined ? String(dadosCompletos.executivo).trim() : '',
+        EXECUTIVO: dadosCompletos.executivo !== undefined ? String(dadosCompletos.executivo).trim() : '',
+        _limparExecutivo: Boolean(dados._limparExecutivo),
         cnpj: dadosCompletos.cnpj || '',
         CNPJ: dadosCompletos.cnpj || '',
         analista: dadosCompletos.analista || '',

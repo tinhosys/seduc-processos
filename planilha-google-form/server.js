@@ -641,7 +641,7 @@ function mapDataToRow(data, headers, originalRow = [], user = null) {
     } else if (hLow.includes('interessado')) {
       val = data.interessado || data.INTERESSADO;
     } else if (hLow.includes('objeto')) {
-      val = data.objeto || data.OBJETO;
+      val = data.objeto !== undefined ? data.objeto : data.OBJETO;
     } else if (hLow.includes('valor of') || hLow === 'valor of.' || hLow.includes('oficial')) {
       val = formatMoney(data.valorOf !== undefined ? data.valorOf : data['VALOR OF']);
     } else if (hLow.includes('planilha') || hLow === 'vlr planilha') {
@@ -649,9 +649,9 @@ function mapDataToRow(data, headers, originalRow = [], user = null) {
     } else if (hLow.includes('diferen') || hLow === 'vlr diferenca') {
       val = formatMoney(data.diferenca !== undefined ? data.diferenca : data['VLR DIFERENCA']);
     } else if (hLow === 'status') {
-      val = data.status || data.STATUS;
+      val = data.status !== undefined ? data.status : data.STATUS;
     } else if (hLow.includes('localiza')) {
-      val = data.localizacao || data.LOCALIZACAO;
+      val = data.localizacao !== undefined ? data.localizacao : data.LOCALIZACAO;
     } else if (hLow.includes('observa') || hLow.includes('obs')) {
       val = data.obs !== undefined ? data.obs : (data.OBSERVACAO !== undefined ? data.OBSERVACAO : data.observacao);
     } else if (hLow === 'data' || (hLow.startsWith('data') && !hLow.includes('hora') && !hLow.includes('edicao') && !hLow.includes('edição') && !hLow.includes('acesso'))) {
@@ -685,7 +685,7 @@ function mapDataToRow(data, headers, originalRow = [], user = null) {
         }
       }
     } else if (hLow.includes('anota')) {
-      val = data.anotacao || data.ANOTACAO;
+      val = data.anotacao !== undefined ? data.anotacao : data.ANOTACAO;
     } else if (hLow.includes('apontamento')) {
       val = data.apontamento !== undefined ? data.apontamento : data.APONTAMENTO;
     } else if (hLow === 'alerta') {
@@ -693,9 +693,9 @@ function mapDataToRow(data, headers, originalRow = [], user = null) {
     } else if (hLow === 'marca' || hLow.includes('marcado')) {
       val = data.marca !== undefined ? data.marca : data.MARCA;
     } else if (hLow === 'categoria') {
-      val = data.categoria || data.CATEGORIA;
+      val = data.categoria !== undefined ? data.categoria : data.CATEGORIA;
     } else if (hLow === 'tipo') {
-      val = data.tipo || data.TIPO;
+      val = data.tipo !== undefined ? data.tipo : data.TIPO;
     } else if (hLow === 'cam') {
       const c = (data.CAM !== undefined ? data.CAM : data.cam);
       if (c !== undefined) {
@@ -712,9 +712,9 @@ function mapDataToRow(data, headers, originalRow = [], user = null) {
         val = (cc === '1' || cc === 1 || cc === true || String(cc).toLowerCase() === 'sim') ? '1' : '0';
       }
     } else if (hLow === 'ano') {
-      val = data.ano || data.ANO;
+      val = data.ano !== undefined ? data.ano : data.ANO;
     } else if (hLow.includes('agrupamento')) {
-      val = data.agrupamento || data.AGRUPAMENTO;
+      val = data.agrupamento !== undefined ? data.agrupamento : data.AGRUPAMENTO;
     } else if (hLow.includes('auditorio') || hLow.includes('auditório')) {
       val = data.tipoAuditorio !== undefined ? data.tipoAuditorio : (data.auditorio !== undefined ? data.auditorio : data['TIPO AUDITORIO']);
     } else if (hLow === 'quadra') {
@@ -740,9 +740,11 @@ function mapDataToRow(data, headers, originalRow = [], user = null) {
       if (exVal !== undefined && String(exVal).trim() !== '') {
         val = String(exVal).trim();
       } else if (exVal !== undefined && String(exVal).trim() === '') {
-        // Se vier vazio: só limpa se admin pedir explicitamente _limparExecutivo.
-        // Se a linha já possuía um executivo (ex: 'TIA L3'), PRESERVA integralmente!
-        if (user && (user.nivel === 'adm' || user.nivel === 'admin') && data._limparExecutivo) {
+        // Se vier vazio: limpa quando admin pedir explicitamente _limparExecutivo.
+        // Para usuários não-admin (campo oculto), preserva o valor existente na linha.
+        const nivelUser = String(user?.nivel || '').trim().toLowerCase();
+        const isAdminUser = nivelUser === 'adm' || nivelUser === 'admin' || nivelUser === 'administrador';
+        if (isAdminUser && data._limparExecutivo) {
           val = "";
         } else if (originalRow && originalRow[i] && String(originalRow[i]).trim() !== '') {
           val = String(originalRow[i]).trim();

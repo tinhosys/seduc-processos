@@ -1097,7 +1097,7 @@ window.aoSairCNPJPopup = aoSairCNPJPopup;
 // SEDUC PROCESSOS — SISTEMA DE GESTÃO E ANÁLISE TÉCNICA
 // Versão do Sistema: v1.139
 // ============================================================
-window.APP_VERSION = 'v1.186';
+window.APP_VERSION = 'v1.187';
 
 // ---- GRAPHITE FORM HELPERS & SINCRONIZACAO (IMAGENS 2 E 3) ----
 function formatarMoedaBR(val) {
@@ -1176,7 +1176,7 @@ window.atualizarBadgeAnoForm = function(val) {
 };
 
 function sincronizarVersaoSiscam() {
-  const v = window.APP_VERSION || 'v1.186';
+  const v = window.APP_VERSION || 'v1.187';
   document.querySelectorAll('#badge-versao-login, #badge-versao-topbar, .siscam-badge-versao, [data-app-version]').forEach(el => {
     if (el) {
       el.innerHTML = '<span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM ' + v + ' <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>';
@@ -4146,14 +4146,21 @@ function salvarFormulario(e) {
     cnpj:        (document.getElementById('form-cnpj')?.value || '').trim(),
     cnpjReceitaTexto: window._ultimoResultadoCNPJReceitaTexto || '',
     executivo: (() => {
+      const isAdmin = typeof window.isUsuarioAdmin === 'function' && window.isUsuarioAdmin();
       const fExec = document.getElementById('form-executivo');
       const valDigitado = fExec ? fExec.value.trim() : '';
+      if (isAdmin) return valDigitado;
       if (valDigitado) return valDigitado;
       if (state.editandoId) {
         const pExist = buscarProcessoPorId(state.editandoId);
         if (pExist && pExist.executivo) return pExist.executivo.trim();
       }
       return '';
+    })(),
+    _limparExecutivo: (() => {
+      const isAdmin = typeof window.isUsuarioAdmin === 'function' && window.isUsuarioAdmin();
+      const fExec = document.getElementById('form-executivo');
+      return isAdmin && !!fExec && fExec.value.trim() === '';
     })(),
     valorOf:     valOf,
     valorPlan:   valPlan,
@@ -20855,7 +20862,7 @@ window.verificarProcessoExistentePrincipal = verificarProcessoExistentePrincipal
 
 
 // ============================================================
-// IDENTIFICAÇÃO DO USUÁRIO LOGADO PARA GRAVAÇÃO NA PLANILHA (v1.186)
+// IDENTIFICAÇÃO DO USUÁRIO LOGADO PARA GRAVAÇÃO NA PLANILHA (v1.187)
 // ============================================================
 window.obterUsuarioLogadoSistema = function() {
   try {

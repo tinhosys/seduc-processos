@@ -4140,14 +4140,21 @@ function salvarFormulario(e) {
     cnpj:        (document.getElementById('form-cnpj')?.value || '').trim(),
     cnpjReceitaTexto: window._ultimoResultadoCNPJReceitaTexto || '',
     executivo: (() => {
+      const isAdmin = typeof window.isUsuarioAdmin === 'function' && window.isUsuarioAdmin();
       const fExec = document.getElementById('form-executivo');
       const valDigitado = fExec ? fExec.value.trim() : '';
+      if (isAdmin) return valDigitado;
       if (valDigitado) return valDigitado;
       if (state.editandoId) {
         const pExist = buscarProcessoPorId(state.editandoId);
         if (pExist && pExist.executivo) return pExist.executivo.trim();
       }
       return '';
+    })(),
+    _limparExecutivo: (() => {
+      const isAdmin = typeof window.isUsuarioAdmin === 'function' && window.isUsuarioAdmin();
+      const fExec = document.getElementById('form-executivo');
+      return isAdmin && !!fExec && fExec.value.trim() === '';
     })(),
     valorOf:     valOf,
     valorPlan:   valPlan,
