@@ -372,10 +372,25 @@ function _parseRow(row) {
     usuarioEditor     = val(65);
     ip                = val(66);
     dispositivo       = val(67);
-    var alunosLaudadosVal = parseInt(val(68).replace(/[^\d]/g, '')) || 0;
+    var rawEspPcd = val(68);
+    var alunosLaudadosVal = 0;
+    var alunosPcdVal = 0;
+    if (rawEspPcd && (rawEspPcd.includes(';') || /pcd/i.test(rawEspPcd) || /especial/i.test(rawEspPcd))) {
+      var mEsp = rawEspPcd.match(/especial\s*:\s*(\d+)/i);
+      var mPcd = rawEspPcd.match(/pcd\s*:\s*(\d+)/i);
+      if (mEsp || mPcd) {
+        alunosLaudadosVal = mEsp ? (parseInt(mEsp[1], 10) || 0) : 0;
+        alunosPcdVal = mPcd ? (parseInt(mPcd[1], 10) || 0) : 0;
+      } else {
+        var ptsEsp = rawEspPcd.split(';');
+        alunosLaudadosVal = parseInt((ptsEsp[0] || '').replace(/[^\d]/g, ''), 10) || 0;
+        alunosPcdVal = parseInt((ptsEsp[1] || '').replace(/[^\d]/g, ''), 10) || 0;
+      }
+    } else {
+      alunosLaudadosVal = parseInt(rawEspPcd.replace(/[^\d]/g, ''), 10) || 0;
+    }
     var spdaVal = val(69);
-    var alunosPcdVal = parseInt(val(70).replace(/[^\d]/g, '')) || 0;
-    var ultimaAtualizacaoVal = val(71);
+    var ultimaAtualizacaoVal = val(70);
   } else if (val(1) && !/^\d+$/.test(val(1))) {
     // Layout legado de contingencia
     municipio         = val(0);

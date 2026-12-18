@@ -1620,14 +1620,14 @@ app.get("/api/escolas", async (req, res) => {
     try {
       const respNova = await sheets.spreadsheets.values.get({
         spreadsheetId: targetSheetId,
-        range: "'ENTIDADES'!A1:BT"
+        range: "'ENTIDADES'!A1:BS"
       });
       rows = respNova.data.values || [];
     } catch(errAba) {
       try {
         const respNova = await sheets.spreadsheets.values.get({
           spreadsheetId: targetSheetId,
-          range: "A1:BT"
+          range: "A1:BS"
         });
         rows = respNova.data.values || [];
       } catch(errGeral) {
@@ -1723,11 +1723,17 @@ app.get("/api/escolas", async (req, res) => {
         usuarioEditor: r[65] || "",
         ip: r[66] || "",
         dispositivo: r[67] || "",
-        alunosLaudados: r[68] || "0",
-        atendimentoEspecial: r[68] || "0",
+        ...(() => {
+          const p = parseAtendimentoEspecialPcdServer(r[68], "0");
+          return {
+            alunosLaudados: r[68] || "0",
+            atendimentoEspecialPcd: r[68] || "",
+            atendimentoEspecial: p.atendimentoEspecial,
+            alunosPcd: p.alunosPcd
+          };
+        })(),
         spda: r[69] || "",
-        alunosPcd: r[70] || "0",
-        ultimaAtualizacao: r[71] || ""
+        ultimaAtualizacao: r[70] || ""
       };
     }).filter(e => (e.nome && e.nome.length > 1) || (e.municipio && e.municipio.length > 1));
 
@@ -2040,15 +2046,35 @@ const official68Headers = [
   "USUARIO_EDITOR",
   "IP",
   "DISPOSITIVO",
-  "Atendimento Especial",
+  "Atendimento Especial; PCD",
   "SPDA (PARA-RAIOS)",
-  "PCD",
   "ULTIMA_ATUALIZACAO"
 ];
 const official64Headers = official68Headers; // Compatibilidade com referências legadas
 
+function parseAtendimentoEspecialPcdServer(rawVal, fallbackPcd) {
+  const s = String(rawVal || "").trim();
+  let esp = 0;
+  let pcd = parseInt(String(fallbackPcd || "0").replace(/[^\d]/g, ""), 10) || 0;
+  if (s.includes(";") || /pcd/i.test(s) || /especial/i.test(s)) {
+    const mEsp = s.match(/especial\s*:\s*(\d+)/i);
+    const mPcd = s.match(/pcd\s*:\s*(\d+)/i);
+    if (mEsp || mPcd) {
+      esp = mEsp ? (parseInt(mEsp[1], 10) || 0) : 0;
+      if (mPcd) pcd = parseInt(mPcd[1], 10) || 0;
+    } else {
+      const parts = s.split(";").map(x => parseInt(x.replace(/[^\d]/g, ""), 10) || 0);
+      esp = parts[0] || 0;
+      if (parts.length > 1) pcd = parts[1] || 0;
+    }
+  } else {
+    esp = parseInt(s.replace(/[^\d]/g, ""), 10) || 0;
+  }
+  return { atendimentoEspecial: String(esp), alunosPcd: String(pcd) };
+}
+
 function mapDataToOfficialRow(data, existingRow = [], req = null) {
-  const row = new Array(72).fill("");
+  const row = new Array(71).fill("");
 
   const getVal = (novo, idx) => {
     if (novo !== undefined && novo !== null && novo !== "") {
@@ -2164,17 +2190,23 @@ function mapDataToOfficialRow(data, existingRow = [], req = null) {
   }
   row[67] = dispDetectado || getVal(null, 67);
 
-  // Coluna 68 (69ª coluna, BQ): Atendimento Especial (AEE + outros neurodivergentes/laudados)
-  row[68] = getVal(data.atendimentoEspecial !== undefined ? data.atendimentoEspecial : (data.alunosLaudados !== undefined ? data.alunosLaudados : data.laudados), 68);
+  // Coluna 68 (69ª coluna, BQ): Atendimento Especial e PCD na mesma célula separados por ';'
+  if (data.atendimentoEspecialPcd && String(data.atendimentoEspecialPcd).trim()) {
+    row[68] = String(data.atendimentoEspecialPcd).trim();
+  } else if (data.atendimentoEspecial !== undefined || data.alunosPcd !== undefined || data.pcd !== undefined) {
+    const pExist = parseAtendimentoEspecialPcdServer(existingRow ? existingRow[68] : "", "0");
+    const espVal = data.atendimentoEspecial !== undefined ? String(data.atendimentoEspecial).trim() : pExist.atendimentoEspecial;
+    const pcdVal = (data.alunosPcd !== undefined ? String(data.alunosPcd) : (data.pcd !== undefined ? String(data.pcd) : pExist.alunosPcd)).trim();
+    row[68] = `Atendimento Especial: ${espVal || "0"}; PCD: ${pcdVal || "0"}`;
+  } else {
+    row[68] = getVal(data.alunosLaudados !== undefined ? data.alunosLaudados : data.laudados, 68);
+  }
 
   // Coluna 69 (70ª coluna, BR): SPDA (Para-raios / Descargas Atmosféricas)
   row[69] = getVal(data.spda, 69);
 
-  // Coluna 70 (71ª coluna, BS): PCD (informação complementar)
-  row[70] = getVal(data.alunosPcd !== undefined ? data.alunosPcd : data.pcd, 70);
-
-  // Coluna 71 (72ª coluna, BT): ULTIMA_ATUALIZACAO (Servidor CAM: Nome Simples + Data e Hora)
-  row[71] = getVal(data.ultimaAtualizacao, 71);
+  // Coluna 70 (71ª coluna, BS): ULTIMA_ATUALIZACAO (Servidor CAM: Nome Simples + Data e Hora)
+  row[70] = getVal(data.ultimaAtualizacao, 70);
 
   return row;
 }
@@ -2203,7 +2235,7 @@ app.get("/api/entidades", async (req, res) => {
 
     const response = await sheets.spreadsheets.values.get({
       spreadsheetId: ENTIDADES_SHEET_ID,
-      range: `'${targetSheetTitle}'!A1:BT`
+      range: `'${targetSheetTitle}'!A1:BS`
     });
 
     const values = response.data.values || [];
@@ -2290,11 +2322,17 @@ app.get("/api/entidades", async (req, res) => {
         usuarioEditor: r[65] || "",
         ip: r[66] || "",
         dispositivo: r[67] || "",
-        alunosLaudados: r[68] || "0",
-        atendimentoEspecial: r[68] || "0",
+        ...(() => {
+          const p = parseAtendimentoEspecialPcdServer(r[68], "0");
+          return {
+            alunosLaudados: r[68] || "0",
+            atendimentoEspecialPcd: r[68] || "",
+            atendimentoEspecial: p.atendimentoEspecial,
+            alunosPcd: p.alunosPcd
+          };
+        })(),
         spda: r[69] || "",
-        alunosPcd: r[70] || "0",
-        ultimaAtualizacao: r[71] || ""
+        ultimaAtualizacao: r[70] || ""
       };
     }).filter(e => e.nome && e.nome.trim().length > 0);
 
@@ -2361,7 +2399,7 @@ app.post("/api/entidades", async (req, res) => {
     // Lê todas as linhas existentes até a coluna BR (70 colunas)
     const existingRes = await sheets.spreadsheets.values.get({
       spreadsheetId: ENTIDADES_SHEET_ID,
-      range: `'${targetSheetTitle}'!A:BT`
+      range: `'${targetSheetTitle}'!A:BS`
     });
     const allRows = existingRes.data.values || [];
 
@@ -2369,7 +2407,7 @@ app.post("/api/entidades", async (req, res) => {
     if (allRows.length === 0 || allRows[0].length === 0 || allRows[0].length < official68Headers.length) {
       await sheets.spreadsheets.values.update({
         spreadsheetId: ENTIDADES_SHEET_ID,
-        range: `'${targetSheetTitle}'!A1:BT1`,
+        range: `'${targetSheetTitle}'!A1:BS1`,
         valueInputOption: "USER_ENTERED",
         requestBody: { values: [official68Headers] }
       });
@@ -2443,7 +2481,7 @@ app.post("/api/entidades", async (req, res) => {
 
       await sheets.spreadsheets.values.update({
         spreadsheetId: ENTIDADES_SHEET_ID,
-        range: `'${targetSheetTitle}'!A${rowNumber}:BT${rowNumber}`,
+        range: `'${targetSheetTitle}'!A${rowNumber}:BS${rowNumber}`,
         valueInputOption: "USER_ENTERED",
         requestBody: { values: [updatedRow] }
       });
@@ -2468,7 +2506,7 @@ app.post("/api/entidades", async (req, res) => {
 
       const appendRes = await sheets.spreadsheets.values.append({
         spreadsheetId: ENTIDADES_SHEET_ID,
-        range: `'${targetSheetTitle}'!A:BT`,
+        range: `'${targetSheetTitle}'!A:BS`,
         valueInputOption: "USER_ENTERED",
         insertDataOption: "INSERT_ROWS",
         requestBody: { values: [newRow] }

@@ -1192,7 +1192,7 @@
     <div class="top-header-row">
       <div style="min-width: 130px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <div class="siscam-badge-delta" style="display:inline-flex; align-items:center; gap:6px; color:#38bdf8; font-size:12.5px; font-weight:900; letter-spacing:1.2px; background:rgba(56,189,248,0.12); padding:4px 10px; border-radius:6px; border:1px solid rgba(56,189,248,0.35); text-shadow:0 0 8px rgba(56,189,248,0.7); font-family:'Segoe UI',monospace,sans-serif;" title="Sistema Integrado CAM - SEDUC/RO">
-          <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM v1.182 <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>
+          <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM v1.183 <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>
         </div>
         <span id="badge-modo-direto-topo" style="display:none; align-items:center; gap:5px; background:rgba(16,185,129,0.2); border:1px solid #34d399; color:#34d399; font-size:11px; font-weight:800; padding:4px 10px; border-radius:6px; white-space:nowrap;">
           🔓 EDIÇÃO DIRETA • SEM PRAZO
@@ -1232,7 +1232,7 @@
            target="_blank" rel="noopener noreferrer"
            title="Fale conosco no WhatsApp: (69) 99906-4881">
           <img id="img-banner-lateral"
-               src="img/banner-cadastre-escolas-vertical.png?v=v1.182"
+               src="img/banner-cadastre-escolas-vertical.png?v=v1.183"
                alt="Cadastre Todas as Escolas do Seu Município - CAM SEDUC/RO - Chame no WhatsApp (69) 99906-4881"
                class="sidebar-banner-img">
         </a>
@@ -1504,23 +1504,27 @@
                 <div id="box-modalidades-selecionadas" style="margin-top:6px; min-height:20px; font-size:11.5px; line-height:1.4;">
                   <span style="color:#64748b; font-size:11px;">Nenhuma modalidade selecionada</span>
                 </div>
-              <div id="wrap-entidade-alunos">
-                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+              <div id="wrap-entidade-alunos" style="position:relative;">
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; align-items:end;">
                   <div>
                     <label for="entidade-alunos">1.6 - Nº de Alunos * (Soma)</label>
                     <input type="number" id="entidade-alunos" min="0" readonly class="form-control" placeholder="0" value="0" title="Calculado automaticamente pela soma das quantidades informadas em cada modalidade" style="background:#1e293b; border-color:#38bdf8; color:#38bdf8; font-weight:800; cursor:not-allowed;">
                   </div>
                   <div>
                     <label for="entidade-alunos-laudados" style="color:#4ade80; font-weight:800;">Atendimento Especial</label>
-                    <input type="number" id="entidade-alunos-laudados" min="0" step="1" class="form-control" placeholder="0" value="0" inputmode="numeric" pattern="[0-9]*" onkeydown="if(['.',',','-','+','e','E'].includes(event.key)) event.preventDefault();" oninput="this.value = this.value.replace(/\D/g, '');" onblur="garantirMinimoAtendimentoEspecial()" title="Todos os alunos AEE já somam aqui automaticamente. Pode somar outros neurodivergentes/laudados (ex: TDAH). Informação complementar — não soma no total de alunos." style="background:#0f172a; border-color:rgba(16, 185, 129, 0.65); color:#4ade80; font-weight:800;">
+                    <input type="number" id="entidade-alunos-laudados" min="0" step="1" class="form-control" placeholder="0" value="0" inputmode="numeric" pattern="[0-9]*" onkeydown="if(['.',',','-','+','e','E'].includes(event.key)) event.preventDefault();" oninput="this.value = this.value.replace(/\D/g, ''); validarSomaEspecialEPcd(true);" onblur="garantirMinimoAtendimentoEspecial(); validarSomaEspecialEPcd(true);" title="Todos os alunos AEE já somam aqui automaticamente. Pode somar outros neurodivergentes/laudados (ex: TDAH). Informação complementar — não soma no total de alunos." style="background:#0f172a; border-color:rgba(16, 185, 129, 0.65); color:#4ade80; font-weight:800;">
                   </div>
                   <div>
                     <label for="entidade-alunos-pcd" style="color:#facc15; font-weight:800;">PCD</label>
-                    <input type="number" id="entidade-alunos-pcd" min="0" step="1" class="form-control" placeholder="0" value="0" inputmode="numeric" pattern="[0-9]*" onkeydown="if(['.',',','-','+','e','E'].includes(event.key)) event.preventDefault();" oninput="this.value = this.value.replace(/\D/g, '');" title="Quantidade de alunos PCD (em qualquer categoria). Informação complementar — não soma no total de alunos." style="background:#0f172a; border-color:rgba(250, 204, 21, 0.75); color:#fde047; font-weight:800;">
+                    <input type="number" id="entidade-alunos-pcd" min="0" step="1" class="form-control" placeholder="0" value="0" inputmode="numeric" pattern="[0-9]*" onkeydown="if(['.',',','-','+','e','E'].includes(event.key)) event.preventDefault();" oninput="this.value = this.value.replace(/\D/g, ''); validarSomaEspecialEPcd(true);" onblur="validarSomaEspecialEPcd(true);" title="Quantidade de alunos PCD (em qualquer categoria). Informação complementar — não soma no total de alunos." style="background:#0f172a; border-color:rgba(250, 204, 21, 0.75); color:#fde047; font-weight:800;">
                   </div>
                 </div>
+                <div id="balao-aviso-especial-pcd" style="display:none; position:relative; margin-top:8px; padding:10px 12px; background:linear-gradient(135deg, rgba(220,38,38,0.95), rgba(153,27,27,0.95)); border:1.5px solid #fca5a5; border-radius:10px; color:#ffffff; font-size:12px; font-weight:700; line-height:1.4; box-shadow:0 8px 22px rgba(220,38,38,0.45);">
+                  <span style="position:absolute; top:-7px; right:28%; width:12px; height:12px; background:#dc2626; border-left:1.5px solid #fca5a5; border-top:1.5px solid #fca5a5; transform:rotate(45deg);"></span>
+                  <span id="txt-balao-aviso-especial-pcd">⚠️ A soma de Atendimento Especial + PCD não pode ser maior que o Nº de Alunos da escola.</span>
+                </div>
                 <div style="margin-top:4px; font-size:10.5px; color:#94a3b8; line-height:1.35;">
-                  ℹ️ <strong style="color:#4ade80;">Atendimento Especial</strong> (todos os alunos AEE já somam aqui + outros neurodivergentes/TDAH com laudo) e <strong style="color:#facc15;">PCD</strong> são informações complementares — <strong>não somam</strong> no total de alunos.
+                  ℹ️ <strong style="color:#4ade80;">Atendimento Especial</strong> (todos os alunos AEE já somam aqui + outros neurodivergentes/TDAH com laudo) e <strong style="color:#facc15;">PCD</strong> são informações complementares — <strong>não somam</strong> no total de alunos (e a soma de ambos não pode exceder o total de alunos).
                 </div>
               </div>
               </div>
@@ -1538,7 +1542,9 @@
               </div>
               <div>
                 <label id="lbl-entidade-super">1.8 - Superintendência de Educação * (SUPER) (Fixada)</label>
-                <input type="text" id="entidade-super" readonly class="form-control" placeholder="Superintendência de Educação" onchange="_superAtual = this.value;">
+                <select id="entidade-super" class="form-control" disabled onchange="aoMudarSuperNoForm(this.value)">
+                  <option value="">Selecione a Superintendência (SUPER)...</option>
+                </select>
               </div>
             </div>
             <div id="wrap-categoria-nova-entidade" style="display:none; margin-top:10px;">
@@ -1547,7 +1553,6 @@
                 <option value="Conselho Escolar">Conselho Escolar</option>
                 <option value="APAE">APAE</option>
                 <option value="EFA - Escola Família Agrícola">EFA - Escola Família Agrícola</option>
-                <option value="Prefeitura Municipal">Prefeitura Municipal</option>
                 <option value="Associação / OSC">Associação / OSC</option>
                 <option value="Outra Entidade">Outra Entidade</option>
               </select>
@@ -1757,8 +1762,8 @@
 
             <div class="grid-2">
               <div>
-                <label>3.2 - Endereço (Rua / Av / Linha) *</label>
-                <input type="text" id="entidade-endereco" required class="form-control" placeholder="Ex: Av. Principal, nº 123 ou Linha 14...">
+                <label>3.2 - Endereço (Rua / Av / Linha, Nº) *</label>
+                <input type="text" id="entidade-endereco" required class="form-control" placeholder="Ex: Av. Principal, Nº 123 ou Linha 14, Nº ...">
               </div>
               <div>
                 <label>3.3 - Bairro / Distrito / Linha *</label>
@@ -1768,12 +1773,12 @@
 
             <div class="grid-2">
               <div>
-                <label>3.4 - Complemento *</label>
-                <input type="text" id="entidade-complemento" class="form-control" placeholder="Próximo à igreja / praça">
+                <label>3.4 - Complemento</label>
+                <input type="text" id="entidade-complemento" class="form-control" placeholder="Próximo à igreja / praça (opcional)">
               </div>
               <div>
-                <label>3.5 - CEP *</label>
-                <input type="text" id="entidade-cep" class="form-control" placeholder="76.000-000">
+                <label>3.5 - CEP</label>
+                <input type="text" id="entidade-cep" class="form-control" maxlength="9" inputmode="numeric" placeholder="00000-000" oninput="mascaraCEP(this)">
               </div>
             </div>
 
@@ -1805,7 +1810,7 @@
             <div style="background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(16, 185, 129, 0.5); border-radius: 8px; padding: 14px; margin-bottom: 8px;">
               <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
                 <label style="margin-bottom:0; display:flex; align-items:center; gap:6px; color:#6ee7b7; font-weight:800; font-size:12px;">
-                  <span>📍</span> 3.9 - Plus Code (Google Maps) *
+                  <span>📍</span> 3.9 - Plus Code (Google Maps)
                 </label>
                 <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                   <a href="https://maps.google.com/pluscodes/" target="_blank" rel="noopener noreferrer"
@@ -2268,10 +2273,10 @@
   <div id="toast-msg"></div>
 
   <!-- SCRIPTS ESSENCIAIS -->
-  <script src="js/combobox-dynamic.js?v=v1.182"></script>
-  <script src="js/dados.js?v=v1.182"></script>
-  <script src="js/escolas.js?v=v1.182"></script>
-  <script src="js/relatorios-impressao.js?v=1.182"></script>
+  <script src="js/combobox-dynamic.js?v=v1.183"></script>
+  <script src="js/dados.js?v=v1.183"></script>
+  <script src="js/escolas.js?v=v1.183"></script>
+  <script src="js/relatorios-impressao.js?v=1.183"></script>
 
   <script>
     /* ============================================================
@@ -3418,18 +3423,9 @@
           pendentes.push({ id: 'chk-social-nao-possui', nome: '2.7 - Redes Sociais Institucionais (ou marque Não possui)', el: document.getElementById('chk-social-nao-possui') });
         }
       } else if (numAba === 3) {
-        const loc = getVal('entidade-localidade');
         checkField('entidade-localidade', '3.1 - Localidade');
-        checkField('entidade-endereco', '3.2 - Endereço (Rua / Av / Linha)');
+        checkField('entidade-endereco', '3.2 - Endereço (Rua / Av / Linha, Nº)');
         checkField('entidade-bairro', '3.3 - Bairro / Distrito / Linha');
-        checkField('entidade-complemento', '3.4 - Complemento');
-        checkField('entidade-cep', '3.5 - CEP');
-        if (loc && loc.toLowerCase() !== 'urbana') {
-          checkField('entidade-linha', '3.6 - Linha / Estrada');
-          checkField('entidade-rodovia-km', '3.7 - Rodovia / BR / KM');
-          checkField('entidade-sitio-rio', '3.8 - Sítio / Fazenda / Gleba / Rio');
-        }
-        checkField('entidade-plus-code', '3.9 - Plus Code (Google Maps)');
       } else if (numAba === 4) {
         CAMPOS_INFRA_29_SIGAP.forEach(item => {
           checkField(item.id, item.nome);
@@ -3656,91 +3652,361 @@
       "ALTA FLORESTA DO OESTE", "ALTO ALEGRE DOS PARECIS", "ALTO PARAISO", "ALVORADA DO OESTE", "ARIQUEMES", "BURITIS", "CABIXI", "CACAULÂNDIA", "CACOAL", "CAMPO NOVO DE RONDÔNIA", "CANDEIAS DO JAMARI", "CASTANHEIRAS", "CEREJEIRAS", "CHUPINGUAIA", "COLORADO DO OESTE", "CORUMBIARA", "COSTA MARQUES", "CUJUBIM", "ESPIGÃO DO OESTE", "GOVERNADOR JORGE TEIXEIRA", "GUAJARÁ MIRIM", "ITAPUÃ DO OESTE", "JARU", "JI-PARANÁ", "MACHADINHO D’OESTE", "MINISTRO ANDREAZZA", "MIRANTE DA SERRA", "MONTE NEGRO", "NOVA BRASILÂNDIA DO OESTE", "NOVA MAMORÉ", "NOVA UNIÃO", "NOVO HORIZONTE DO OESTE", "OURO PRETO DO OESTE", "PARECIS", "PIMENTA BUENO", "PIMENTEIRAS DO OESTE", "PORTO VELHO", "PRESIDENTE MEDICI", "PRIMAVERA DE RONDÔNIA", "RIO CRESPO", "ROLIM DE MOURA", "SANTA LUZIA DO OESTE", "SÃO FELIPE DO OESTE", "SÃO FRANCISCO DO GUAPORÉ", "SÃO MIGUEL DO GUAPORÉ", "SERINGUEIRAS", "TEIXEIRÓPOLIS", "THEOBROMA", "URUPÁ", "VALE DO ANARI", "VALE DO PARAISO", "VILHENA"
     ];
 
-    const MAPA_MUNICIPIOS_SUPER = {
-      'alta floresta': 'ALTA FLORESTA',
-      'alto alegre dos parecis': 'ALTA FLORESTA',
-      'alto paraiso': 'ARIQUEMES',
-      'alvorada do oeste': 'JI-PARANA',
-      'ariquemes': 'ARIQUEMES',
-      'buritis': 'BURITIS',
-      'cabixi': 'CEREJEIRAS',
-      'cacoal': 'CACOAL',
-      'cacaulandia': 'ARIQUEMES',
-      'campo novo de ro': 'BURITIS',
-      'campo novo de rondonia': 'BURITIS',
-      'candeias do jamari': 'PORTO VELHO',
-      'castanheiras': 'ROLIM DE MOURA',
-      'cerejeiras': 'CEREJEIRAS',
-      'chupinguaia': 'VILHENA',
-      'colorado do oeste': 'CEREJEIRAS',
-      'corumbiara': 'CEREJEIRAS',
-      'costa marques': 'COSTA MARQUES',
-      'cujubim': 'ARIQUEMES',
-      'espigao do oeste': 'ESPIGAO DO OESTE',
-      'espigao d\'oeste': 'ESPIGAO DO OESTE',
-      'gov. jorge teixeira': 'JARU',
-      'governador jorge teixeira': 'JARU',
-      'guajara-mirim': 'GUAJARA-MIRIM',
-      'guajara mirim': 'GUAJARA-MIRIM',
-      'itapua do oeste': 'PORTO VELHO',
-      'jaru': 'JARU',
-      'ji-parana': 'JI-PARANA',
-      'ji parana': 'JI-PARANA',
-      'machadinho do oeste': 'MACHADINHO DOESTE',
-      'machadinho d\'oeste': 'MACHADINHO DOESTE',
-      'ministro andreazza': 'CACOAL',
-      'mirante da serra': 'OURO PRETO DO OESTE',
-      'monte negro': 'ARIQUEMES',
-      'nova brasilandia': 'ROLIM DE MOURA',
-      'nova mamore': 'GUAJARA-MIRIM',
-      'nova uniao': 'OURO PRETO DO OESTE',
-      'novo horizonte': 'ROLIM DE MOURA',
-      'ouro preto': 'OURO PRETO DO OESTE',
-      'ouro preto do oeste': 'OURO PRETO DO OESTE',
-      'parecis': 'PIMENTA BUENO',
-      'pimenta bueno': 'PIMENTA BUENO',
-      'pimenteiras do oeste': 'CEREJEIRAS',
-      'porto velho': 'PORTO VELHO',
-      'presidente medici': 'JI-PARANA',
-      'primavera de rondonia': 'PIMENTA BUENO',
-      'rio crespo': 'ARIQUEMES',
-      'rolim de moura': 'ROLIM DE MOURA',
-      'santa luzia': 'ROLIM DE MOURA',
-      'sao felipe do oeste': 'PIMENTA BUENO',
-      'sao francisco do guapore': 'SAO FRANCISCO',
-      'sao francisco': 'SAO FRANCISCO',
-      'sao miguel do guapore': 'SAO FRANCISCO',
-      'sao miguel': 'SAO FRANCISCO',
-      'seringueiras': 'SAO FRANCISCO',
-      'teixeiropolis': 'OURO PRETO DO OESTE',
-      'theobroma': 'JARU',
-      'urupa': 'OURO PRETO DO OESTE',
-      'vale do anari': 'MACHADINHO DOESTE',
-      'vale do paraiso': 'OURO PRETO DO OESTE',
-      'vilhena': 'VILHENA'
-    };
+    const SUPERINTENDENCIAS_RO = [
+      {
+        codigo: 'SUPER - Porto Velho',
+        nivel: 'Super I',
+        sede: 'Porto Velho',
+        municipios: ['PORTO VELHO', 'CANDEIAS DO JAMARI', 'ITAPUÃ DO OESTE'],
+        distritos: [
+          'CALAMA (Distrito - Porto Velho)',
+          'CUJUBIM GRANDE (Distrito - Porto Velho)',
+          'JACI-PARANÁ (Distrito - Porto Velho)',
+          'NAZARÉ (Distrito - Porto Velho)',
+          'SÃO CARLOS (Distrito - Porto Velho)',
+          'UNIÃO BANDEIRANTES (Distrito - Porto Velho)'
+        ]
+      },
+      {
+        codigo: 'SUPER - Ariquemes',
+        nivel: 'Super II',
+        sede: 'Ariquemes',
+        municipios: ['ARIQUEMES', 'ALTO PARAISO', 'CACAULÂNDIA', 'CUJUBIM', 'MONTE NEGRO', 'RIO CRESPO'],
+        distritos: []
+      },
+      {
+        codigo: 'SUPER - Cacoal',
+        nivel: 'Super II',
+        sede: 'Cacoal',
+        municipios: ['CACOAL', 'MINISTRO ANDREAZZA'],
+        distritos: ['RIOZINHO (Distrito - Cacoal)']
+      },
+      {
+        codigo: 'SUPER - Cerejeiras',
+        nivel: 'Super II',
+        sede: 'Cerejeiras',
+        municipios: ['CEREJEIRAS', 'CABIXI', 'COLORADO DO OESTE', 'CORUMBIARA', 'PIMENTEIRAS DO OESTE'],
+        distritos: []
+      },
+      {
+        codigo: 'SUPER - Guajará-Mirim',
+        nivel: 'Super II',
+        sede: 'Guajará-Mirim',
+        municipios: ['GUAJARÁ MIRIM', 'NOVA MAMORÉ'],
+        distritos: [
+          'IATA (Distrito - Guajará-Mirim)',
+          'NOVA DIMENSÃO (Distrito - Nova Mamoré)',
+          'SURPRESA (Distrito - Guajará-Mirim)'
+        ]
+      },
+      {
+        codigo: 'SUPER - Jaru',
+        nivel: 'Super II',
+        sede: 'Jaru',
+        municipios: ['JARU', 'GOVERNADOR JORGE TEIXEIRA', 'THEOBROMA'],
+        distritos: [
+          'BOM JESUS (Distrito - Jaru)',
+          'COLINA VERDE (Distrito - Gov. Jorge Teixeira)',
+          'SANTA CRUZ DA SERRA (Distrito - Jaru)',
+          'TARILÂNDIA (Distrito - Jaru)'
+        ]
+      },
+      {
+        codigo: 'SUPER - Ji-Paraná',
+        nivel: 'Super II',
+        sede: 'Ji-Paraná',
+        municipios: ['JI-PARANÁ', 'ALVORADA DO OESTE', 'PRESIDENTE MEDICI'],
+        distritos: [
+          'ESTRELA DE RONDÔNIA (Distrito - Presidente Médici)',
+          'NOVA COLINA (Distrito - Ji-Paraná)',
+          'NOVA LONDRINA (Distrito - Ji-Paraná)',
+          'NOVO RIACHUELO (Distrito - Presidente Médici)',
+          'VILA BANDEIRA BRANCA (Distrito - Presidente Médici)'
+        ]
+      },
+      {
+        codigo: 'SUPER - Ouro Preto do Oeste',
+        nivel: 'Super II',
+        sede: 'Ouro Preto do Oeste',
+        municipios: ['OURO PRETO DO OESTE', 'MIRANTE DA SERRA', 'NOVA UNIÃO', 'TEIXEIRÓPOLIS', 'URUPÁ', 'VALE DO PARAISO'],
+        distritos: ['RONDOMINAS (Distrito - Ouro Preto do Oeste)']
+      },
+      {
+        codigo: 'SUPER - Pimenta Bueno',
+        nivel: 'Super II',
+        sede: 'Pimenta Bueno',
+        municipios: ['PIMENTA BUENO', 'PARECIS', 'PRIMAVERA DE RONDÔNIA', 'SÃO FELIPE DO OESTE'],
+        distritos: []
+      },
+      {
+        codigo: 'SUPER - Rolim de Moura',
+        nivel: 'Super II',
+        sede: 'Rolim de Moura',
+        municipios: ['ROLIM DE MOURA', 'CASTANHEIRAS', 'NOVA BRASILÂNDIA DO OESTE', 'NOVO HORIZONTE DO OESTE', 'SANTA LUZIA DO OESTE'],
+        distritos: [
+          'MIGRANTINÓPOLIS (Distrito - Novo Horizonte do Oeste)',
+          'NOVA ESTRELA (Distrito - Rolim de Moura)'
+        ]
+      },
+      {
+        codigo: 'SUPER - Vilhena',
+        nivel: 'Super II',
+        sede: 'Vilhena',
+        municipios: ['VILHENA', 'CHUPINGUAIA'],
+        distritos: []
+      },
+      {
+        codigo: "SUPER - Alta Floresta D'Oeste",
+        nivel: 'Super III',
+        sede: "Alta Floresta D'Oeste",
+        municipios: ['ALTA FLORESTA DO OESTE', 'ALTO ALEGRE DOS PARECIS'],
+        distritos: []
+      },
+      {
+        codigo: 'SUPER - Buritis',
+        nivel: 'Super III',
+        sede: 'Buritis',
+        municipios: ['BURITIS', 'CAMPO NOVO DE RONDÔNIA'],
+        distritos: [
+          'JACINÓPOLIS (Distrito - Buritis)',
+          'RIO BRANCO (Distrito - Buritis)',
+          'RIO PARDO (Distrito - Buritis)'
+        ]
+      },
+      {
+        codigo: 'SUPER - Costa Marques',
+        nivel: 'Super III',
+        sede: 'Costa Marques',
+        municipios: ['COSTA MARQUES'],
+        distritos: ['SÃO DOMINGOS DO GUAPORÉ (Distrito - Costa Marques)']
+      },
+      {
+        codigo: "SUPER - Espigão D'Oeste",
+        nivel: 'Super III',
+        sede: "Espigão D'Oeste",
+        municipios: ['ESPIGÃO DO OESTE'],
+        distritos: []
+      },
+      {
+        codigo: 'SUPER - Extrema',
+        nivel: 'Super III',
+        sede: 'Extrema (Distrito de Porto Velho)',
+        municipios: ['PORTO VELHO'],
+        distritos: [
+          'EXTREMA (Distrito - Porto Velho)',
+          'NOVA CALIFÓRNIA (Distrito - Porto Velho)',
+          'VISTA ALEGRE DO ABUNÃ (Distrito - Porto Velho)'
+        ]
+      },
+      {
+        codigo: 'SUPER - Machadinho do Oeste',
+        nivel: 'Super III',
+        sede: 'Machadinho do Oeste',
+        municipios: ['MACHADINHO D’OESTE', 'VALE DO ANARI'],
+        distritos: []
+      },
+      {
+        codigo: 'SUPER - São Francisco do Guaporé',
+        nivel: 'Super III',
+        sede: 'São Francisco do Guaporé',
+        municipios: ['SÃO FRANCISCO DO GUAPORÉ', 'SÃO MIGUEL DO GUAPORÉ', 'SERINGUEIRAS'],
+        distritos: []
+      }
+    ];
+    window.SUPERINTENDENCIAS_RO = SUPERINTENDENCIAS_RO;
 
     function normalizarMunicipioParaSuper(mun) {
       if (!mun) return '';
-      return mun.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+      return mun.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
+    }
+
+    function encontrarSuperObj(valor) {
+      if (!valor) return null;
+      const n = normalizarMunicipioParaSuper(valor).replace(/^super\s*[-–]?\s*/i, '').trim();
+      if (!n || n === 'todos' || n === 'todas' || n === 'super regional') return null;
+      return SUPERINTENDENCIAS_RO.find(s => {
+        const sc = normalizarMunicipioParaSuper(s.codigo).replace(/^super\s*[-–]?\s*/i, '').trim();
+        const ss = normalizarMunicipioParaSuper(s.sede);
+        return sc === n || ss === n || sc.includes(n) || n.includes(sc);
+      }) || null;
     }
 
     function getSuperPorMunicipio(mun) {
       if (!mun) return '';
       const norm = normalizarMunicipioParaSuper(mun);
-      for (const [key, value] of Object.entries(MAPA_MUNICIPIOS_SUPER)) {
-        if (norm === key || norm.includes(key)) {
-          return 'SUPER - ' + value;
+      const baseNome = norm.split('(')[0].trim();
+      // 1. Verifica distritos primeiro (ex: Extrema, Nova Califórnia, Vista Alegre do Abunã -> SUPER - Extrema)
+      for (const s of SUPERINTENDENCIAS_RO) {
+        if (s.distritos.some(d => {
+          const dn = normalizarMunicipioParaSuper(d);
+          const db = dn.split('(')[0].trim();
+          return dn === norm || db === baseNome || norm.includes(db);
+        })) {
+          return s.codigo;
         }
       }
-      return 'SUPER Regional';
+      // 2. Verifica municípios
+      for (const s of SUPERINTENDENCIAS_RO) {
+        if (s.municipios.some(m => {
+          const mn = normalizarMunicipioParaSuper(m);
+          return mn === norm || mn === baseNome || norm.includes(mn) || mn.includes(baseNome);
+        })) {
+          return s.codigo;
+        }
+      }
+      return '';
     }
+
+    function popularSelectSuper(valorSelecionado) {
+      const selSup = document.getElementById('entidade-super');
+      if (!selSup) return;
+      selSup.innerHTML = '<option value="">Selecione a Superintendência (SUPER)...</option>' +
+        SUPERINTENDENCIAS_RO.map(s => `<option value="${s.codigo}">${s.nivel} — ${s.sede}</option>`).join('');
+      if (valorSelecionado) {
+        const match = encontrarSuperObj(valorSelecionado);
+        if (match) {
+          selSup.value = match.codigo;
+        } else if (valorSelecionado.toUpperCase() !== 'TODOS' && valorSelecionado.toUpperCase() !== 'SUPER REGIONAL') {
+          const opt = document.createElement('option');
+          opt.value = valorSelecionado;
+          opt.textContent = valorSelecionado;
+          selSup.appendChild(opt);
+          selSup.value = valorSelecionado;
+        }
+      }
+    }
+
+    function popularSelectMunicipiosPorSuper(superVal, manterValorAtual) {
+      const selMun = document.getElementById('entidade-municipio');
+      if (!selMun) return;
+      const atual = manterValorAtual ? selMun.value : '';
+      const superObj = encontrarSuperObj(superVal);
+
+      if (superObj) {
+        let html = `<option value="">Selecione o Município / Distrito (${superObj.sede})...</option>`;
+        if (superObj.municipios.length > 0) {
+          html += '<optgroup label="🏛️ Municípios">' +
+            superObj.municipios.map(m => `<option value="${m}">${m}</option>`).join('') +
+            '</optgroup>';
+        }
+        if (superObj.distritos.length > 0) {
+          html += '<optgroup label="📍 Distritos">' +
+            superObj.distritos.map(d => `<option value="${d}">${d}</option>`).join('') +
+            '</optgroup>';
+        }
+        selMun.innerHTML = html;
+      } else {
+        const munsBase = (window._municipiosPermitidos && window._municipiosPermitidos.length > 0)
+          ? window._municipiosPermitidos
+          : LISTA_MUNICIPIOS_RO;
+        const todosDistritos = [];
+        SUPERINTENDENCIAS_RO.forEach(s => {
+          s.distritos.forEach(d => {
+            if (!todosDistritos.includes(d)) todosDistritos.push(d);
+          });
+        });
+        let html = '<option value="">Selecione o Município / Distrito da escola / entidade...</option>';
+        html += '<optgroup label="🏛️ Municípios (52 de Rondônia)">' +
+          munsBase.map(m => `<option value="${m}">${m}</option>`).join('') +
+          '</optgroup>';
+        if (munsBase.length >= 50) {
+          html += '<optgroup label="📍 Distritos">' +
+            todosDistritos.sort((a, b) => a.localeCompare(b, 'pt-BR')).map(d => `<option value="${d}">${d}</option>`).join('') +
+            '</optgroup>';
+        }
+        selMun.innerHTML = html;
+      }
+
+      if (atual) {
+        const exists = Array.from(selMun.options).some(o => normalizarMunicipioParaSuper(o.value) === normalizarMunicipioParaSuper(atual));
+        if (exists) {
+          const found = Array.from(selMun.options).find(o => normalizarMunicipioParaSuper(o.value) === normalizarMunicipioParaSuper(atual));
+          if (found) selMun.value = found.value;
+        }
+      }
+    }
+
+    function aoMudarSuperNoForm(superVal) {
+      _superAtual = superVal || '';
+      window._superAtual = _superAtual;
+      popularSelectMunicipiosPorSuper(superVal, true);
+      if (typeof atualizarTodosBotoesSigap === 'function') atualizarTodosBotoesSigap();
+    }
+    window.aoMudarSuperNoForm = aoMudarSuperNoForm;
 
     function aoMudarMunicipioNoForm(mun) {
       if (!mun) return;
       const supEl = document.getElementById('entidade-super');
-      if (supEl) supEl.value = getSuperPorMunicipio(mun);
+      if (!supEl) return;
+      // Se já está em SUPER - Extrema e escolheu Porto Velho ou um de seus distritos, mantém Extrema
+      const superDetectada = getSuperPorMunicipio(mun);
+      if (superDetectada) {
+        if (!(supEl.value === 'SUPER - Extrema' && normalizarMunicipioParaSuper(mun) === 'porto velho')) {
+          supEl.value = superDetectada;
+          _superAtual = superDetectada;
+          window._superAtual = _superAtual;
+        }
+      }
     }
+
+    function mascaraCEP(input) {
+      if (!input) return;
+      let v = (input.value || '').replace(/\D/g, '').slice(0, 8);
+      if (v.length > 5) v = v.slice(0, 5) + '-' + v.slice(5);
+      input.value = v;
+    }
+    window.mascaraCEP = mascaraCEP;
+
+    function parseAtendimentoEspecialPcd(rawVal, fallbackPcd) {
+      const s = String(rawVal || '').trim();
+      let esp = 0;
+      let pcd = parseInt(String(fallbackPcd || '0').replace(/[^\d]/g, ''), 10) || 0;
+      if (s.includes(';') || /pcd/i.test(s) || /especial/i.test(s)) {
+        const mEsp = s.match(/especial\s*:\s*(\d+)/i);
+        const mPcd = s.match(/pcd\s*:\s*(\d+)/i);
+        if (mEsp || mPcd) {
+          esp = mEsp ? (parseInt(mEsp[1], 10) || 0) : 0;
+          if (mPcd) pcd = parseInt(mPcd[1], 10) || 0;
+        } else {
+          const parts = s.split(';').map(x => parseInt(x.replace(/[^\d]/g, ''), 10) || 0);
+          esp = parts[0] || 0;
+          if (parts.length > 1) pcd = parts[1] || 0;
+        }
+      } else {
+        esp = parseInt(s.replace(/[^\d]/g, ''), 10) || 0;
+      }
+      return { atendimentoEspecial: esp, alunosPcd: pcd };
+    }
+
+    function validarSomaEspecialEPcd(mostrarBalao = true) {
+      const elTotal = document.getElementById('entidade-alunos');
+      const elEsp = document.getElementById('entidade-alunos-laudados');
+      const elPcd = document.getElementById('entidade-alunos-pcd');
+      const balao = document.getElementById('balao-aviso-especial-pcd');
+      const txtBalao = document.getElementById('txt-balao-aviso-especial-pcd');
+      if (!elTotal || !elEsp || !elPcd) return true;
+
+      const total = parseInt(elTotal.value || '0', 10) || 0;
+      const esp = parseInt(elEsp.value || '0', 10) || 0;
+      const pcd = parseInt(elPcd.value || '0', 10) || 0;
+      const soma = esp + pcd;
+      const invalido = (soma > total);
+
+      if (invalido) {
+        elEsp.style.borderColor = '#ef4444';
+        elPcd.style.borderColor = '#ef4444';
+        if (balao && txtBalao && mostrarBalao) {
+          txtBalao.textContent = `⚠️ Atenção: Atendimento Especial (${esp}) + PCD (${pcd}) = ${soma} não pode ser maior que o Nº de Alunos da escola (${total})!`;
+          balao.style.display = 'block';
+        }
+      } else {
+        elEsp.style.borderColor = 'rgba(16, 185, 129, 0.65)';
+        elPcd.style.borderColor = 'rgba(250, 204, 21, 0.75)';
+        if (balao) balao.style.display = 'none';
+      }
+      return !invalido;
+    }
+    window.validarSomaEspecialEPcd = validarSomaEspecialEPcd;
 
     function getTituloCabecalhoCategoria(cat, mun) {
       const c = (cat || '').toUpperCase().trim();
@@ -3880,6 +4146,8 @@
         inputAlunos.readOnly = true;
         inputAlunos.title = 'Calculado automaticamente pela soma das quantidades informadas em cada modalidade';
       }
+
+      if (typeof validarSomaEspecialEPcd === 'function') validarSomaEspecialEPcd(true);
 
       // Atualiza o hidden input 'entidade-modalidade' com as modalidades e quantidades separadas por ';'
       const hiddenInput = document.getElementById('entidade-modalidade');
@@ -4694,9 +4962,16 @@
         setVal('entidade-cnpj', esc.cnpj);
         setVal('entidade-inep', esc.codigoInep || esc.inep);
         setVal('entidade-alunos', esc.totalMatricula || esc.alunos);
-        const valAtendEspSalvo = parseInt(esc.atendimentoEspecial || esc.alunosLaudados || esc.laudados || '0', 10) || 0;
+        const parsedEspPcd = parseAtendimentoEspecialPcd(esc.atendimentoEspecial || esc.alunosLaudados || esc.laudados || '0', esc.alunosPcd || esc.pcd || '0');
+        const valAtendEspSalvo = parsedEspPcd.atendimentoEspecial;
         setVal('entidade-alunos-laudados', String(valAtendEspSalvo));
-        setVal('entidade-alunos-pcd', String(parseInt(esc.alunosPcd || esc.pcd || '0', 10) || 0));
+        setVal('entidade-alunos-pcd', String(parsedEspPcd.alunosPcd));
+        if (esc.super) {
+          popularSelectSuper(esc.super);
+          popularSelectMunicipiosPorSuper(esc.super, false);
+          setVal('entidade-municipio', esc.municipio || '');
+        }
+        if (esc.competencia) setVal('entidade-competencia', esc.competencia);
         setVal('entidade-localidade', esc.localidade || esc.localizacao || 'Urbana');
 
         // Atualiza exibição da Última Atualização (CAM)
@@ -4723,6 +4998,7 @@
         const qtdAeeCarregado = obterQtdAeeSelecionada();
         _ultimoQtdAee = qtdAeeCarregado;
         setVal('entidade-alunos-laudados', String(Math.max(valAtendEspSalvo, qtdAeeCarregado)));
+        validarSomaEspecialEPcd(true);
 
         setVal('entidade-diretor', esc.diretor);
         setVal('entidade-contato-diretor', formatarTelefoneCelular(esc.contatoDiretor));
@@ -4737,6 +5013,7 @@
         setVal('entidade-bairro', esc.bairro);
         setVal('entidade-complemento', esc.complemento);
         setVal('entidade-cep', esc.cep);
+        mascaraCEP(document.getElementById('entidade-cep'));
         setVal('entidade-linha', esc.linha);
         setVal('entidade-rodovia-km', esc.rodoviaKm);
         setVal('entidade-sitio-rio', esc.sitioRio);
@@ -4876,6 +5153,12 @@
       limparModalidades();
       atualizarLinkAcessoPlusCode('');
       ajustarOpcoesModalidadePorCategoria(_categoriaAtual);
+      const balaoEsp = document.getElementById('balao-aviso-especial-pcd');
+      if (balaoEsp) balaoEsp.style.display = 'none';
+      if (_modoNovaEntidade) {
+        popularSelectSuper('');
+        popularSelectMunicipiosPorSuper('', false);
+      }
       atualizarBarraInfoEntidade();
       ativarAba(1);
       document.getElementById('entidade-nome')?.focus();
@@ -5025,6 +5308,22 @@
         if (alunos === '' || alunos === null) {
           if (!await validarObrigatorio('entidade-alunos', 'Nº de Alunos *', 1, 'Informe a quantidade de alunos matriculados.')) return;
         }
+        if (!validarSomaEspecialEPcd(true)) {
+          ativarAba(1, true);
+          const totA = parseInt(getVal('entidade-alunos') || '0', 10) || 0;
+          const espA = parseInt(getVal('entidade-alunos-laudados') || '0', 10) || 0;
+          const pcdA = parseInt(getVal('entidade-alunos-pcd') || '0', 10) || 0;
+          await exibirMensagemSiSCAM(
+            `A soma de Atendimento Especial (${espA}) + PCD (${pcdA}) = ${espA + pcdA} não pode ser maior que o Nº de Alunos da escola (${totA}).\n\nCorrija os valores para prosseguir.`,
+            {
+              titulo: '∴ SiSCAM ∴',
+              subtitulo: 'Validação de Alunos — Etapa 1',
+              tipo: 'requerido',
+              focoElemento: document.getElementById('entidade-alunos-laudados')
+            }
+          );
+          return;
+        }
       }
 
       // Validação dos Dados do Registrador (exigido apenas no link externo; na edição interna preserva o informado no link)
@@ -5067,19 +5366,10 @@
         return;
       }
 
-      // Validação da Aba 3 (Endereço & Localização — todos os campos obrigatórios)
+      // Validação da Aba 3 (Endereço & Localização — 3.4, 3.5, 3.6, 3.7, 3.8 e 3.9 são opcionais)
       if (!await validarObrigatorio('entidade-localidade', '3.1 - Localidade *', 3, 'Selecione se a escola é Urbana, Rural, Indígena ou Quilombola.')) return;
-      if (!await validarObrigatorio('entidade-endereco', '3.2 - Endereço (Rua / Av / Linha) *', 3)) return;
+      if (!await validarObrigatorio('entidade-endereco', '3.2 - Endereço (Rua / Av / Linha, Nº) *', 3)) return;
       if (!await validarObrigatorio('entidade-bairro', '3.3 - Bairro / Distrito / Linha *', 3)) return;
-      if (!await validarObrigatorio('entidade-complemento', '3.4 - Complemento *', 3, 'Informe um complemento ou ponto de referência (ou digite "Sem complemento").')) return;
-      if (!await validarObrigatorio('entidade-cep', '3.5 - CEP *', 3, 'Informe o CEP da unidade.')) return;
-      const locValSalvar = getVal('entidade-localidade');
-      if (locValSalvar && locValSalvar.toLowerCase() !== 'urbana') {
-        if (!await validarObrigatorio('entidade-linha', '3.6 - Linha / Estrada *', 3)) return;
-        if (!await validarObrigatorio('entidade-rodovia-km', '3.7 - Rodovia / BR / KM *', 3)) return;
-        if (!await validarObrigatorio('entidade-sitio-rio', '3.8 - Sítio / Fazenda / Gleba / Rio *', 3)) return;
-      }
-      if (!await validarObrigatorio('entidade-plus-code', '3.9 - Plus Code (Google Maps) *', 3, 'Informe o Plus Code da escola no Google Maps.')) return;
 
       // Validação da Aba 4 (Infraestrutura / Espaços - 29 campos obrigatórios)
       const camposInfra29 = [
@@ -5190,6 +5480,7 @@
       garantirMinimoAtendimentoEspecial();
       const atendEspFinal = getVal('entidade-alunos-laudados') || '0';
       const pcdFinal = getVal('entidade-alunos-pcd') || '0';
+      const atendEspPcdCelula = `Atendimento Especial: ${atendEspFinal}; PCD: ${pcdFinal}`;
       const ultAtualizacaoCam = _modoEdicaoDireta
         ? formatarUltimaAtualizacaoCAM()
         : ((typeof _escolaAtual !== 'undefined' && _escolaAtual && _escolaAtual.ultimaAtualizacao) ? _escolaAtual.ultimaAtualizacao : '');
@@ -5206,10 +5497,11 @@
         nome: nome,
         municipio: munEscolhido,
         alunos: getVal('entidade-alunos'),
-        alunosLaudados: atendEspFinal,
+        alunosLaudados: atendEspPcdCelula,
         atendimentoEspecial: atendEspFinal,
         alunosPcd: pcdFinal,
         pcd: pcdFinal,
+        atendimentoEspecialPcd: atendEspPcdCelula,
         modalidade: getVal('entidade-modalidade'),
         inep: getVal('entidade-inep'),
         cnpj: getVal('entidade-cnpj'),
@@ -5524,7 +5816,7 @@
               <span style="font-size:22px;">&#128424;&#65039;</span>
               <div>
                 <div class="siscam-modal-badge-title">
-                  <span class="siscam-delta">&#9650;</span> SiSCAM v1.182 <span class="siscam-delta">&#9650;</span>
+                  <span class="siscam-delta">&#9650;</span> SiSCAM v1.183 <span class="siscam-delta">&#9650;</span>
                 </div>
                 <div class="siscam-modal-subtag">Central de Impress&atilde;o e Relat&oacute;rios Oficiais</div>
               </div>
@@ -5817,7 +6109,7 @@
 
         const elSup = document.getElementById('entidade-super');
         const lblSup = document.getElementById('lbl-entidade-super');
-        if (elSup) elSup.readOnly = false;
+        if (elSup) elSup.disabled = false;
         if (lblSup) lblSup.textContent = '1.8 - Superintendência de Educação * (SUPER)';
 
         if (_modoNovaEntidade) {
@@ -5913,22 +6205,25 @@
       document.getElementById('param-super').textContent = _superAtual.toUpperCase() === 'TODOS' ? 'Todas as Superintendências (SUPER)' : (_superAtual || 'SUPER Regional');
       document.getElementById('param-parceria').textContent = _parceriaAtual.toUpperCase() === 'TODOS' ? 'Todos os Tipos' : _parceriaAtual.split('(')[0].trim();
 
-      // Inicializa Combo com SOMENTE os municípios permitidos pelo link
+      // Inicializa Combo de Superintendências (18 SUPERs de Rondônia) e Municípios/Distritos
+      const superInicialVal = (_superAtual && _superAtual.toUpperCase() !== 'TODOS' && _superAtual.toUpperCase() !== 'SUPER REGIONAL') ? _superAtual : '';
+      popularSelectSuper(superInicialVal);
+      popularSelectMunicipiosPorSuper(superInicialVal, false);
+
       const entMun = document.getElementById('entidade-municipio');
       if (entMun) {
-        entMun.innerHTML = '<option value="">Selecione o Município da escola / entidade...</option>' +
-          munsFiltrados.map(m => `<option value="${m}">${m}</option>`).join('');
-
         if (munsFiltrados.length === 1) {
-          entMun.value = munsFiltrados[0];
-          aoMudarMunicipioNoForm(munsFiltrados[0]);
+          const foundM = Array.from(entMun.options).find(o => normalizarMunicipioParaSuper(o.value) === normalizarMunicipioParaSuper(munsFiltrados[0]));
+          if (foundM) {
+            entMun.value = foundM.value;
+            aoMudarMunicipioNoForm(foundM.value);
+          }
         } else {
           entMun.value = '';
         }
       }
 
       document.getElementById('entidade-competencia').value = _competenciaAtual.toUpperCase() === 'TODOS' ? 'Municipal' : _competenciaAtual;
-      document.getElementById('entidade-super').value = _superAtual.toUpperCase() === 'TODOS' ? 'SUPER Regional' : (_superAtual || 'SUPER Regional');
       document.getElementById('entidade-categoria').value = _categoriaAtual.toUpperCase() === 'TODOS' ? 'Conselho Escolar' : _categoriaAtual;
       document.getElementById('entidade-parceria').value = _parceriaAtual.toUpperCase() === 'TODOS' ? 'Fomento (Termo de Fomento - F)' : _parceriaAtual;
 
