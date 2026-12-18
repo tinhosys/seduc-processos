@@ -1192,7 +1192,7 @@
     <div class="top-header-row">
       <div style="min-width: 130px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <div class="siscam-badge-delta" style="display:inline-flex; align-items:center; gap:6px; color:#38bdf8; font-size:12.5px; font-weight:900; letter-spacing:1.2px; background:rgba(56,189,248,0.12); padding:4px 10px; border-radius:6px; border:1px solid rgba(56,189,248,0.35); text-shadow:0 0 8px rgba(56,189,248,0.7); font-family:'Segoe UI',monospace,sans-serif;" title="Sistema Integrado CAM - SEDUC/RO">
-          <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM v1.181 <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>
+          <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM v1.182 <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>
         </div>
         <span id="badge-modo-direto-topo" style="display:none; align-items:center; gap:5px; background:rgba(16,185,129,0.2); border:1px solid #34d399; color:#34d399; font-size:11px; font-weight:800; padding:4px 10px; border-radius:6px; white-space:nowrap;">
           🔓 EDIÇÃO DIRETA • SEM PRAZO
@@ -1232,7 +1232,7 @@
            target="_blank" rel="noopener noreferrer"
            title="Fale conosco no WhatsApp: (69) 99906-4881">
           <img id="img-banner-lateral"
-               src="img/banner-cadastre-escolas-vertical.png?v=v1.181"
+               src="img/banner-cadastre-escolas-vertical.png?v=v1.182"
                alt="Cadastre Todas as Escolas do Seu Município - CAM SEDUC/RO - Chame no WhatsApp (69) 99906-4881"
                class="sidebar-banner-img">
         </a>
@@ -1505,18 +1505,22 @@
                   <span style="color:#64748b; font-size:11px;">Nenhuma modalidade selecionada</span>
                 </div>
               <div id="wrap-entidade-alunos">
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
                   <div>
                     <label for="entidade-alunos">1.6 - Nº de Alunos * (Soma)</label>
                     <input type="number" id="entidade-alunos" min="0" readonly class="form-control" placeholder="0" value="0" title="Calculado automaticamente pela soma das quantidades informadas em cada modalidade" style="background:#1e293b; border-color:#38bdf8; color:#38bdf8; font-weight:800; cursor:not-allowed;">
                   </div>
                   <div>
-                    <label for="entidade-alunos-laudados" style="color:#4ade80; font-weight:800;">Laudados (Só Info)</label>
-                    <input type="number" id="entidade-alunos-laudados" min="0" step="1" class="form-control" placeholder="0" value="0" inputmode="numeric" pattern="[0-9]*" onkeydown="if(['.',',','-','+','e','E'].includes(event.key)) event.preventDefault();" oninput="this.value = this.value.replace(/\D/g, '');" title="Quantidade de alunos laudados (soma dos laudos). Apenas informativo — não soma novamente no total de alunos." style="background:#0f172a; border-color:rgba(16, 185, 129, 0.55); color:#4ade80; font-weight:800;">
+                    <label for="entidade-alunos-laudados" style="color:#4ade80; font-weight:800;">Atendimento Especial</label>
+                    <input type="number" id="entidade-alunos-laudados" min="0" step="1" class="form-control" placeholder="0" value="0" inputmode="numeric" pattern="[0-9]*" onkeydown="if(['.',',','-','+','e','E'].includes(event.key)) event.preventDefault();" oninput="this.value = this.value.replace(/\D/g, '');" onblur="garantirMinimoAtendimentoEspecial()" title="Todos os alunos AEE já somam aqui automaticamente. Pode somar outros neurodivergentes/laudados (ex: TDAH). Informação complementar — não soma no total de alunos." style="background:#0f172a; border-color:rgba(16, 185, 129, 0.65); color:#4ade80; font-weight:800;">
+                  </div>
+                  <div>
+                    <label for="entidade-alunos-pcd" style="color:#facc15; font-weight:800;">PCD</label>
+                    <input type="number" id="entidade-alunos-pcd" min="0" step="1" class="form-control" placeholder="0" value="0" inputmode="numeric" pattern="[0-9]*" onkeydown="if(['.',',','-','+','e','E'].includes(event.key)) event.preventDefault();" oninput="this.value = this.value.replace(/\D/g, '');" title="Quantidade de alunos PCD (em qualquer categoria). Informação complementar — não soma no total de alunos." style="background:#0f172a; border-color:rgba(250, 204, 21, 0.75); color:#fde047; font-weight:800;">
                   </div>
                 </div>
-                <div style="margin-top:4px; font-size:10.5px; color:#94a3b8; line-height:1.3;">
-                  ℹ️ <strong style="color:#4ade80;">Laudados:</strong> soma dos laudos (só informação, não soma no total).
+                <div style="margin-top:4px; font-size:10.5px; color:#94a3b8; line-height:1.35;">
+                  ℹ️ <strong style="color:#4ade80;">Atendimento Especial</strong> (todos os alunos AEE já somam aqui + outros neurodivergentes/TDAH com laudo) e <strong style="color:#facc15;">PCD</strong> são informações complementares — <strong>não somam</strong> no total de alunos.
                 </div>
               </div>
               </div>
@@ -1524,13 +1528,32 @@
 
             <div class="grid-2" style="grid-template-columns: 1fr 1fr;">
               <div>
-                <label>1.7 - Competência * (Fixada)</label>
-                <input type="text" id="entidade-competencia" readonly class="form-control" value="Municipal">
+                <label id="lbl-entidade-competencia">1.7 - Competência * (Fixada)</label>
+                <select id="entidade-competencia" class="form-control" disabled onchange="_competenciaAtual = this.value;">
+                  <option value="Municipal">Municipal</option>
+                  <option value="Estadual">Estadual</option>
+                  <option value="Privada/Filantrópica">Privada/Filantrópica</option>
+                  <option value="Federal">Federal</option>
+                </select>
               </div>
               <div>
-                <label>1.8 - Superintendência de Educação * (SUPER) (Fixada)</label>
-                <input type="text" id="entidade-super" readonly class="form-control" placeholder="Superintendência de Educação">
+                <label id="lbl-entidade-super">1.8 - Superintendência de Educação * (SUPER) (Fixada)</label>
+                <input type="text" id="entidade-super" readonly class="form-control" placeholder="Superintendência de Educação" onchange="_superAtual = this.value;">
               </div>
+            </div>
+            <div id="wrap-categoria-nova-entidade" style="display:none; margin-top:10px;">
+              <label for="entidade-categoria-select">Categoria da Entidade *</label>
+              <select id="entidade-categoria-select" class="form-control" onchange="aoMudarCategoriaNovaEntidade(this.value)">
+                <option value="Conselho Escolar">Conselho Escolar</option>
+                <option value="APAE">APAE</option>
+                <option value="EFA - Escola Família Agrícola">EFA - Escola Família Agrícola</option>
+                <option value="Prefeitura Municipal">Prefeitura Municipal</option>
+                <option value="Associação / OSC">Associação / OSC</option>
+                <option value="Outra Entidade">Outra Entidade</option>
+              </select>
+            </div>
+            <div id="box-ultima-atualizacao-cam" style="display:none; margin-top:10px; padding:8px 12px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.3); border-radius:8px; font-size:12px; color:#cbd5e1; align-items:center; justify-content:space-between; gap:8px;">
+              <span>🕒 <strong style="color:#38bdf8;">Última Atualização (CAM):</strong> <span id="txt-ultima-atualizacao-cam" style="color:#f8fafc; font-weight:700;">-</span></span>
             </div>
 
             <!-- DADOS DO REGISTRADOR (QUEM FEZ A INFORMAÇÃO) -->
@@ -2245,10 +2268,10 @@
   <div id="toast-msg"></div>
 
   <!-- SCRIPTS ESSENCIAIS -->
-  <script src="js/combobox-dynamic.js?v=v1.181"></script>
-  <script src="js/dados.js?v=v1.181"></script>
-  <script src="js/escolas.js?v=v1.181"></script>
-  <script src="js/relatorios-impressao.js?v=1.181"></script>
+  <script src="js/combobox-dynamic.js?v=v1.182"></script>
+  <script src="js/dados.js?v=v1.182"></script>
+  <script src="js/escolas.js?v=v1.182"></script>
+  <script src="js/relatorios-impressao.js?v=1.182"></script>
 
   <script>
     /* ============================================================
@@ -2334,9 +2357,55 @@
     let _escolaAtual = null;
     let _linkExpirado = false;
     let _modoEdicaoDireta = false;
+    let _modoNovaEntidade = false;
+    let _ultimoQtdAee = 0;
     let _escolasLinkFiltro = [];
     let _abaAtualSigap = 1;
     let _usuarioLogadoEditor = '';
+
+    function obterNomeSimplesUsuarioCadastro() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const simplesParam = (params.get('editorSimples') || '').trim();
+        if (simplesParam) return simplesParam;
+        const raw = sessionStorage.getItem('sap_user_data') || localStorage.getItem('sap_user_data');
+        if (raw) {
+          const u = JSON.parse(raw);
+          const ns = (u.nomeSimples || u.nome || '').toString().trim();
+          if (ns) return ns;
+          const nc = (u.nomeCompleto || u.name || '').toString().trim();
+          if (nc) return nc.split(/\s+/)[0];
+        }
+        const editorParam = (params.get('editor') || params.get('usuario') || '').trim();
+        if (editorParam) {
+          return editorParam.replace(/\s*\([^)]*\)\s*$/, '').trim().split(/\s+/)[0] || editorParam;
+        }
+      } catch (e) {}
+      return 'Servidor CAM';
+    }
+
+    function formatarUltimaAtualizacaoCAM() {
+      const nomeSimples = obterNomeSimplesUsuarioCadastro();
+      const agora = new Date().toLocaleString('pt-BR', {
+        timeZone: 'America/Porto_Velho',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+      return `${nomeSimples} - ${agora}`;
+    }
+
+    function aoMudarCategoriaNovaEntidade(val) {
+      _categoriaAtual = val || 'Conselho Escolar';
+      window._categoriaAtual = _categoriaAtual;
+      const hid = document.getElementById('entidade-categoria');
+      if (hid) hid.value = _categoriaAtual;
+      if (typeof atualizarLegendasPorCategoria === 'function') atualizarLegendasPorCategoria(_categoriaAtual);
+      if (typeof ajustarOpcoesModalidadePorCategoria === 'function') ajustarOpcoesModalidadePorCategoria(_categoriaAtual);
+    }
+    window.aoMudarCategoriaNovaEntidade = aoMudarCategoriaNovaEntidade;
 
     function obterUsuarioLogadoCadastro() {
       if (_usuarioLogadoEditor) return _usuarioLogadoEditor;
@@ -3776,6 +3845,7 @@
 
       const rows = drop.querySelectorAll('.mod-item-row');
       let totalAlunos = 0;
+      let qtdAeeAtual = 0;
       const modalidadesDetalhes = [];
       const modalidadesNomes = [];
 
@@ -3785,10 +3855,23 @@
         if (cb && cb.checked) {
           const qtd = parseInt(inp ? inp.value : '0', 10) || 0;
           totalAlunos += qtd;
+          const vLow = (cb.value || '').toLowerCase();
+          if (vLow.includes('aee') || vLow.includes('especial')) {
+            qtdAeeAtual += qtd;
+          }
           modalidadesNomes.push(cb.value);
           modalidadesDetalhes.push(`${cb.value}: ${qtd}`);
         }
       });
+
+      // Todos os alunos AEE são Atendimento Especial (soma automática sem somar no total de alunos)
+      const inpAtendEsp = document.getElementById('entidade-alunos-laudados');
+      if (inpAtendEsp && qtdAeeAtual !== _ultimoQtdAee) {
+        const atualEsp = parseInt(inpAtendEsp.value, 10) || 0;
+        const extrasForaAee = Math.max(0, atualEsp - _ultimoQtdAee);
+        inpAtendEsp.value = qtdAeeAtual + extrasForaAee;
+        _ultimoQtdAee = qtdAeeAtual;
+      }
 
       // Atualiza o campo Nº de Alunos (circulado em amarelo na Imagem 1)
       const inputAlunos = document.getElementById('entidade-alunos');
@@ -3841,6 +3924,36 @@
         }
       }
     }
+
+    function obterQtdAeeSelecionada() {
+      const drop = document.getElementById('drop-modalidade-opcoes');
+      if (!drop) return 0;
+      let qtdAee = 0;
+      drop.querySelectorAll('.mod-item-row').forEach(row => {
+        const cb = row.querySelector('.mod-checkbox');
+        const inp = row.querySelector('.mod-qtd-input');
+        if (cb && cb.checked) {
+          const vLow = (cb.value || '').toLowerCase();
+          if (vLow.includes('aee') || vLow.includes('especial')) {
+            qtdAee += parseInt(inp ? inp.value : '0', 10) || 0;
+          }
+        }
+      });
+      return qtdAee;
+    }
+
+    function garantirMinimoAtendimentoEspecial() {
+      const inpAtendEsp = document.getElementById('entidade-alunos-laudados');
+      if (!inpAtendEsp) return;
+      const qtdAee = obterQtdAeeSelecionada();
+      const atual = parseInt(inpAtendEsp.value, 10) || 0;
+      if (atual < qtdAee) {
+        inpAtendEsp.value = qtdAee;
+        showToast(`Atendimento Especial ajustado para no mínimo ${qtdAee} (total de alunos AEE).`, 3000);
+      }
+      _ultimoQtdAee = qtdAee;
+    }
+    window.garantirMinimoAtendimentoEspecial = garantirMinimoAtendimentoEspecial;
 
     function setModalidadesSelecionadas(str, totalAlunosFallback) {
       limparModalidades();
@@ -4581,16 +4694,35 @@
         setVal('entidade-cnpj', esc.cnpj);
         setVal('entidade-inep', esc.codigoInep || esc.inep);
         setVal('entidade-alunos', esc.totalMatricula || esc.alunos);
-        setVal('entidade-alunos-laudados', esc.alunosLaudados || esc.laudados || '0');
+        const valAtendEspSalvo = parseInt(esc.atendimentoEspecial || esc.alunosLaudados || esc.laudados || '0', 10) || 0;
+        setVal('entidade-alunos-laudados', String(valAtendEspSalvo));
+        setVal('entidade-alunos-pcd', String(parseInt(esc.alunosPcd || esc.pcd || '0', 10) || 0));
         setVal('entidade-localidade', esc.localidade || esc.localizacao || 'Urbana');
 
-        // Dados do Registrador
+        // Atualiza exibição da Última Atualização (CAM)
+        const boxUlt = document.getElementById('box-ultima-atualizacao-cam');
+        const txtUlt = document.getElementById('txt-ultima-atualizacao-cam');
+        if (boxUlt && txtUlt) {
+          if (esc.ultimaAtualizacao) {
+            txtUlt.textContent = esc.ultimaAtualizacao;
+            boxUlt.style.display = 'flex';
+          } else {
+            txtUlt.textContent = '-';
+            boxUlt.style.display = 'none';
+          }
+        }
+
+        // Dados do Registrador (preservados somente se vieram do link da escola)
         setVal('entidade-registrador-nome', esc.registradorNome || '');
         setVal('entidade-registrador-telefone', formatarTelefoneCelular(esc.registradorTelefone || ''));
         setVal('entidade-registrador-email', esc.registradorEmail || '');
         setVal('entidade-registrador-cargo', esc.registradorCargo || '');
 
+        _ultimoQtdAee = 0;
         setModalidadesSelecionadas(esc.modalidade || esc.modalidadeStr || '', esc.totalMatricula || esc.alunos);
+        const qtdAeeCarregado = obterQtdAeeSelecionada();
+        _ultimoQtdAee = qtdAeeCarregado;
+        setVal('entidade-alunos-laudados', String(Math.max(valAtendEspSalvo, qtdAeeCarregado)));
 
         setVal('entidade-diretor', esc.diretor);
         setVal('entidade-contato-diretor', formatarTelefoneCelular(esc.contatoDiretor));
@@ -4694,8 +4826,9 @@
     // Limpar Formulário
     function limparFormulario() {
       _escolaAtual = null;
+      _ultimoQtdAee = 0;
       const ids = [
-        'entidade-id', 'entidade-linha-planilha', 'entidade-nome', 'entidade-cnpj', 'entidade-inep', 'entidade-alunos', 'entidade-alunos-laudados',
+        'entidade-id', 'entidade-linha-planilha', 'entidade-nome', 'entidade-cnpj', 'entidade-inep', 'entidade-alunos', 'entidade-alunos-laudados', 'entidade-alunos-pcd',
         'entidade-diretor', 'entidade-contato-diretor', 'entidade-telefone', 'entidade-email',
         'entidade-secretario', 'entidade-contato-secretario', 'entidade-redes',
         'entidade-endereco', 'entidade-bairro', 'entidade-complemento', 'entidade-cep',
@@ -5054,13 +5187,29 @@
       const semRedeVal = (nenhumaChk && nenhumaChk.checked) ? 'Sim' : 'Não';
 
       const id = getVal('entidade-id') || `ent_${Date.now()}`;
+      garantirMinimoAtendimentoEspecial();
+      const atendEspFinal = getVal('entidade-alunos-laudados') || '0';
+      const pcdFinal = getVal('entidade-alunos-pcd') || '0';
+      const ultAtualizacaoCam = _modoEdicaoDireta
+        ? formatarUltimaAtualizacaoCAM()
+        : ((typeof _escolaAtual !== 'undefined' && _escolaAtual && _escolaAtual.ultimaAtualizacao) ? _escolaAtual.ultimaAtualizacao : '');
+
+      // Somente cadastros que chegam pelo link trazem o nome de quem lançou os dados na escola
+      const finalRegNome = _modoNovaEntidade ? '' : (_modoEdicaoDireta ? ((_escolaAtual && _escolaAtual.registradorNome) || regNome || '') : regNome);
+      const finalRegTel = _modoNovaEntidade ? '' : (_modoEdicaoDireta ? ((_escolaAtual && _escolaAtual.registradorTelefone) || regTel || '') : regTel);
+      const finalRegEmail = _modoNovaEntidade ? '' : (_modoEdicaoDireta ? ((_escolaAtual && _escolaAtual.registradorEmail) || regEmail || '') : regEmail);
+      const finalRegCargo = _modoNovaEntidade ? '' : (_modoEdicaoDireta ? ((_escolaAtual && _escolaAtual.registradorCargo) || regCargo || '') : regCargo);
+
       const novaEntidade = {
         id: id,
-        categoria: _categoriaAtual,
+        categoria: getVal('entidade-categoria') || _categoriaAtual,
         nome: nome,
         municipio: munEscolhido,
         alunos: getVal('entidade-alunos'),
-        alunosLaudados: getVal('entidade-alunos-laudados') || '0',
+        alunosLaudados: atendEspFinal,
+        atendimentoEspecial: atendEspFinal,
+        alunosPcd: pcdFinal,
+        pcd: pcdFinal,
         modalidade: getVal('entidade-modalidade'),
         inep: getVal('entidade-inep'),
         cnpj: getVal('entidade-cnpj'),
@@ -5068,7 +5217,7 @@
         bairro: getVal('entidade-bairro'),
         complemento: getVal('entidade-complemento'),
         cep: getVal('entidade-cep'),
-        competencia: _competenciaAtual,
+        competencia: getVal('entidade-competencia') || _competenciaAtual,
         super: getVal('entidade-super') || _superAtual,
         redesSociais: getVal('entidade-redes'),
         telefone: getVal('entidade-telefone'),
@@ -5084,11 +5233,12 @@
         youtube: ytVal,
         outroSite: outroVal,
         semRedeSocial: semRedeVal,
-        // Dados de quem fez a informação (Registrador):
-        registradorNome: regNome,
-        registradorTelefone: regTel,
-        registradorEmail: regEmail,
-        registradorCargo: regCargo,
+        // Dados de quem fez a informação (Registrador — somente link da escola):
+        registradorNome: finalRegNome,
+        registradorTelefone: finalRegTel,
+        registradorEmail: finalRegEmail,
+        registradorCargo: finalRegCargo,
+        ultimaAtualizacao: ultAtualizacaoCam,
         // Campos de Endereço:
         linha: getVal('entidade-linha'),
         rodoviaKm: getVal('entidade-rodovia-km'),
@@ -5130,7 +5280,7 @@
         observacoes: getVal('entidade-observacoes'),
         linhaPlanilha: getVal('entidade-linha-planilha') || '',
         dispositivo: (navigator.userAgentData?.platform || navigator.platform || 'Dispositivo') + ' • ' + (navigator.userAgent.includes('Mobile') ? 'Celular/Tablet' : 'Computador'),
-        usuarioEditor: obterUsuarioLogadoCadastro() || (regNome ? (regCargo ? `${regNome} (${regCargo})` : regNome) : ''),
+        usuarioEditor: _modoEdicaoDireta ? ultAtualizacaoCam : (finalRegNome ? (finalRegCargo ? `${finalRegNome} (${finalRegCargo})` : finalRegNome) : ''),
         codigoLocalizador: (typeof _escolaAtual !== 'undefined' && _escolaAtual && (_escolaAtual.codigoLocalizador || _escolaAtual.localizador)) || gerarCodigoLocalizador(),
         dataHoraRegistro: new Date().toLocaleString('pt-BR', { timeZone: 'America/Porto_Velho', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }) || new Date().toLocaleString('pt-BR')
       };
@@ -5374,7 +5524,7 @@
               <span style="font-size:22px;">&#128424;&#65039;</span>
               <div>
                 <div class="siscam-modal-badge-title">
-                  <span class="siscam-delta">&#9650;</span> SiSCAM v1.181 <span class="siscam-delta">&#9650;</span>
+                  <span class="siscam-delta">&#9650;</span> SiSCAM v1.182 <span class="siscam-delta">&#9650;</span>
                 </div>
                 <div class="siscam-modal-subtag">Central de Impress&atilde;o e Relat&oacute;rios Oficiais</div>
               </div>
@@ -5531,6 +5681,9 @@
           alunos: getVal('entidade-alunos') || '0',
           totalMatricula: getVal('entidade-alunos') || '0',
           alunosLaudados: getVal('entidade-alunos-laudados') || '0',
+          atendimentoEspecial: getVal('entidade-alunos-laudados') || '0',
+          alunosPcd: getVal('entidade-alunos-pcd') || '0',
+          ultimaAtualizacao: (_escolaAtual && _escolaAtual.ultimaAtualizacao) || (_modoEdicaoDireta ? formatarUltimaAtualizacaoCAM() : ''),
           modalidades: getVal('entidade-modalidade') || mods.join(', ') || 'Não informado',
           modalidade: getVal('entidade-modalidade') || mods.join(', ') || 'Não informado',
           competencia: getVal('entidade-competencia') || _competenciaAtual || 'Municipal',
@@ -5613,7 +5766,9 @@
     window.addEventListener('DOMContentLoaded', () => {
       const params = new URLSearchParams(window.location.search);
       const modoParam = (params.get('modo') || '').trim().toLowerCase();
-      _modoEdicaoDireta = (modoParam === 'direto' || params.get('semPrazo') === '1' || params.get('sem_prazo') === '1');
+      _modoNovaEntidade = (params.get('nova') === '1' || modoParam === 'nova');
+      window._modoNovaEntidade = _modoNovaEntidade;
+      _modoEdicaoDireta = (_modoNovaEntidade || modoParam === 'direto' || params.get('semPrazo') === '1' || params.get('sem_prazo') === '1');
       window._modoEdicaoDireta = _modoEdicaoDireta;
 
       const escolaParam = (params.get('escola') || params.get('escolas') || '').trim();
@@ -5624,23 +5779,25 @@
       }
       window._escolasLinkFiltro = _escolasLinkFiltro;
 
-      const isModoSingle = params.get('single') === '1';
+      const isModoSingle = (params.get('single') === '1' || _modoNovaEntidade);
       window._modoSingleEscola = isModoSingle;
       if (isModoSingle) {
         const tblWrapInit = document.getElementById('cadastro-table-wrapper');
         if (tblWrapInit) tblWrapInit.style.display = 'none';
       }
-      const usrLogado = obterUsuarioLogadoCadastro();
+      const usrSimples = obterNomeSimplesUsuarioCadastro();
       if (_modoEdicaoDireta) {
         const badgeDireto = document.getElementById('badge-modo-direto-topo');
         if (badgeDireto) {
           badgeDireto.style.display = 'inline-flex';
-          if (usrLogado) badgeDireto.textContent = `🔓 EDIÇÃO DIRETA • ${usrLogado}`;
+          badgeDireto.textContent = _modoNovaEntidade
+            ? `➕ NOVA ENTIDADE • ${usrSimples}`
+            : `🔓 EDIÇÃO DIRETA • ${usrSimples}`;
         }
         const wrapCombo = document.getElementById('wrap-combo-localizar-escola-direta');
         if (wrapCombo && !isModoSingle) wrapCombo.style.display = 'block';
 
-        // Simplificação limpa para edição interna (Imagem 3): oculta banner lateral, prazo, parâmetros e registrador
+        // Simplificação limpa para edição/cadastro interno: oculta banner lateral, prazo, parâmetros e registrador
         const sideBanner = document.getElementById('sidebar-banner-wrapper');
         if (sideBanner) sideBanner.style.display = 'none';
         const prazoEl = document.querySelector('.prazo-banner');
@@ -5651,6 +5808,22 @@
         if (boxReg) boxReg.style.display = 'none';
         const splitRow = document.getElementById('cadastro-split-row');
         if (splitRow) splitRow.style.display = 'block';
+
+        // No modo Nova Entidade (sem amarra) ou Edição Direta, libera Competência e SUPER
+        const elComp = document.getElementById('entidade-competencia');
+        const lblComp = document.getElementById('lbl-entidade-competencia');
+        if (elComp) elComp.disabled = false;
+        if (lblComp) lblComp.textContent = '1.7 - Competência *';
+
+        const elSup = document.getElementById('entidade-super');
+        const lblSup = document.getElementById('lbl-entidade-super');
+        if (elSup) elSup.readOnly = false;
+        if (lblSup) lblSup.textContent = '1.8 - Superintendência de Educação * (SUPER)';
+
+        if (_modoNovaEntidade) {
+          const wrapCat = document.getElementById('wrap-categoria-nova-entidade');
+          if (wrapCat) wrapCat.style.display = 'block';
+        }
       }
 
       const rawMunParam = (params.get('mun') || 'Todos').trim();
@@ -5703,11 +5876,16 @@
       const tituloCabecalho = getTituloCabecalhoCategoria(_categoriaAtual, isAllSelected ? 'Todos os Municípios' : munLabelBadge);
       const topoEntidade = document.getElementById('topo-linha-entidade');
       const topoMunicipios = document.getElementById('topo-linha-municipios');
-      if (topoEntidade && tituloCabecalho && tituloCabecalho.entidade) {
-        topoEntidade.textContent = tituloCabecalho.entidade;
-      }
-      if (topoMunicipios && tituloCabecalho && tituloCabecalho.municipios) {
-        topoMunicipios.textContent = tituloCabecalho.municipios;
+      if (_modoNovaEntidade) {
+        if (topoEntidade) topoEntidade.textContent = 'CADASTRO DE NOVA ENTIDADE / ESCOLA';
+        if (topoMunicipios) topoMunicipios.textContent = 'SEDUC / CAM / RO';
+      } else {
+        if (topoEntidade && tituloCabecalho && tituloCabecalho.entidade) {
+          topoEntidade.textContent = tituloCabecalho.entidade;
+        }
+        if (topoMunicipios && tituloCabecalho && tituloCabecalho.municipios) {
+          topoMunicipios.textContent = tituloCabecalho.municipios;
+        }
       }
 
       const entNomeWhats = (tituloCabecalho && tituloCabecalho.entidade) ? tituloCabecalho.entidade : (_categoriaAtual || 'Conselho Escolar');
@@ -5778,8 +5956,10 @@
       // Atualiza Título da Tabela
       document.getElementById('titulo-tabela-municipio').textContent = isAllSelected ? 'TODOS OS MUNICÍPIOS' : munLabelBadge.toUpperCase();
 
-      // Carrega Escolas vinculadas aos parâmetros
-      carregarEscolasDoMunicipio();
+      // Carrega Escolas vinculadas aos parâmetros (exceto no cadastro de Nova Entidade, que inicia limpo sem amarra)
+      if (!_modoNovaEntidade) {
+        carregarEscolasDoMunicipio();
+      }
 
       // Foca no nome da escola para digitação imediata
       setTimeout(() => {

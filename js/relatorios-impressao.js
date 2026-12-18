@@ -286,7 +286,7 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.181', window.location.href).href;
+    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.182', window.location.href).href;
 
     const win = window.open('', '_blank');
     if (!win) {
@@ -695,8 +695,12 @@
           <span class="cell-val" style="font-weight:800; color:#059669;">${(esc.totalMatricula !== undefined && esc.totalMatricula !== '') ? esc.totalMatricula : (esc.alunos || '0')}</span>
         </div>
         <div class="data-cell">
-          <span class="cell-label">Qtde Neurodivergência</span>
-          <span class="cell-val" style="font-weight:800; color:#0284c7;">${(esc.alunosLaudados !== undefined && esc.alunosLaudados !== '') ? esc.alunosLaudados : (esc.laudados || '0')}</span>
+          <span class="cell-label">Atendimento Especial</span>
+          <span class="cell-val" style="font-weight:800; color:#059669;">${(esc.atendimentoEspecial !== undefined && esc.atendimentoEspecial !== '') ? esc.atendimentoEspecial : ((esc.alunosLaudados !== undefined && esc.alunosLaudados !== '') ? esc.alunosLaudados : (esc.laudados || '0'))}</span>
+        </div>
+        <div class="data-cell">
+          <span class="cell-label">PCD</span>
+          <span class="cell-val" style="font-weight:800; color:#b45309;">${(esc.alunosPcd !== undefined && esc.alunosPcd !== '') ? esc.alunosPcd : (esc.pcd || '0')}</span>
         </div>
         <div class="data-cell">
           <span class="cell-label">1.7 - Competência / Esfera</span>
@@ -859,9 +863,13 @@
           <span class="cell-label">1.11 - E-mail do Registrador</span>
           <span class="cell-val">${esc.registradorEmail || 'Não informado'}</span>
         </div>
-        <div class="data-cell span-2">
+        <div class="data-cell">
           <span class="cell-label">Data / Hora do Registro</span>
           <span class="cell-val">${esc.dataHoraRegistro || esc.dataHora || '-'}</span>
+        </div>
+        <div class="data-cell">
+          <span class="cell-label">Última Atualização (CAM)</span>
+          <span class="cell-val" style="font-weight:700; color:#0369a1;">${esc.ultimaAtualizacao || '-'}</span>
         </div>
       </div>
     </div>
@@ -1011,7 +1019,7 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.181', window.location.href).href;
+    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.182', window.location.href).href;
 
     // Agrupa por Município (ACOMODE E INFORME MUNICÍPIO COMO GRUPO)
     const agrupadoPorMunicipio = {};

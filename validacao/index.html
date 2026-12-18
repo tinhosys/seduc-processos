@@ -30,11 +30,12 @@
       text-align: center;
       background: #ffffff;
       border-radius: 10px;
-      padding: 12px 16px;
+      padding: 14px 20px;
       margin-bottom: 18px;
     }
     .logo-wrap img {
-      max-height: 62px;
+      max-height: 112px;
+      max-width: 100%;
       width: auto;
       object-fit: contain;
     }
@@ -56,12 +57,18 @@
     }
     .input-group {
       display: flex;
-      gap: 10px;
+      flex-direction: column;
+      gap: 12px;
       margin-bottom: 14px;
     }
+    .btn-actions-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
     .chave-input {
-      flex: 1;
-      height: 50px;
+      width: 100%;
+      height: 52px;
       background: #1e293b;
       border: 2px solid #334155;
       border-radius: 10px;
@@ -79,13 +86,14 @@
       box-shadow: 0 0 18px rgba(56, 189, 248, 0.3);
     }
     .btn-validar {
-      height: 50px;
+      flex: 1;
+      height: 48px;
       padding: 0 22px;
       background: linear-gradient(135deg, #0284c7, #0369a1);
       border: 1.5px solid #38bdf8;
       border-radius: 10px;
       color: #ffffff;
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -98,6 +106,25 @@
     .btn-validar:disabled {
       opacity: 0.6;
       cursor: wait;
+    }
+    .btn-fechar {
+      height: 48px;
+      padding: 0 22px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1.5px solid rgba(248, 113, 113, 0.55);
+      border-radius: 10px;
+      color: #fca5a5;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .btn-fechar:hover {
+      background: rgba(239, 68, 68, 0.28);
+      color: #ffffff;
+      border-color: #f87171;
+      transform: translateY(-1px);
     }
     .resultado-box {
       display: none;
@@ -160,7 +187,8 @@
     <div class="titulo">Validação de Documento Oficial</div>
     <div class="subtitulo">
       Ficha de Credenciamento de Entidade — SEDUC / CAM / RO<br>
-      Digite os <strong>8 números</strong> da Chave de Validação impressa no documento para conferir a autenticidade.
+      Digite os <strong>8 números</strong> da Chave de Validação<br>
+      impressa no documento para conferir a autenticidade.
     </div>
 
     <form id="form-validacao" onsubmit="consultarChave(event)">
@@ -168,15 +196,17 @@
         <input type="text" id="input-chave" class="chave-input" maxlength="8" inputmode="numeric" pattern="[0-9]{8}"
           placeholder="00000000" autocomplete="off" required
           oninput="this.value = this.value.replace(/\D/g, '').slice(0, 8)">
-        <button type="submit" id="btn-validar" class="btn-validar">🔍 Validar</button>
+        <div class="btn-actions-row">
+          <button type="submit" id="btn-validar" class="btn-validar">🔍 Validar</button>
+          <button type="button" id="btn-fechar" class="btn-fechar" onclick="fecharValidacao()">✕ Fechar</button>
+        </div>
       </div>
     </form>
 
     <div id="resultado-box" class="resultado-box"></div>
 
     <div class="footer-info">
-      ∴ SiSCAM v1.181 ∴ • Coordenadoria de Articulação com os Municípios (CAM / SEDUC-RO)<br>
-      Lei nº 13.019/2014 (alterada pela Lei nº 13.204/2015)
+      ∴ SiSCAM v1.182 ∴ • Coordenadoria de Articulação com os Municípios (CAM / SEDUC-RO)
     </div>
   </div>
 
@@ -247,7 +277,7 @@
             <div class="campo-val" style="color:#38bdf8;">${data.dataHoraEmissao || '-'}</div>
           </div>
           <div class="campo-row">
-            <div class="campo-lbl">Nome de Quem Emitiu (Servidor Validador)</div>
+            <div class="campo-lbl">Servidor Validador</div>
             <div class="campo-val">${data.nomeEmissor || '-'}</div>
             ${(data.cargoEmissor || data.matriculaEmissor) ? `<div style="font-size:12px; color:#cbd5e1; margin-top:2px;">${[data.cargoEmissor, data.matriculaEmissor ? 'Matrícula: ' + data.matriculaEmissor : ''].filter(Boolean).join(' • ')}</div>` : ''}
           </div>
@@ -268,6 +298,17 @@
         btn.disabled = false;
         btn.textContent = '🔍 Validar';
       }
+    }
+
+    function fecharValidacao() {
+      try { window.close(); } catch (e) {}
+      setTimeout(() => {
+        if (window.history.length > 1) {
+          window.history.back();
+        } else {
+          window.location.href = '../';
+        }
+      }, 150);
     }
 
     window.addEventListener('DOMContentLoaded', () => {

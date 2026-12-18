@@ -1097,7 +1097,7 @@ window.aoSairCNPJPopup = aoSairCNPJPopup;
 // SEDUC PROCESSOS — SISTEMA DE GESTÃO E ANÁLISE TÉCNICA
 // Versão do Sistema: v1.139
 // ============================================================
-window.APP_VERSION = 'v1.181';
+window.APP_VERSION = 'v1.182';
 
 // ---- GRAPHITE FORM HELPERS & SINCRONIZACAO (IMAGENS 2 E 3) ----
 function formatarMoedaBR(val) {
@@ -1176,7 +1176,7 @@ window.atualizarBadgeAnoForm = function(val) {
 };
 
 function sincronizarVersaoSiscam() {
-  const v = window.APP_VERSION || 'v1.181';
+  const v = window.APP_VERSION || 'v1.182';
   document.querySelectorAll('#badge-versao-login, #badge-versao-topbar, .siscam-badge-versao, [data-app-version]').forEach(el => {
     if (el) {
       el.innerHTML = '<span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM ' + v + ' <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>';
@@ -1951,6 +1951,12 @@ function navegar(pagina) {
     'sistema-info': '🖥️ Informações do Sistema & Diagnóstico'
   };
   document.getElementById('topbar-title').textContent = titles[pagina] || pagina;
+
+  // Cards de processos na topbar visíveis SOMENTE na aba de Processos
+  const topbarValoresEl = document.getElementById('topbar-valores-container');
+  if (topbarValoresEl) {
+    topbarValoresEl.style.display = (pagina === 'processos') ? 'inline-flex' : 'none';
+  }
 
   // Atualizar conteúdo
   if (pagina === 'dashboard') renderDashboard();
@@ -20815,7 +20821,7 @@ window.verificarProcessoExistentePrincipal = verificarProcessoExistentePrincipal
 
 
 // ============================================================
-// IDENTIFICAÇÃO DO USUÁRIO LOGADO PARA GRAVAÇÃO NA PLANILHA (v1.181)
+// IDENTIFICAÇÃO DO USUÁRIO LOGADO PARA GRAVAÇÃO NA PLANILHA (v1.182)
 // ============================================================
 window.obterUsuarioLogadoSistema = function() {
   try {
@@ -20829,6 +20835,23 @@ window.obterUsuarioLogadoSistema = function() {
       const nome = (u.nomeCompleto || u.nome || u.name || u.email || u.whatsapp || '').toString().trim();
       const papel = (u.cargo || u.setor || u.nivel || '').toString().trim();
       if (nome) return papel ? `${nome} (${papel})` : nome;
+    }
+  } catch (e) {}
+  return '';
+};
+
+window.obterNomeSimplesUsuarioSistema = function() {
+  try {
+    let u = (typeof state !== 'undefined' && state.usuario) ? state.usuario : null;
+    if (!u) {
+      const raw = sessionStorage.getItem('sap_user_data') || localStorage.getItem('sap_user_data');
+      if (raw) u = JSON.parse(raw);
+    }
+    if (u) {
+      const ns = (u.nomeSimples || u.nome || '').toString().trim();
+      if (ns) return ns;
+      const nc = (u.nomeCompleto || u.name || '').toString().trim();
+      if (nc) return nc.split(/\s+/)[0];
     }
   } catch (e) {}
   return '';

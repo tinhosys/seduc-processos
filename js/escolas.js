@@ -373,6 +373,9 @@ function _parseRow(row) {
     ip                = val(66);
     dispositivo       = val(67);
     var alunosLaudadosVal = parseInt(val(68).replace(/[^\d]/g, '')) || 0;
+    var spdaVal = val(69);
+    var alunosPcdVal = parseInt(val(70).replace(/[^\d]/g, '')) || 0;
+    var ultimaAtualizacaoVal = val(71);
   } else if (val(1) && !/^\d+$/.test(val(1))) {
     // Layout legado de contingencia
     municipio         = val(0);
@@ -412,6 +415,10 @@ function _parseRow(row) {
     alunos: alunos,
     totalMatricula: alunos,
     alunosLaudados: (typeof alunosLaudadosVal !== 'undefined' ? alunosLaudadosVal : 0),
+    atendimentoEspecial: (typeof alunosLaudadosVal !== 'undefined' ? alunosLaudadosVal : 0),
+    alunosPcd: (typeof alunosPcdVal !== 'undefined' ? alunosPcdVal : 0),
+    spda: (typeof spdaVal !== 'undefined' ? spdaVal : ''),
+    ultimaAtualizacao: (typeof ultimaAtualizacaoVal !== 'undefined' ? ultimaAtualizacaoVal : ''),
     modalidadeStr: modalidadeStr,
     modalidade: modalidadeStr,
     codigoInep: codigoInep,
@@ -1656,6 +1663,7 @@ function abrirEdicaoDiretaEscolaUnica(idKey) {
     return;
   }
   const editor = (typeof obterUsuarioLogadoSistema === 'function') ? obterUsuarioLogadoSistema() : '';
+  const editorSimples = (typeof obterNomeSimplesUsuarioSistema === 'function') ? obterNomeSimplesUsuarioSistema() : '';
   const escolaKey = String(escola.codigoInep || escola.inep || escola.nome || '').trim();
   const params = new URLSearchParams({
     modo: 'direto',
@@ -1667,6 +1675,24 @@ function abrirEdicaoDiretaEscolaUnica(idKey) {
     escola: escolaKey
   });
   if (editor) params.set('editor', editor);
+  if (editorSimples) params.set('editorSimples', editorSimples);
   window.open('cadastro.html?' + params.toString(), '_blank');
 }
 window.abrirEdicaoDiretaEscolaUnica = abrirEdicaoDiretaEscolaUnica;
+
+function abrirCadastroNovaEntidade() {
+  const editor = (typeof obterUsuarioLogadoSistema === 'function') ? obterUsuarioLogadoSistema() : '';
+  const editorSimples = (typeof obterNomeSimplesUsuarioSistema === 'function') ? obterNomeSimplesUsuarioSistema() : '';
+  const params = new URLSearchParams({
+    modo: 'direto',
+    nova: '1',
+    mun: 'Todos',
+    cat: 'Todos',
+    comp: 'Todos',
+    sup: 'Todos'
+  });
+  if (editor) params.set('editor', editor);
+  if (editorSimples) params.set('editorSimples', editorSimples);
+  window.open('cadastro.html?' + params.toString(), '_blank');
+}
+window.abrirCadastroNovaEntidade = abrirCadastroNovaEntidade;
