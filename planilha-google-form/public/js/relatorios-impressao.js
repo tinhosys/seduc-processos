@@ -286,7 +286,8 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.181', window.location.href).href;
+    const brasaoUrl = new URL('img/brasao-ro.png?v=1.188', window.location.href).href;
+    const logoCamUrl = new URL('img/logo-cam-login.png?v=1.188', window.location.href).href;
 
     const win = window.open('', '_blank');
     if (!win) {
@@ -326,15 +327,19 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>SEDUC/CAM - Ficha Cadastral - ${esc.nome}</title>
+  <title>SEDUC/CAM - Ficha de Cadastro de Entidade - ${esc.nome}</title>
   <style>
+    @page {
+      size: A4 portrait;
+      margin: 7mm 10mm 7mm 10mm;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Segoe UI', Arial, -apple-system, sans-serif;
-      color: #0f172a;
-      background: #f1f5f9;
-      line-height: 1.25;
-      font-size: 8.5pt;
+      font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      color: #1e293b;
+      background: #e2e8f0;
+      line-height: 1.22;
+      font-size: 8pt;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
@@ -363,7 +368,6 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: all 0.2s;
     }
     .btn-print:hover { background: #059669; }
     .btn-fechar {
@@ -378,165 +382,242 @@
     }
     .btn-fechar:hover { background: #ef4444; color: #fff; }
 
-    /* CABEÇALHO OFICIAL: LOGO CAM 10cm COM PROPORÇÃO DE ALTURA (PNG SEM FUNDO PRETO) */
     .report-paper {
       width: 210mm;
       min-height: 297mm;
       max-width: 96vw;
-      margin: 15px auto 30px auto;
+      margin: 14px auto 24px auto;
       background: #ffffff;
-      padding: 10mm 12mm 12mm 12mm;
-      box-sizing: border-box;
-      box-shadow: 0 4px 25px rgba(0,0,0,0.3);
+      padding: 8mm 11mm 8mm 11mm;
+      box-shadow: 0 4px 25px rgba(0,0,0,0.25);
       border-radius: 4px;
-    }
-    .report-banner-wrap {
-      width: 100%;
-      margin: 0 auto 6px auto;
-      text-align: center;
-      background: transparent;
-    }
-    .report-banner-img {
-      width: 10cm !important;
-      max-width: 100% !important;
-      height: auto !important;
-      display: block !important;
-      margin: 0 auto !important;
-      object-fit: contain !important;
-      background: transparent !important;
-    }
-
-    /* CARD DE TÍTULO SÓBRIO E PROFISSIONAL (SEM FUNDO PRETO) */
-    .report-title-card {
-      border-top: 2px solid #0284c7;
-      border-bottom: 1.5px solid #cbd5e1;
-      background: #f8fafc;
-      padding: 5px 8px;
-      margin-bottom: 6px;
-      text-align: center;
-    }
-    .report-title-main {
-      font-size: 10.5pt;
-      font-weight: 900;
-      letter-spacing: 0.3px;
-      color: #0f172a;
-      text-transform: uppercase;
-      margin-bottom: 2px;
-    }
-    .report-meta-text {
-      font-size: 7.6pt;
-      color: #334155;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .report-meta-text .sep {
-      color: #94a3b8;
-    }
-
-    .section-block {
-      margin-bottom: 5px;
-      border: 1px solid #cbd5e1;
-      border-radius: 3px;
-      overflow: hidden;
-      page-break-inside: avoid;
-    }
-    .section-header {
-      background: #f1f5f9;
-      color: #0f172a;
-      padding: 3px 8px;
-      font-size: 7.5pt;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      border-bottom: 1.5px solid #cbd5e1;
-      border-left: 4px solid #0284c7;
-      display: flex;
-      align-items: center;
-    }
-    .data-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 1px;
-      background: #cbd5e1;
-      padding: 0;
-    }
-    .data-cell {
-      background: #ffffff;
-      padding: 2.5px 6px;
-    }
-    .data-cell.span-2 { grid-column: span 2; }
-    .data-cell.span-3 { grid-column: span 3; }
-    .data-cell.span-all { grid-column: 1 / -1; }
-    .cell-label {
-      font-size: 6pt;
-      font-weight: 700;
-      color: #64748b;
-      text-transform: uppercase;
-      margin-bottom: 1px;
-      display: block;
-      line-height: 1.1;
-    }
-    .cell-val {
-      font-size: 7.5pt;
-      font-weight: 600;
-      color: #0f172a;
-      word-break: break-word;
-      line-height: 1.2;
-    }
-    .cell-val.destaque {
-      color: #0284c7;
-      font-weight: 800;
-      font-size: 8pt;
-    }
-
-    .signatures-block {
-      display: flex;
-      justify-content: space-around;
-      align-items: flex-end;
-      margin-top: 32px;
-      margin-bottom: 10px;
-      page-break-inside: avoid;
-      gap: 30px;
-    }
-    .sig-box {
-      flex: 1;
-      max-width: 44%;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      text-align: center;
+      justify-content: space-between;
     }
-    .sig-space {
-      height: 55px;
-      width: 100%;
-    }
-    .sig-line {
-      width: 100%;
-      border-top: 1.5px solid #334155;
-      padding-top: 5px;
-      text-align: center;
-    }
-    .sig-name {
-      font-size: 8.2pt;
-      color: #0f172a;
-      font-weight: 800;
-      line-height: 1.2;
-    }
-    .sig-role {
-      font-size: 7pt;
-      color: #475569;
-      font-weight: 600;
-      margin-top: 2px;
+    .report-content {
+      flex: 1;
     }
 
-    /* RODAPÉ PADRÃO SEDUC / CAM */
+    /* LINHA 1: CABEÇALHO OFICIAL - BRASÃO DE RONDÔNIA + GOVERNO / SEDUC */
+    .gov-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1.2px solid #475569;
+    }
+    .gov-brasao {
+      height: 46px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
+    .gov-text {
+      text-align: center;
+      line-height: 1.25;
+    }
+    .gov-title {
+      font-size: 10pt;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+    .gov-subtitle {
+      font-size: 8.3pt;
+      font-weight: 700;
+      color: #1e293b;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      margin-top: 1px;
+    }
+
+    /* LINHA 2: LOGO CAM + FICHA DE CADASTRO DE ENTIDADE + CÓDIGO INEP */
+    .ficha-header {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0 7px 0;
+      margin-bottom: 4px;
+    }
+    .header-cam-logo {
+      height: 42px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+    }
+    .title-block {
+      text-align: center;
+      min-width: 0;
+    }
+    .title-main {
+      font-size: 12.6pt;
+      font-weight: 800;
+      color: #1e293b;
+      letter-spacing: 0.25px;
+      text-transform: uppercase;
+      line-height: 1.15;
+    }
+    .title-sub {
+      font-size: 7.4pt;
+      color: #334155;
+      margin-top: 2px;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+    .title-sub .dot {
+      margin: 0 4px;
+      color: #64748b;
+    }
+    .inep-box {
+      border: 1.6px solid #1b7fa8;
+      border-radius: 6px;
+      padding: 4px 12px 5px 12px;
+      text-align: center;
+      background: #f8fcff;
+      min-width: 118px;
+    }
+    .inep-label {
+      font-size: 6.6pt;
+      font-weight: 700;
+      color: #1b7fa8;
+      letter-spacing: 0.45px;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+    .inep-value {
+      font-size: 13.5pt;
+      font-weight: 800;
+      color: #0e5a7c;
+      letter-spacing: 0.6px;
+      line-height: 1.18;
+      margin-top: 1px;
+    }
+
+    /* SEÇÕES (MODELO LIMPO INSTITUCIONAL) */
+    .section {
+      margin-bottom: 5.5px;
+      page-break-inside: avoid;
+    }
+    .section-title {
+      background: #eef4f8;
+      border-left: 4px solid #1b7fa8;
+      padding: 3px 8px;
+      font-size: 8.1pt;
+      font-weight: 800;
+      color: #0e5a7c;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+      margin-bottom: 2px;
+    }
+    .row {
+      display: grid;
+      gap: 8px;
+      padding: 2.8px 4px 3.2px 4px;
+      border-bottom: 0.7px solid #dbe4ec;
+    }
+    .cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .cols-s1-r1 { grid-template-columns: 2fr 1.15fr 0.85fr; }
+    .cols-s1-r3 { grid-template-columns: 1fr 3fr; }
+    .cols-s1-r4 { grid-template-columns: 1fr 1.6fr 1.4fr; }
+    .cols-s2-r1 { grid-template-columns: 2fr 1fr 1fr; }
+    .cols-s2-r2 { grid-template-columns: 2fr 1.15fr 0.85fr; }
+    .cols-s3-r1 { grid-template-columns: 1fr 2fr 1fr; }
+    .cols-s3-r2 { grid-template-columns: 2fr 1fr 1fr; }
+    .cols-s3-r3 { grid-template-columns: 1fr 1fr 2fr; }
+    .cols-1 { grid-template-columns: 1fr; }
+
+    .field { min-width: 0; }
+    .field-label {
+      display: block;
+      font-size: 6pt;
+      font-weight: 600;
+      color: #5b6b7c;
+      text-transform: uppercase;
+      letter-spacing: 0.12px;
+      line-height: 1.1;
+      margin-bottom: 1px;
+    }
+    .field-value {
+      display: block;
+      font-size: 7.7pt;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.18;
+      word-break: break-word;
+    }
+    .infra-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 2.3px 4px 2.6px 4px;
+      border-bottom: 0.65px solid #dbe4ec;
+    }
+
+    /* FUNDAMENTAÇÃO LEGAL + VALIDAÇÃO DO CADASTRO */
+    .legal-block {
+      margin-top: 6px;
+      margin-bottom: 5px;
+      width: 100%;
+      page-break-inside: avoid;
+    }
+    .legal-note {
+      font-size: 7pt;
+      color: #334155;
+      line-height: 1.32;
+      margin: 0 0 6px 0;
+      text-align: justify;
+      font-style: italic;
+    }
+    .validador-box-selo {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1.6px solid #000000;
+      border-radius: 4px;
+      background: #ffffff;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+    }
+    .validador-left {
+      padding: 6px 10px;
+      border-right: 1.4px solid #000000;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      line-height: 1.3;
+    }
+    .validador-right {
+      padding: 6px 10px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.3;
+    }
+    .sig-name {
+      text-align: left;
+      font-size: 8.6pt;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .sig-role {
+      text-align: left;
+      font-size: 7.2pt;
+      font-weight: 700;
+      color: #1e293b;
+      margin-top: 1.5px;
+    }
+
+    /* RODAPÉ OFICIAL */
     .report-footer {
-      border-top: 1.5px solid #cbd5e1;
+      border-top: 0.9px solid #94a3b8;
       padding-top: 4px;
-      margin-top: 10px;
+      margin-top: 6px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -547,15 +628,8 @@
 
     @media print {
       .no-print-bar { display: none !important; }
-      body {
-        background: #ffffff !important;
-        font-size: 7.5pt;
-        line-height: 1.18;
-      }
       html, body {
         background: #ffffff !important;
-        font-size: 7.2pt;
-        line-height: 1.15;
         padding: 0 !important;
         margin: 0 !important;
         width: 100% !important;
@@ -563,70 +637,12 @@
       .report-paper {
         width: 100% !important;
         max-width: 100% !important;
-        min-height: auto !important;
+        min-height: 281mm !important;
         margin: 0 !important;
         padding: 0 !important;
         box-shadow: none !important;
         border: none !important;
         border-radius: 0 !important;
-      }
-      .report-banner-wrap {
-        width: 100% !important;
-        margin: 0 auto 5px auto !important;
-        text-align: center !important;
-        background: transparent !important;
-      }
-      .report-banner-img {
-        width: auto !important;
-        max-width: 7.5cm !important;
-        max-height: 2.1cm !important;
-        height: auto !important;
-        object-fit: contain !important;
-        background: transparent !important;
-      }
-      .section-block {
-        margin-bottom: 4px !important;
-        page-break-inside: avoid !important;
-      }
-      .data-cell {
-        padding: 2.2px 5px !important;
-      }
-      .cell-label {
-        font-size: 5.8pt !important;
-      }
-      .cell-val {
-        font-size: 7.3pt !important;
-      }
-      .signatures-block {
-        margin-top: 14px !important;
-        margin-bottom: 8px !important;
-        gap: 25px !important;
-        align-items: flex-start !important;
-      }
-      .validador-box-selo {
-        border: 1.5px solid #000000 !important;
-        padding: 7px 10px !important;
-        margin-top: 0 !important;
-      }
-      .sig-space {
-        height: 52px !important;
-      }
-      .sig-line {
-        padding-top: 4px !important;
-      }
-      .sig-name {
-        font-size: 8pt !important;
-      }
-      .sig-role {
-        font-size: 6.8pt !important;
-      }
-      .report-footer {
-        margin-top: 10px !important;
-        padding-top: 3px !important;
-      }
-      @page {
-        size: A4 portrait;
-        margin: 8mm 10mm 10mm 10mm;
       }
     }
   </style>
@@ -637,7 +653,7 @@
   <div class="no-print-bar">
     <div style="display:flex; align-items:center; gap:8px;">
       <span style="font-size:15px;">🏛️</span>
-      <span style="font-weight:800; font-size:12px; color:#38bdf8;">SEDUC / CAM — FICHA DE CREDENCIAMENTO DE ENTIDADE (A4 - 1 FOLHA)</span>
+      <span style="font-weight:800; font-size:12px; color:#38bdf8;">SEDUC / CAM — FICHA DE CADASTRO DE ENTIDADE (A4 - 1 FOLHA)</span>
     </div>
     <div style="display:flex; align-items:center; gap:10px;">
       <button type="button" class="btn-print" onclick="window.print()">🖨️ Imprimir / Salvar PDF</button>
@@ -646,271 +662,192 @@
   </div>
 
   <div class="report-paper">
+    <div class="report-content">
 
-    <!-- CABEÇALHO OFICIAL: LOGO CAM CENTRALIZADO + CÓDIGO INEP EM DESTAQUE NO TOPO DIREITO -->
-    <div class="report-banner-wrap" style="position:relative; display:flex; align-items:center; justify-content:center; min-height:66px;">
-      <img src="${bannerUrl}" alt="CAM SEDUC/RO - Coordenadoria de Articulação com os Municípios" class="report-banner-img">
-      <div style="position:absolute; right:0; top:50%; transform:translateY(-50%); border:2px solid #0284c7; border-radius:6px; padding:5px 12px; text-align:center; background:#f0f9ff; min-width:130px;">
-        <div style="font-size:6.8pt; font-weight:800; color:#0369a1; letter-spacing:0.6px; text-transform:uppercase; line-height:1.1;">CÓDIGO INEP</div>
-        <div style="font-family:monospace; font-size:16pt; font-weight:900; color:#0f172a; letter-spacing:1.2px; line-height:1.15; margin-top:2px;">${esc.codigoInep || esc.inep || '-'}</div>
-      </div>
-    </div>
-
-    <!-- TÍTULO INSTITUCIONAL E PARÂMETROS ESCRITOS -->
-    <div class="report-title-card">
-      <h1 class="report-title-main">FICHA DE CREDENCIAMENTO DE ENTIDADE</h1>
-      <div class="report-meta-text">
-        <span><strong>MUNICÍPIO:</strong> ${(esc.municipio || 'RONDÔNIA').toUpperCase()}</span>
-        <span class="sep">•</span>
-        <span><strong>CATEGORIA:</strong> ${esc.categoria || 'Conselho Escolar'}</span>
-        <span class="sep">•</span>
-        <span><strong>COMPETÊNCIA:</strong> ${esc.competencia || 'Municipal'}</span>
-        <span class="sep">•</span>
-        <span><strong>SUPER:</strong> ${esc.super || window._superAtual || 'Regional'}</span>
-      </div>
-    </div>
-
-    <!-- 1. IDENTIFICAÇÃO DA ESCOLA / ENTIDADE -->
-    <div class="section-block">
-      <div class="section-header">🏫 1. Identificação da Entidade / Escola</div>
-      <div class="data-grid">
-        <div class="data-cell span-2">
-          <span class="cell-label">1.1 - Nome da Escola / Entidade</span>
-          <span class="cell-val destaque">${esc.nome || 'Não informado'}</span>
-        </div>
-        <div class="data-cell">
-          <span class="cell-label">1.2 - Município / Distrito</span>
-          <span class="cell-val">${esc.municipio || 'Não informado'}</span>
-        </div>
-        <div class="data-cell">
-          <span class="cell-label">1.4 - Código INEP</span>
-          <span class="cell-val" style="font-family:monospace; font-weight:800; color:#0284c7;">${esc.codigoInep || esc.inep || 'Não informado'}</span>
-        </div>
-        <div class="data-cell">
-          <span class="cell-label">1.3 - CNPJ Oficial</span>
-          <span class="cell-val" style="font-family:monospace; font-weight:700;">${esc.cnpj || 'Não informado'}</span>
-        </div>
-        <div class="data-cell">
-          <span class="cell-label">1.6 - Nº de Alunos (Matrículas)</span>
-          <span class="cell-val" style="font-weight:800; color:#059669;">${(esc.totalMatricula !== undefined && esc.totalMatricula !== '') ? esc.totalMatricula : (esc.alunos || '0')}</span>
-        </div>
-        <div class="data-cell">
-          <span class="cell-label">Qtde Neurodivergência</span>
-          <span class="cell-val" style="font-weight:800; color:#0284c7;">${(esc.alunosLaudados !== undefined && esc.alunosLaudados !== '') ? esc.alunosLaudados : (esc.laudados || '0')}</span>
-        </div>
-        <div class="data-cell">
-          <span class="cell-label">1.7 - Competência / Esfera</span>
-          <span class="cell-val">${esc.competencia || 'Não informado'}</span>
-        </div>
-        <div class="data-cell span-2">
-          <span class="cell-label">1.5 - Modalidades & Quantidades de Alunos</span>
-          <span class="cell-val">${esc.modalidades || esc.modalidade || 'Não informado'}</span>
-        </div>
-        <div class="data-cell">
-          <span class="cell-label">1.8 - Superintendência (SUPER)</span>
-          <span class="cell-val">${esc.super || 'Não informado'}</span>
-        </div>
-        <div class="data-cell">
-          <span class="cell-label">Categoria da Entidade</span>
-          <span class="cell-val">${esc.categoria || 'Conselho Escolar'}</span>
-        </div>
-        <div class="data-cell span-all">
-          <span class="cell-label">Tipo de Parceria / Vinculação</span>
-          <span class="cell-val">${esc.parceria || 'Fomento (Termo de Fomento - F)'}</span>
+      <!-- LINHA 1: BRASÃO OFICIAL DE RONDÔNIA + GOVERNO / SEDUC -->
+      <div class="gov-header">
+        <img src="${brasaoUrl}" alt="Brasão do Estado de Rondônia" class="gov-brasao">
+        <div class="gov-text">
+          <div class="gov-title">GOVERNO DO ESTADO DE RONDÔNIA</div>
+          <div class="gov-subtitle">SEDUC - SECRETARIA DE ESTADO DA EDUCAÇÃO</div>
         </div>
       </div>
-    </div>
 
-    <!-- 2. GESTÃO & CONTATOS -->
-    <div class="section-block">
-      <div class="section-header">👥 2. Gestão, Direção & Contatos</div>
-      <div class="data-grid">
-        <div class="data-cell span-2">
-          <span class="cell-label">2.1 - Diretor(a) / Presidente</span>
-          <span class="cell-val">${esc.diretor || 'Não informado'}</span>
-        </div>
-        <div class="data-cell">
-          <span class="cell-label">2.2 - Contato Diretor / WhatsApp</span>
-          <span class="cell-val">${esc.contatoDiretor || 'Não informado'}</span>
-        </div>
-        <div class="data-cell">
-          <span class="cell-label">2.3 - Telefone da Unidade / Sede</span>
-          <span class="cell-val">${esc.telefone || 'Não informado'}</span>
-        </div>
-        <div class="data-cell span-2">
-          <span class="cell-label">2.4 - E-mail Institucional</span>
-          <span class="cell-val">${esc.email || 'Não informado'}</span>
-        </div>
-        <div class="data-cell">
-          <span class="cell-label">2.5 - Secretário(a) / SEMED</span>
-          <span class="cell-val">${esc.secretario || 'Não informado'}</span>
-        </div>
-        <div class="data-cell">
-          <span class="cell-label">2.6 - Contato do Secretário(a)</span>
-          <span class="cell-val">${esc.contatoSecretario || 'Não informado'}</span>
-        </div>
-        <div class="data-cell span-all">
-          <span class="cell-label">2.7 - Redes Sociais Institucionais</span>
-          <span class="cell-val">${esc.redesSociais || esc.redes || [esc.instagram, esc.facebook, esc.youtube, esc.outroSite].filter(Boolean).join(' | ') || (esc.semRedeSocial === 'Sim' ? 'Não possui' : 'Não informado')}</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3. ENDEREÇO & LOCALIZAÇÃO -->
-    <div class="section-block">
-      <div class="section-header">📍 3. Endereço & Localização Geográfica</div>
-      <div class="data-grid">
-        <div class="data-cell">
-          <span class="cell-label">3.1 - Localidade</span>
-          <span class="cell-val" style="font-weight:700;">${esc.localidade || esc.localizacao || 'Não informado'}</span>
-        </div>
-        <div class="data-cell span-2">
-          <span class="cell-label">3.2 - Logradouro / Endereço</span>
-          <span class="cell-val">${esc.endereco || 'Não informado'}</span>
-        </div>
-        <div class="data-cell">
-          <span class="cell-label">3.3 - Bairro / Distrito / Linha</span>
-          <span class="cell-val">${esc.bairro || 'Não informado'}</span>
-        </div>
-        <div class="data-cell span-2">
-          <span class="cell-label">3.4 - Complemento / Ponto de Referência</span>
-          <span class="cell-val">${esc.complemento || 'Não informado'}</span>
-        </div>
-        <div class="data-cell">
-          <span class="cell-label">3.5 - CEP</span>
-          <span class="cell-val">${esc.cep || 'Não informado'}</span>
-        </div>
-        <div class="data-cell">
-          <span class="cell-label">3.6 - Linha / Estrada</span>
-          <span class="cell-val">${esc.linha || '-'}</span>
-        </div>
-        <div class="data-cell">
-          <span class="cell-label">3.7 - Rodovia / BR / KM</span>
-          <span class="cell-val">${esc.rodoviaKm || '-'}</span>
-        </div>
-        <div class="data-cell">
-          <span class="cell-label">3.8 - Sítio / Fazenda / Gleba / Rio</span>
-          <span class="cell-val">${esc.sitioRio || '-'}</span>
-        </div>
-        <div class="data-cell span-2">
-          <span class="cell-label">3.9 - Código Plus Code / Localização Georreferenciada</span>
-          <span class="cell-val">${pCodeLink}</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- 4. INFRAESTRUTURA & ESTRUTURA FÍSICA (TODOS OS 29 CAMPOS + OBSERVAÇÕES) -->
-    <div class="section-block">
-      <div class="section-header">🏗️ 4. Infraestrutura & Sistemas Construtivos (29 Itens)</div>
-      <div class="data-grid">
-        <div class="data-cell"><span class="cell-label">4.1 - Salas de Aula (Qtde)</span><span class="cell-val">${(esc.salasAula !== undefined && esc.salasAula !== '') ? esc.salasAula : (esc.salas || 'Não informado')}</span></div>
-        <div class="data-cell"><span class="cell-label">4.2 - Salas Adm. (Qtde)</span><span class="cell-val">${(esc.salasAdm !== undefined && esc.salasAdm !== '') ? esc.salasAdm : 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.3 - Banheiros (Qtde)</span><span class="cell-val">${(esc.banheiros !== undefined && esc.banheiros !== '') ? esc.banheiros : 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.4 - Acessibilidade</span><span class="cell-val">${esc.acessibilidade || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.5 - Sala do AEE</span><span class="cell-val">${esc.salaAEE || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.6 - Auditório</span><span class="cell-val">${esc.auditorio || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.7 - Biblioteca</span><span class="cell-val">${esc.biblioteca || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.8 - Lab. de Informática</span><span class="cell-val">${esc.labInfo || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.9 - Hall de Acolhimento</span><span class="cell-val">${esc.hall || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.10 - Pátio Coberto</span><span class="cell-val">${esc.patioCoberto || esc.patio || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.11 - Refeitório</span><span class="cell-val">${esc.refeitorio || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.12 - Cozinha (Cocção)</span><span class="cell-val">${esc.cozinha || esc.areaCoccao || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.13 - Depósito Seco</span><span class="cell-val">${esc.depositoSeco || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.14 - Depósito Perecíveis</span><span class="cell-val">${esc.depositoPereciveis || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.15 - Almoxarifado Adm.</span><span class="cell-val">${esc.almoxarifadoAdm || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.16 - Depósito Geral</span><span class="cell-val">${esc.depositoGeral || esc.deposito || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.17 - DML (Mat. Limpeza)</span><span class="cell-val">${esc.dml || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.18 - Quadra Poliesportiva</span><span class="cell-val">${esc.quadra || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.19 - Quadra Coberta</span><span class="cell-val">${esc.quadraCoberta || 'Não se aplica'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.20 - Piso da Quadra</span><span class="cell-val">${esc.quadraPiso || 'Não se aplica'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.21 - Fechamento Perímetro</span><span class="cell-val">${esc.fechamentoPerimetro || esc.muradaGradeada || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.22 - PPCI (Incêndio)</span><span class="cell-val">${esc.ppci || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.23 - SPDA (Para-raios)</span><span class="cell-val">${esc.spda || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.24 - Energia Solar</span><span class="cell-val">${esc.energiaSolar || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.25 - Fonte de Água</span><span class="cell-val">${esc.fonteAgua || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.26 - Tipo de Abertura</span><span class="cell-val">${esc.tipoAbertura || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.27 - Tipo de Forro</span><span class="cell-val">${esc.tipoForro || 'Não informado'}</span></div>
-        <div class="data-cell"><span class="cell-label">4.28 - Tipo de Piso</span><span class="cell-val">${esc.tipoPiso || 'Não informado'}</span></div>
-        <div class="data-cell span-all"><span class="cell-label">4.29 - Tipo de Telhado (Cobertura)</span><span class="cell-val">${esc.tipoTelhado || 'Não informado'}</span></div>
-        <div class="data-cell span-all">
-          <span class="cell-label">Observações Gerais da Infraestrutura</span>
-          <span class="cell-val">${esc.observacoes || esc.obs || 'Nenhuma observação registrada.'}</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- 5. DADOS DO REGISTRADOR -->
-    <div class="section-block">
-      <div class="section-header">👤 5. Dados do Responsável pelo Preenchimento (Registrador)</div>
-      <div class="data-grid">
-        <div class="data-cell span-2">
-          <span class="cell-label">1.9 - Nome do Registrador</span>
-          <span class="cell-val">${esc.registradorNome || 'Não informado'}</span>
-        </div>
-        <div class="data-cell">
-          <span class="cell-label">1.10 - Telefone Celular</span>
-          <span class="cell-val">${esc.registradorTelefone || 'Não informado'}</span>
-        </div>
-        <div class="data-cell">
-          <span class="cell-label">1.12 - Cargo / Função</span>
-          <span class="cell-val">${esc.registradorCargo || 'Não informado'}</span>
-        </div>
-        <div class="data-cell span-2">
-          <span class="cell-label">1.11 - E-mail do Registrador</span>
-          <span class="cell-val">${esc.registradorEmail || 'Não informado'}</span>
-        </div>
-        <div class="data-cell span-2">
-          <span class="cell-label">Data / Hora do Registro</span>
-          <span class="cell-val">${esc.dataHoraRegistro || esc.dataHora || '-'}</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- FUNDAMENTAÇÃO LEGAL & VALIDAÇÃO EM LARGURA TOTAL A4 -->
-    <div style="margin-top:8px; margin-bottom:6px; width:100%;">
-      <p style="font-size:7.4pt; color:#1e293b; line-height:1.38; margin:0 0 8px 0; text-align:justify; font-style:italic;">
-        As informações contidas acima fundamentam-se no art. 30, inciso VI, da Lei nº 13.019/2014, alterada pela Lei nº 13.204, de 14/12/2015, que prevê o credenciamento prévio das organizações da sociedade civil pelo órgão gestor da respectiva política pública.
-      </p>
-      <div class="validador-box-selo" style="width:100%; box-sizing:border-box; border:1.8px solid #000000; border-radius:4px; background:#ffffff; display:grid; grid-template-columns:1fr 1fr; overflow:hidden;">
-        <!-- METADE ESQUERDA (LARANJA): EMITIDO POR + NOME, CARGO/FUNÇÃO, MATRÍCULA -->
-        <div style="padding:8px 12px; border-right:1.5px solid #000000; text-align:left; display:flex; flex-direction:column; justify-content:center; line-height:1.35;">
-          <div style="font-size:6.8pt; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.4px; margin-bottom:3px;">
-            Validação do Credenciamento — Emitido por:
+      <!-- LINHA 2: LOGO DA CAM + FICHA DE CADASTRO DE ENTIDADE + CÓDIGO INEP -->
+      <div class="ficha-header">
+        <img src="${logoCamUrl}" alt="CAM SEDUC/RO - Coordenadoria de Articulação com os Municípios" class="header-cam-logo">
+        <div class="title-block">
+          <div class="title-main">FICHA DE CADASTRO DE ENTIDADE</div>
+          <div class="title-sub">
+            ${(esc.municipio || 'RONDÔNIA').toUpperCase()}<span class="dot">&bull;</span>${esc.categoria || 'Conselho Escolar'}<span class="dot">&bull;</span>${esc.competencia || 'Municipal'}<span class="dot">&bull;</span>${esc.super || window._superAtual || 'Regional'}
           </div>
-          <div class="sig-name" style="text-align:left; font-size:9.2pt; font-weight:900; color:#0f172a;">${validadorNomeCompleto}</div>
-          <div class="sig-role" style="text-align:left; font-size:7.6pt; font-weight:700; color:#1e293b; margin-top:2px;">Cargo/Função: ${validadorCargo}</div>
-          <div class="sig-role" style="text-align:left; font-size:7.6pt; font-weight:700; color:#1e293b; margin-top:1px;">Matrícula: ${validadorMat}</div>
         </div>
-        <!-- METADE DIREITA (SELO AZUL + CHAVE + LINK + DATA/HORA EMISSÃO) -->
-        <div style="padding:8px 12px; text-align:left; display:flex; align-items:center; gap:11px; line-height:1.35;">
-          <div style="flex-shrink:0; display:flex; align-items:center; justify-content:center;">
-            <svg width="46" height="46" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="Selo de Validação SEDUC/CAM">
-              <path d="M32 3 L37.2 7.4 L43.8 6.2 L46.8 12.2 L53.4 13.6 L53.8 20.3 L59.2 24.4 L57 30.8 L60.4 36.6 L55.8 41.6 L56.6 48.3 L50.4 50.9 L48.6 57.4 L41.9 57.4 L37.6 62.4 L32 59.8 L26.4 62.4 L22.1 57.4 L15.4 57.4 L13.6 50.9 L7.4 48.3 L8.2 41.6 L3.6 36.6 L7 30.8 L4.8 24.4 L10.2 20.3 L10.6 13.6 L17.2 12.2 L20.2 6.2 L26.8 7.4 Z" fill="#0284c7"/>
-              <circle cx="32" cy="32" r="20.5" fill="none" stroke="#ffffff" stroke-width="2.6"/>
-              <path d="M22.5 32.5 L29.2 39.2 L43 25.2" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+        <div class="inep-box">
+          <div class="inep-label">CÓDIGO INEP</div>
+          <div class="inep-value">${esc.codigoInep || esc.inep || '-'}</div>
+        </div>
+      </div>
+
+      <!-- 1. IDENTIFICAÇÃO DA ENTIDADE / ESCOLA -->
+      <div class="section">
+        <div class="section-title">1. IDENTIFICAÇÃO DA ENTIDADE / ESCOLA</div>
+        <div class="row cols-s1-r1">
+          <div class="field"><span class="field-label">NOME DA ESCOLA / ENTIDADE</span><span class="field-value">${esc.nome || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">MUNICÍPIO / DISTRITO</span><span class="field-value">${esc.municipio || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">CÓDIGO INEP</span><span class="field-value">${esc.codigoInep || esc.inep || 'Não informado'}</span></div>
+        </div>
+        <div class="row cols-4">
+          <div class="field"><span class="field-label">CNPJ OFICIAL</span><span class="field-value">${esc.cnpj || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">Nº DE ALUNOS (MATRÍCULAS)</span><span class="field-value">${(esc.totalMatricula !== undefined && esc.totalMatricula !== '') ? esc.totalMatricula : (esc.alunos || '0')}</span></div>
+          <div class="field"><span class="field-label">ATENDIMENTO ESPECIAL</span><span class="field-value">${(esc.atendimentoEspecial !== undefined && esc.atendimentoEspecial !== '') ? esc.atendimentoEspecial : ((esc.alunosLaudados !== undefined && esc.alunosLaudados !== '') ? esc.alunosLaudados : (esc.laudados || '0'))}</span></div>
+          <div class="field"><span class="field-label">PCD</span><span class="field-value">${(esc.alunosPcd !== undefined && esc.alunosPcd !== '') ? esc.alunosPcd : (esc.pcd || '0')}</span></div>
+        </div>
+        <div class="row cols-s1-r3">
+          <div class="field"><span class="field-label">COMPETÊNCIA / ESFERA</span><span class="field-value">${esc.competencia || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">MODALIDADES E QUANTIDADES DE ALUNOS</span><span class="field-value">${esc.modalidades || esc.modalidade || 'Não informado'}</span></div>
+        </div>
+        <div class="row cols-s1-r4">
+          <div class="field"><span class="field-label">CATEGORIA DA ENTIDADE</span><span class="field-value">${esc.categoria || 'Conselho Escolar'}</span></div>
+          <div class="field"><span class="field-label">TIPO DE PARCERIA / VINCULAÇÃO</span><span class="field-value">${esc.parceria || 'Fomento (Termo de Fomento - F)'}</span></div>
+          <div class="field"><span class="field-label">SUPERINTENDÊNCIA</span><span class="field-value">${esc.super || 'Não informado'}</span></div>
+        </div>
+      </div>
+
+      <!-- 2. GESTÃO, DIREÇÃO E CONTATOS -->
+      <div class="section">
+        <div class="section-title">2. GESTÃO, DIREÇÃO E CONTATOS</div>
+        <div class="row cols-s2-r1">
+          <div class="field"><span class="field-label">DIRETOR(A) / PRESIDENTE</span><span class="field-value">${esc.diretor || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">CONTATO DIRETOR / WHATSAPP</span><span class="field-value">${esc.contatoDiretor || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">TELEFONE DA UNIDADE / SEDE</span><span class="field-value">${esc.telefone || 'Não informado'}</span></div>
+        </div>
+        <div class="row cols-s2-r2">
+          <div class="field"><span class="field-label">E-MAIL INSTITUCIONAL</span><span class="field-value">${esc.email || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">SECRETÁRIO(A) / SEMED</span><span class="field-value">${esc.secretario || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">CONTATO DO SECRETÁRIO(A)</span><span class="field-value">${esc.contatoSecretario || 'Não informado'}</span></div>
+        </div>
+        <div class="row cols-1">
+          <div class="field"><span class="field-label">REDES SOCIAIS INSTITUCIONAIS</span><span class="field-value">${esc.redesSociais || esc.redes || [esc.instagram, esc.facebook, esc.youtube, esc.outroSite].filter(Boolean).join(' | ') || (esc.semRedeSocial === 'Sim' ? 'Não possui' : 'Não informado')}</span></div>
+        </div>
+      </div>
+
+      <!-- 3. ENDEREÇO E LOCALIZAÇÃO GEOGRÁFICA -->
+      <div class="section">
+        <div class="section-title">3. ENDEREÇO E LOCALIZAÇÃO GEOGRÁFICA</div>
+        <div class="row cols-s3-r1">
+          <div class="field"><span class="field-label">LOCALIDADE</span><span class="field-value">${esc.localidade || esc.localizacao || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">LOGRADOURO / ENDEREÇO</span><span class="field-value">${esc.endereco || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">BAIRRO / DISTRITO / LINHA</span><span class="field-value">${esc.bairro || 'Não informado'}</span></div>
+        </div>
+        <div class="row cols-s3-r2">
+          <div class="field"><span class="field-label">COMPLEMENTO / PONTO DE REFERÊNCIA</span><span class="field-value">${esc.complemento || '-'}</span></div>
+          <div class="field"><span class="field-label">CEP</span><span class="field-value">${esc.cep || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">LINHA / ESTRADA</span><span class="field-value">${esc.linha || '-'}</span></div>
+        </div>
+        <div class="row cols-s3-r3">
+          <div class="field"><span class="field-label">RODOVIA / BR / KM</span><span class="field-value">${esc.rodoviaKm || '-'}</span></div>
+          <div class="field"><span class="field-label">SÍTIO / FAZENDA / GLEBA / RIO</span><span class="field-value">${esc.sitioRio || '-'}</span></div>
+          <div class="field"><span class="field-label">CÓDIGO PLUS CODE / LOCALIZAÇÃO GEORREFERENCIADA</span><span class="field-value">${pCodeLink}</span></div>
+        </div>
+      </div>
+
+      <!-- 4. INFRAESTRUTURA E SISTEMAS CONSTRUTIVOS (29 ITENS) -->
+      <div class="section">
+        <div class="section-title">4. INFRAESTRUTURA E SISTEMAS CONSTRUTIVOS (29 ITENS)</div>
+        <div class="infra-row">
+          <div class="field"><span class="field-label">4.1 - SALAS DE AULA (QTDE)</span><span class="field-value">${(esc.salasAula !== undefined && esc.salasAula !== '') ? esc.salasAula : (esc.salas || 'Não informado')}</span></div>
+          <div class="field"><span class="field-label">4.2 - SALAS ADM. (QTDE)</span><span class="field-value">${(esc.salasAdm !== undefined && esc.salasAdm !== '') ? esc.salasAdm : 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">4.3 - BANHEIROS (QTDE)</span><span class="field-value">${(esc.banheiros !== undefined && esc.banheiros !== '') ? esc.banheiros : 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">4.4 - ACESSIBILIDADE</span><span class="field-value">${esc.acessibilidade || 'Não informado'}</span></div>
+        </div>
+        <div class="infra-row">
+          <div class="field"><span class="field-label">4.5 - SALA DO AEE</span><span class="field-value">${esc.salaAEE || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">4.6 - AUDITÓRIO</span><span class="field-value">${esc.auditorio || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">4.7 - BIBLIOTECA</span><span class="field-value">${esc.biblioteca || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">4.8 - LAB. DE INFORMÁTICA</span><span class="field-value">${esc.labInfo || 'Não informado'}</span></div>
+        </div>
+        <div class="infra-row">
+          <div class="field"><span class="field-label">4.9 - HALL DE ACOLHIMENTO</span><span class="field-value">${esc.hall || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">4.10 - PÁTIO COBERTO</span><span class="field-value">${esc.patioCoberto || esc.patio || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">4.11 - REFEITÓRIO</span><span class="field-value">${esc.refeitorio || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">4.12 - COZINHA (COCÇÃO)</span><span class="field-value">${esc.cozinha || esc.areaCoccao || 'Não informado'}</span></div>
+        </div>
+        <div class="infra-row">
+          <div class="field"><span class="field-label">4.13 - DEPÓSITO SECO</span><span class="field-value">${esc.depositoSeco || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">4.14 - DEPÓSITO PERECÍVEIS</span><span class="field-value">${esc.depositoPereciveis || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">4.15 - ALMOXARIFADO ADM.</span><span class="field-value">${esc.almoxarifadoAdm || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">4.16 - DEPÓSITO GERAL</span><span class="field-value">${esc.depositoGeral || esc.deposito || 'Não informado'}</span></div>
+        </div>
+        <div class="infra-row">
+          <div class="field"><span class="field-label">4.17 - DML (MAT. LIMPEZA)</span><span class="field-value">${esc.dml || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">4.18 - QUADRA POLIESPORTIVA</span><span class="field-value">${esc.quadra || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">4.19 - QUADRA COBERTA</span><span class="field-value">${esc.quadraCoberta || 'Não se aplica'}</span></div>
+          <div class="field"><span class="field-label">4.20 - PISO DA QUADRA</span><span class="field-value">${esc.quadraPiso || 'Não se aplica'}</span></div>
+        </div>
+        <div class="infra-row">
+          <div class="field"><span class="field-label">4.21 - FECHAMENTO PERÍMETRO</span><span class="field-value">${esc.fechamentoPerimetro || esc.muradaGradeada || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">4.22 - PPCI (INCÊNDIO)</span><span class="field-value">${esc.ppci || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">4.23 - SPDA (PARA-RAIOS)</span><span class="field-value">${esc.spda || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">4.24 - ENERGIA SOLAR</span><span class="field-value">${esc.energiaSolar || 'Não informado'}</span></div>
+        </div>
+        <div class="infra-row">
+          <div class="field"><span class="field-label">4.25 - FONTE DE ÁGUA</span><span class="field-value">${esc.fonteAgua || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">4.26 - TIPO DE ABERTURA</span><span class="field-value">${esc.tipoAbertura || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">4.27 - TIPO DE FORRO</span><span class="field-value">${esc.tipoForro || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">4.28 - TIPO DE PISO</span><span class="field-value">${esc.tipoPiso || 'Não informado'}</span></div>
+        </div>
+        <div class="row cols-1">
+          <div class="field"><span class="field-label">4.29 - TIPO DE TELHADO (COBERTURA)</span><span class="field-value">${esc.tipoTelhado || 'Não informado'}</span></div>
+        </div>
+        <div class="row cols-1">
+          <div class="field"><span class="field-label">OBSERVAÇÕES GERAIS DA INFRAESTRUTURA</span><span class="field-value">${esc.observacoes || esc.obs || 'Nenhuma observação registrada.'}</span></div>
+        </div>
+      </div>
+
+      <!-- FUNDAMENTAÇÃO LEGAL & VALIDAÇÃO DO CADASTRO -->
+      <div class="legal-block">
+        <p class="legal-note">
+          As informações contidas acima fundamentam-se no art. 30, inciso VI, da Lei nº 13.019/2014, alterada pela Lei nº 13.204, de 14/12/2015, que prevê o credenciamento prévio das organizações da sociedade civil pelo órgão gestor da respectiva política pública.
+        </p>
+        <div class="validador-box-selo">
+          <div class="validador-left">
+            <div style="font-size:6.5pt; font-weight:800; color:#475569; text-transform:uppercase; letter-spacing:0.35px; margin-bottom:2px;">
+              Validação do Cadastro — Emitido por:
+            </div>
+            <div class="sig-name">${validadorNomeCompleto}</div>
+            <div class="sig-role">Cargo/Função: ${validadorCargo}</div>
+            <div class="sig-role">Matrícula: ${validadorMat}</div>
           </div>
-          <div style="flex:1; min-width:0; text-align:left;">
-            <div style="font-size:7.6pt; font-weight:700; color:#0f172a;">
-              Validar em: <a href="${urlValidacao}" target="_blank" style="color:#0284c7; font-weight:800; text-decoration:underline;">cam2627.com.br/valida</a>
+          <div class="validador-right">
+            <div style="flex-shrink:0; display:flex; align-items:center; justify-content:center;">
+              <svg width="42" height="42" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="Selo de Validação SEDUC/CAM">
+                <path d="M32 3 L37.2 7.4 L43.8 6.2 L46.8 12.2 L53.4 13.6 L53.8 20.3 L59.2 24.4 L57 30.8 L60.4 36.6 L55.8 41.6 L56.6 48.3 L50.4 50.9 L48.6 57.4 L41.9 57.4 L37.6 62.4 L32 59.8 L26.4 62.4 L22.1 57.4 L15.4 57.4 L13.6 50.9 L7.4 48.3 L8.2 41.6 L3.6 36.6 L7 30.8 L4.8 24.4 L10.2 20.3 L10.6 13.6 L17.2 12.2 L20.2 6.2 L26.8 7.4 Z" fill="#0284c7"/>
+                <circle cx="32" cy="32" r="20.5" fill="none" stroke="#ffffff" stroke-width="2.6"/>
+                <path d="M22.5 32.5 L29.2 39.2 L43 25.2" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
             </div>
-            <div style="font-family:monospace; font-size:9pt; font-weight:900; color:#0284c7; letter-spacing:1.2px; margin-top:2px;">
-              Chave de Validação: ${codigoCripto8}
-            </div>
-            <div style="font-size:7.4pt; font-weight:700; color:#334155; margin-top:2px;">
-              Emitido em: ${dataHoraEmissaoAgora}
+            <div style="flex:1; min-width:0; text-align:left;">
+              <div style="font-size:7.3pt; font-weight:700; color:#0f172a;">
+                Validar em: <a href="${urlValidacao}" target="_blank" style="color:#0284c7; font-weight:800; text-decoration:underline;">cam2627.com.br/valida</a>
+              </div>
+              <div style="font-family:monospace; font-size:8.6pt; font-weight:900; color:#0284c7; letter-spacing:1px; margin-top:1.5px;">
+                Chave de Validação: ${codigoCripto8}
+              </div>
+              <div style="font-size:7.1pt; font-weight:700; color:#334155; margin-top:1.5px;">
+                Emitido em: ${dataHoraEmissaoAgora}
+              </div>
             </div>
           </div>
         </div>
       </div>
+
     </div>
 
     <!-- RODAPÉ OFICIAL -->
     <div class="report-footer">
-      <div>SEDUC / CAM - COORDENADORIA DE ARTICULAÇÃO COM OS MUNICIPIOS</div>
+      <div>SEDUC / CAM - COORDENADORIA DE ARTICULAÇÃO COM OS MUNICÍPIOS</div>
       <div>Página 1 de 1</div>
     </div>
-
   </div>
 
 </body>
@@ -927,7 +864,7 @@
       } catch(e) {
         console.error('Erro ao acionar impressao automatica:', e);
       }
-    }, 400);
+    }, 550);
   }
 
   // 4. Relatório Consolidado de Escolas Sincronizadas (A4 Retrato - Agrupado por Município) (IMAGEM 4 E IMAGEM 5)
@@ -1011,7 +948,7 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.181', window.location.href).href;
+    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.188', window.location.href).href;
 
     // Agrupa por Município (ACOMODE E INFORME MUNICÍPIO COMO GRUPO)
     const agrupadoPorMunicipio = {};

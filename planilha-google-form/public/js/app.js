@@ -1097,7 +1097,7 @@ window.aoSairCNPJPopup = aoSairCNPJPopup;
 // SEDUC PROCESSOS — SISTEMA DE GESTÃO E ANÁLISE TÉCNICA
 // Versão do Sistema: v1.139
 // ============================================================
-window.APP_VERSION = 'v1.181';
+window.APP_VERSION = 'v1.188';
 
 // ---- GRAPHITE FORM HELPERS & SINCRONIZACAO (IMAGENS 2 E 3) ----
 function formatarMoedaBR(val) {
@@ -1176,7 +1176,7 @@ window.atualizarBadgeAnoForm = function(val) {
 };
 
 function sincronizarVersaoSiscam() {
-  const v = window.APP_VERSION || 'v1.181';
+  const v = window.APP_VERSION || 'v1.188';
   document.querySelectorAll('#badge-versao-login, #badge-versao-topbar, .siscam-badge-versao, [data-app-version]').forEach(el => {
     if (el) {
       el.innerHTML = '<span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM ' + v + ' <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>';
@@ -1951,6 +1951,12 @@ function navegar(pagina) {
     'sistema-info': '🖥️ Informações do Sistema & Diagnóstico'
   };
   document.getElementById('topbar-title').textContent = titles[pagina] || pagina;
+
+  // Cards de processos na topbar visíveis SOMENTE na aba de Processos
+  const topbarValoresEl = document.getElementById('topbar-valores-container');
+  if (topbarValoresEl) {
+    topbarValoresEl.style.display = (pagina === 'processos') ? 'inline-flex' : 'none';
+  }
 
   // Atualizar conteúdo
   if (pagina === 'dashboard') renderDashboard();
@@ -11919,14 +11925,15 @@ window._linkGenData = {
     options: ['Municipal', 'Estadual', 'Privada/Filantrópica', 'Federal']
   },
   super: {
-    selected: 'SUPER - Alta Floresta D\'Oeste',
+    selected: "SUPER - Alta Floresta D'Oeste",
     todosLabel: 'TODAS AS SUPERINTENDÊNCIAS (SUPER)',
     options: [
-      'SUPER - Porto Velho', 'SUPER - Ji-Paraná', 'SUPER - Ariquemes', 'SUPER - Cacoal',
-      'SUPER - Vilhena', 'SUPER - Jaru', 'SUPER - Rolim de Moura', 'SUPER - Guajará-Mirim',
-      'SUPER - Ouro Preto do Oeste', 'SUPER - Pimenta Bueno', 'SUPER - Buritis',
-      'SUPER - Machadinho D\'Oeste', 'SUPER - Espigão D\'Oeste', 'SUPER - Alta Floresta D\'Oeste',
-      'SUPER - Cerejeiras', 'SUPER - São Francisco do Guaporé'
+      'SUPER - Porto Velho', 'SUPER - Ariquemes', 'SUPER - Cacoal', 'SUPER - Cerejeiras',
+      'SUPER - Guajará-Mirim', 'SUPER - Jaru', 'SUPER - Ji-Paraná', 'SUPER - Ouro Preto do Oeste',
+      'SUPER - Pimenta Bueno', 'SUPER - Rolim de Moura', 'SUPER - Vilhena',
+      "SUPER - Alta Floresta D'Oeste", 'SUPER - Buritis', 'SUPER - Costa Marques',
+      "SUPER - Espigão D'Oeste", 'SUPER - Extrema', 'SUPER - Machadinho do Oeste',
+      'SUPER - São Francisco do Guaporé'
     ]
   },
   escola: {
@@ -12068,8 +12075,22 @@ window.renderizarLinkGenCombo = function(campo, filtroTexto = '') {
     }
 
     const normFiltro = (filtroTexto || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    let munsPermitidosSuper = null;
+    if (typeof window.obterMunicipiosParaSuperRO === 'function') {
+      const supSel = window._linkGenData?.super?.selected;
+      if (supSel && supSel !== 'Todos') {
+        const listaSup = window.obterMunicipiosParaSuperRO(supSel);
+        if (listaSup && listaSup.length > 0 && listaSup.length < 52) {
+          munsPermitidosSuper = new Set(listaSup.map(m => window.normalizarTextoRO(m)));
+        }
+      }
+    }
     let html = '';
     data.options.forEach(opt => {
+      if (munsPermitidosSuper && typeof window.normalizarTextoRO === 'function') {
+        const valNormCheck = window.normalizarTextoRO(typeof opt === 'string' ? opt : opt.value);
+        if (!munsPermitidosSuper.has(valNormCheck)) return;
+      }
       const val = typeof opt === 'string' ? opt : opt.value;
       const lbl = typeof opt === 'string' ? opt : opt.label;
       const normLbl = lbl.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -12179,9 +12200,18 @@ window.renderizarLinkGenCombo = function(campo, filtroTexto = '') {
     </div>
   `;
 
-  // 2. DEMAIS OPÇÕES COM CHECK NA MARCAÇÃO VERMELHA (Imagem 5)
+  // 2. DEMAIS OPÇÕES COM CHECK (Condição sine qua non: SUPER filtrada pelos municípios selecionados)
   const normFiltro = (filtroTexto || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  data.options.forEach(opt => {
+  let opcoesRender = data.options;
+  if (campo === 'super' && typeof window.obterSupersParaMunicipiosRO === 'function') {
+    const selMuns = window._linkGenData?.municipio?.selected;
+    const allMuns = window._linkGenData?.municipio?.options || [];
+    if (Array.isArray(selMuns) && selMuns.length > 0 && selMuns.length < allMuns.length) {
+      const permitidas = window.obterSupersParaMunicipiosRO(selMuns).map(s => s.codigo);
+      if (permitidas.length > 0) opcoesRender = permitidas;
+    }
+  }
+  opcoesRender.forEach(opt => {
     const val = typeof opt === 'string' ? opt : opt.value;
     const lbl = typeof opt === 'string' ? opt : opt.label;
     const normLbl = lbl.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -12217,25 +12247,21 @@ window.toggleMunicipioLinkGen = function(munNome, event) {
     data.selected.push(munNome);
   }
 
-  // Se exatamente 1 município for selecionado, sincroniza a Superintendência vinculada
-  if (data.selected.length === 1 && typeof getSuperPorMunicipio === 'function') {
-    const supCalc = getSuperPorMunicipio(data.selected[0]);
-    if (supCalc && window._linkGenData.super) {
-      const cleanSup = supCalc.replace(/^SUPER\s+/i, '').trim().toUpperCase();
-      const found = window._linkGenData.super.options.find(opt => {
-        const s = opt.replace(/^CRE\s*-\s*/i, '').trim().toUpperCase();
-        return s === cleanSup || s.includes(cleanSup) || cleanSup.includes(s);
-      });
-      if (found) {
-        window._linkGenData.super.selected = found;
-        renderizarLinkGenCombo('super');
+  // Condição sine qua non: sincroniza e filtra a SUPER estritamente pela jurisdição dos municípios selecionados
+  if (window._linkGenData.super && typeof window.obterSupersParaMunicipiosRO === 'function') {
+    if (data.selected.length === 0 || data.selected.length >= data.options.length) {
+      window._linkGenData.super.selected = 'Todos';
+    } else {
+      const supersValidas = window.obterSupersParaMunicipiosRO(data.selected).map(s => s.codigo);
+      if (supersValidas.length === 1) {
+        window._linkGenData.super.selected = supersValidas[0];
+      } else if (supersValidas.length > 1 && !supersValidas.includes(window._linkGenData.super.selected)) {
+        window._linkGenData.super.selected = supersValidas[0];
       }
     }
-  } else if (data.selected.length === data.options.length) {
-    if (window._linkGenData.super) {
-      window._linkGenData.super.selected = 'Todos';
-      renderizarLinkGenCombo('super');
-    }
+    const supHidden = document.getElementById('link-gen-super');
+    if (supHidden) supHidden.value = window._linkGenData.super.selected;
+    renderizarLinkGenCombo('super');
   }
 
   const drop = document.getElementById('drop-link-gen-municipio');
@@ -12388,6 +12414,20 @@ window.selecionarLinkGenItem = function(campo, valor) {
     hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
+  if (campo === 'super' && typeof window.obterMunicipiosParaSuperRO === 'function' && window._linkGenData.municipio) {
+    if (valor === 'Todos') {
+      window._linkGenData.municipio.selected = [...window._linkGenData.municipio.options];
+    } else {
+      const munsJurisdicao = window.obterMunicipiosParaSuperRO(valor);
+      const setJ = new Set(munsJurisdicao.map(m => window.normalizarTextoRO(m)));
+      const opcoesValidas = window._linkGenData.municipio.options.filter(m => setJ.has(window.normalizarTextoRO(m)));
+      const selAtual = Array.isArray(window._linkGenData.municipio.selected) ? window._linkGenData.municipio.selected : [];
+      const mantidos = selAtual.filter(m => setJ.has(window.normalizarTextoRO(m)));
+      window._linkGenData.municipio.selected = mantidos.length > 0 ? mantidos : opcoesValidas;
+    }
+    renderizarLinkGenCombo('municipio');
+    if (typeof atualizarEscolasGeradorLink === 'function') atualizarEscolasGeradorLink(false);
+  }
   renderizarLinkGenCombo(campo);
   fecharLinkGenDropdowns();
   gerarLinkCadastroComParametros();
@@ -20822,7 +20862,7 @@ window.verificarProcessoExistentePrincipal = verificarProcessoExistentePrincipal
 
 
 // ============================================================
-// IDENTIFICAÇÃO DO USUÁRIO LOGADO PARA GRAVAÇÃO NA PLANILHA (v1.181)
+// IDENTIFICAÇÃO DO USUÁRIO LOGADO PARA GRAVAÇÃO NA PLANILHA (v1.188)
 // ============================================================
 window.obterUsuarioLogadoSistema = function() {
   try {
@@ -20836,6 +20876,23 @@ window.obterUsuarioLogadoSistema = function() {
       const nome = (u.nomeCompleto || u.nome || u.name || u.email || u.whatsapp || '').toString().trim();
       const papel = (u.cargo || u.setor || u.nivel || '').toString().trim();
       if (nome) return papel ? `${nome} (${papel})` : nome;
+    }
+  } catch (e) {}
+  return '';
+};
+
+window.obterNomeSimplesUsuarioSistema = function() {
+  try {
+    let u = (typeof state !== 'undefined' && state.usuario) ? state.usuario : null;
+    if (!u) {
+      const raw = sessionStorage.getItem('sap_user_data') || localStorage.getItem('sap_user_data');
+      if (raw) u = JSON.parse(raw);
+    }
+    if (u) {
+      const ns = (u.nomeSimples || u.nome || '').toString().trim();
+      if (ns) return ns;
+      const nc = (u.nomeCompleto || u.name || '').toString().trim();
+      if (nc) return nc.split(/\s+/)[0];
     }
   } catch (e) {}
   return '';

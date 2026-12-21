@@ -1,6 +1,6 @@
 // ============================================================================
 // BASE TERRITORIAL UNIFICADA DE RONDÔNIA — 52 MUNICÍPIOS, 18 SUPERs,
-// DISTRITOS E LOCALIDADES (SEDUC / CAM / RO — v1.187)
+// DISTRITOS E LOCALIDADES (SEDUC / CAM / RO — v1.188)
 // ============================================================================
 (function (global) {
   'use strict';
