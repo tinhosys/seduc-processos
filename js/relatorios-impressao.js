@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    SEDUC/CAM - MÓDULO EXCLUSIVO DE RELATÓRIOS PARA IMPRESSÃO (A4 RETRATO)
    Totalmente isolado do formulário de cadastro.
    Acionado exclusivamente pelos botões de impressão:
@@ -286,8 +286,8 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const brasaoUrl = new URL('img/brasao-ro.png?v=1.188', window.location.href).href;
-    const logoCamUrl = new URL('img/logo-cam-login.png?v=1.188', window.location.href).href;
+    const brasaoUrl = new URL('img/brasao-ro.png?v=1.189', window.location.href).href;
+    const logoCamUrl = new URL('img/logo-cam-login.png?v=1.189', window.location.href).href;
 
     const win = window.open('', '_blank');
     if (!win) {
@@ -690,11 +690,11 @@
 
       <!-- 1. IDENTIFICAÇÃO DA ENTIDADE / ESCOLA -->
       <div class="section">
-        <div class="section-title">1. IDENTIFICAÇÃO DA ENTIDADE / ESCOLA</div>
+        <div class="section-title">1. IDENTIFICAÇÃO DA ENTIDADE / ESCOLA ${String(esc.tipoUnidade || '').toLowerCase().includes('extens') ? `<span style="margin-left:8px; padding:1px 6px; border-radius:4px; background:#fef3c7; color:#92400e; font-size:9px; font-weight:900;">EXTENSÃO${esc.escolaSede ? ` — SEDE: ${esc.escolaSede}` : ''}</span>` : `<span style="margin-left:8px; padding:1px 6px; border-radius:4px; background:#dcfce7; color:#166534; font-size:9px; font-weight:900;">SEDE</span>`}</div>
         <div class="row cols-s1-r1">
-          <div class="field"><span class="field-label">NOME DA ESCOLA / ENTIDADE</span><span class="field-value">${esc.nome || 'Não informado'}</span></div>
-          <div class="field"><span class="field-label">MUNICÍPIO / DISTRITO</span><span class="field-value">${esc.municipio || 'Não informado'}</span></div>
           <div class="field"><span class="field-label">CÓDIGO INEP</span><span class="field-value">${esc.codigoInep || esc.inep || 'Não informado'}</span></div>
+          <div class="field"><span class="field-label">NOME DA ESCOLA / CONSELHO ESCOLAR / EXTENSÃO</span><span class="field-value">${esc.nome || 'Não informado'}${String(esc.tipoUnidade || '').toLowerCase().includes('extens') && esc.escolaSede ? ` (Extensão da Sede: ${esc.escolaSede})` : ''}</span></div>
+          <div class="field"><span class="field-label">MUNICÍPIO / DISTRITO</span><span class="field-value">${esc.municipio || 'Não informado'}</span></div>
         </div>
         <div class="row cols-4">
           <div class="field"><span class="field-label">CNPJ OFICIAL</span><span class="field-value">${esc.cnpj || 'Não informado'}</span></div>
@@ -948,7 +948,7 @@
     const agora = new Date();
     const pad = n => String(n).padStart(2, '0');
     const dataHoraStr = `${pad(agora.getDate())}/${pad(agora.getMonth() + 1)}/${agora.getFullYear()} às ${pad(agora.getHours())}:${pad(agora.getMinutes())}:${pad(agora.getSeconds())}`;
-    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.188', window.location.href).href;
+    const bannerUrl = new URL('img/logo-cam-relatorio.png?v=1.189', window.location.href).href;
 
     // Agrupa por Município (ACOMODE E INFORME MUNICÍPIO COMO GRUPO)
     const agrupadoPorMunicipio = {};

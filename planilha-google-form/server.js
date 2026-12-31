@@ -1735,7 +1735,7 @@ app.get("/api/escolas", async (req, res) => {
           };
         })(),
         spda: r[69] || "",
-        ultimaAtualizacao: r[70] || ""
+        ultimaAtualizacao: r[71] || r[70] || ""
       };
     }).filter(e => (e.nome && e.nome.length > 1) || (e.municipio && e.municipio.length > 1));
 
@@ -2050,7 +2050,10 @@ const official68Headers = [
   "DISPOSITIVO",
   "Atendimento Especial; PCD",
   "SPDA (PARA-RAIOS)",
-  "ULTIMA_ATUALIZACAO"
+  "PCD",
+  "ULTIMA_ATUALIZACAO",
+  "TIPO_UNIDADE",
+  "ESCOLA_SEDE"
 ];
 const official64Headers = official68Headers; // Compatibilidade com referências legadas
 
@@ -2076,7 +2079,7 @@ function parseAtendimentoEspecialPcdServer(rawVal, fallbackPcd) {
 }
 
 function mapDataToOfficialRow(data, existingRow = [], req = null) {
-  const row = new Array(71).fill("");
+  const row = new Array(74).fill("");
 
   const getVal = (novo, idx) => {
     if (novo !== undefined && novo !== null && novo !== "") {
@@ -2207,8 +2210,19 @@ function mapDataToOfficialRow(data, existingRow = [], req = null) {
   // Coluna 69 (70ª coluna, BR): SPDA (Para-raios / Descargas Atmosféricas)
   row[69] = getVal(data.spda, 69);
 
-  // Coluna 70 (71ª coluna, BS): ULTIMA_ATUALIZACAO (Servidor CAM: Nome Simples + Data e Hora)
-  row[70] = getVal(data.ultimaAtualizacao, 70);
+  // Coluna 70 (71ª coluna, BS): PCD (legado/compatibilidade com planilha)
+  row[70] = getVal(data.alunosPcd !== undefined ? data.alunosPcd : data.pcd, 70);
+
+  // Coluna 71 (72ª coluna, BT): ULTIMA_ATUALIZACAO (Servidor CAM: Nome Simples + Data e Hora)
+  row[71] = getVal(data.ultimaAtualizacao, 71);
+
+  // Coluna 72 (73ª coluna, BU): TIPO_UNIDADE (Sede / Extensão)
+  const rawTipoUn = getVal(data.tipoUnidade, 72) || "Sede";
+  const isExtUn = rawTipoUn.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes("extens");
+  row[72] = isExtUn ? "Extensão" : "Sede";
+
+  // Coluna 73 (74ª coluna, BV): ESCOLA_SEDE (Nome da Escola Sede vinculada quando for Extensão)
+  row[73] = isExtUn ? getVal(data.escolaSede, 73) : "";
 
   return row;
 }
@@ -2237,7 +2251,7 @@ app.get("/api/entidades", async (req, res) => {
 
     const response = await sheets.spreadsheets.values.get({
       spreadsheetId: ENTIDADES_SHEET_ID,
-      range: `'${targetSheetTitle}'!A1:BS`
+      range: `'${targetSheetTitle}'!A1:BV`
     });
 
     const values = response.data.values || [];
@@ -2247,9 +2261,14 @@ app.get("/api/entidades", async (req, res) => {
 
     const rows = values.slice(1).map((r, idx) => {
       const rowNum = idx + 2;
+      const tipoRaw = (r[72] || "").trim();
+      const isExtRow = tipoRaw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes("extens");
+      const tipoFinal = isExtRow ? "Extensão" : "Sede";
       return {
-        id: r[5] || `ent_${rowNum}`,
+        id: isExtRow ? `${r[5] || 'ent'}_ext_${rowNum}` : (r[5] || `ent_${rowNum}`),
         linhaPlanilha: rowNum,
+        tipoUnidade: tipoFinal,
+        escolaSede: isExtRow ? (r[73] || "") : "",
         municipio: r[0] || "",
         categoria: r[1] || "",
         nome: r[2] || "",
@@ -2334,22 +2353,28 @@ app.get("/api/entidades", async (req, res) => {
           };
         })(),
         spda: r[69] || "",
-        ultimaAtualizacao: r[70] || ""
+        ultimaAtualizacao: r[71] || r[70] || ""
       };
     }).filter(e => e.nome && e.nome.trim().length > 0);
 
-    // Chave primária INEP: evita retornar duplicatas com mesmo INEP (prevalece o registro mais recente/completo)
-    const mapaPorInep = new Map();
+    // Chave primária INEP para SEDE (não se repete como Sede); Extensões podem compartilhar o INEP da Sede
+    const mapaPorChave = new Map();
     const semInep = [];
     rows.forEach(item => {
       const inepClean = String(item.inep || "").replace(/\D/g, "");
+      const isExt = item.tipoUnidade === "Extensão";
       if (inepClean.length >= 4) {
-        mapaPorInep.set(inepClean, item);
+        if (isExt) {
+          const nomeK = String(item.nome || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          mapaPorChave.set(`EXT::${inepClean}::${nomeK || item.linhaPlanilha}`, item);
+        } else {
+          mapaPorChave.set(`SEDE::${inepClean}`, item);
+        }
       } else {
         semInep.push(item);
       }
     });
-    const rowsUnicas = [...Array.from(mapaPorInep.values()), ...semInep];
+    const rowsUnicas = [...Array.from(mapaPorChave.values()), ...semInep];
 
     res.json({ rows: rowsUnicas, total: rowsUnicas.length, planilhaId: ENTIDADES_SHEET_ID, aba: targetSheetTitle });
   } catch (error) {
@@ -2398,18 +2423,18 @@ app.post("/api/entidades", async (req, res) => {
       console.warn("Aviso ao buscar metadados das abas:", errMeta.message);
     }
 
-    // Lê todas as linhas existentes até a coluna BR (70 colunas)
+    // Lê todas as linhas existentes até a coluna BV (74 colunas)
     const existingRes = await sheets.spreadsheets.values.get({
       spreadsheetId: ENTIDADES_SHEET_ID,
-      range: `'${targetSheetTitle}'!A:BS`
+      range: `'${targetSheetTitle}'!A:BV`
     });
     const allRows = existingRes.data.values || [];
 
-    // Atualiza cabeçalho A1:BR1 se estiver incompleto (< 70 colunas)
+    // Atualiza cabeçalho A1:BV1 se estiver incompleto (< 74 colunas)
     if (allRows.length === 0 || allRows[0].length === 0 || allRows[0].length < official68Headers.length) {
       await sheets.spreadsheets.values.update({
         spreadsheetId: ENTIDADES_SHEET_ID,
-        range: `'${targetSheetTitle}'!A1:BS1`,
+        range: `'${targetSheetTitle}'!A1:BV1`,
         valueInputOption: "USER_ENTERED",
         requestBody: { values: [official68Headers] }
       });
@@ -2417,58 +2442,97 @@ app.post("/api/entidades", async (req, res) => {
       else allRows[0] = official68Headers;
     }
 
-    // Identificação para UPDATE vs INSERT — INEP É CHAVE PRIMÁRIA ABSOLUTA (não existem 2 INEP iguais)
+    // Identificação para UPDATE vs INSERT — SEDE: INEP é chave primária; EXTENSÃO: compartilha INEP da Sede sem sobrescrevê-la
     const inepInput = (data.inep || data.codigoInep || "").toString().replace(/\D/g, "");
     const cnpjInput = (data.cnpj || "").toString().replace(/\D/g, "");
     const nomeNorm = (data.nome || "").toString().trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     const munNorm = (data.municipio || "").toString().trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const isIncomingExtensao = String(data.tipoUnidade || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes("extens");
+    const isRowExtensao = (r) => String((r && r[72]) || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes("extens");
 
     let existingRowIndex = -1; // 0-based index no array allRows
     let existingRowData = null;
 
-    // 1. PRIORIDADE MÁXIMA ABSOLUTA: CHAVE PRIMÁRIA INEP (impede qualquer duplicação de INEP!)
-    if (inepInput.length >= 4) {
-      for (let i = 1; i < allRows.length; i++) {
-        const r = allRows[i] || [];
-        const rowInep = (r[5] || "").toString().replace(/\D/g, "");
-        if (rowInep === inepInput) {
-          existingRowIndex = i;
-          existingRowData = r;
-          // Continua procurando para pegar a última ocorrência caso exista duplicata legada
+    if (isIncomingExtensao) {
+      // Auto-preenche escolaSede a partir da Sede cadastrada com esse INEP caso não tenha vindo no payload
+      if (!data.escolaSede && inepInput.length >= 4) {
+        for (let i = 1; i < allRows.length; i++) {
+          const r = allRows[i] || [];
+          const rowInep = (r[5] || "").toString().replace(/\D/g, "");
+          if (rowInep === inepInput && !isRowExtensao(r)) {
+            data.escolaSede = (r[2] || "").toString().trim();
+            break;
+          }
         }
       }
-    }
-
-    // 2. Linha explícita informada (se não achou por INEP)
-    if (existingRowIndex === -1) {
+      // 1. Edição explícita de uma Extensão já existente (mesma linhaPlanilha)
       const rowNumExplicit = Number(data.linhaPlanilha);
       if (rowNumExplicit >= 2 && rowNumExplicit <= allRows.length) {
         const candidate = allRows[rowNumExplicit - 1] || [];
-        const candNome = (candidate[2] || "").toString().trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-        if (nomeNorm && (candNome.includes(nomeNorm) || nomeNorm.includes(candNome))) {
+        if (isRowExtensao(candidate)) {
           existingRowIndex = rowNumExplicit - 1;
           existingRowData = candidate;
         }
       }
-    }
-
-    // 3. Fallback por CNPJ ou Nome + Município (para cadastros sem INEP)
-    if (existingRowIndex === -1) {
-      for (let i = 1; i < allRows.length; i++) {
-        const r = allRows[i] || [];
-        const rowCnpj = (r[6] || "").toString().replace(/\D/g, "");
-        const rowNome = (r[2] || "").toString().trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-        const rowMun = (r[0] || "").toString().trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-        if (cnpjInput.length === 14 && rowCnpj === cnpjInput) {
-          existingRowIndex = i;
-          existingRowData = r;
-          break;
+      // 2. Extensão existente com mesmo INEP + mesmo nome normalizado
+      if (existingRowIndex === -1 && inepInput.length >= 4 && nomeNorm.length >= 2) {
+        for (let i = 1; i < allRows.length; i++) {
+          const r = allRows[i] || [];
+          if (!isRowExtensao(r)) continue;
+          const rowInep = (r[5] || "").toString().replace(/\D/g, "");
+          const rowNome = (r[2] || "").toString().trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          if (rowInep === inepInput && rowNome === nomeNorm) {
+            existingRowIndex = i;
+            existingRowData = r;
+          }
         }
-        if (nomeNorm.length >= 3 && rowNome === nomeNorm && (munNorm.length === 0 || rowMun === munNorm)) {
-          existingRowIndex = i;
-          existingRowData = r;
-          break;
+      }
+    } else {
+      // MODO SEDE — 1. PRIORIDADE MÁXIMA ABSOLUTA: CHAVE PRIMÁRIA INEP (impede duplicação de INEP como Sede!)
+      if (inepInput.length >= 4) {
+        for (let i = 1; i < allRows.length; i++) {
+          const r = allRows[i] || [];
+          if (isRowExtensao(r)) continue;
+          const rowInep = (r[5] || "").toString().replace(/\D/g, "");
+          if (rowInep === inepInput) {
+            existingRowIndex = i;
+            existingRowData = r;
+          }
+        }
+      }
+
+      // 2. Linha explícita informada (se não achou por INEP)
+      if (existingRowIndex === -1) {
+        const rowNumExplicit = Number(data.linhaPlanilha);
+        if (rowNumExplicit >= 2 && rowNumExplicit <= allRows.length) {
+          const candidate = allRows[rowNumExplicit - 1] || [];
+          const candNome = (candidate[2] || "").toString().trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          if (!isRowExtensao(candidate) && nomeNorm && (candNome.includes(nomeNorm) || nomeNorm.includes(candNome))) {
+            existingRowIndex = rowNumExplicit - 1;
+            existingRowData = candidate;
+          }
+        }
+      }
+
+      // 3. Fallback por CNPJ ou Nome + Município (para cadastros Sede sem INEP)
+      if (existingRowIndex === -1) {
+        for (let i = 1; i < allRows.length; i++) {
+          const r = allRows[i] || [];
+          if (isRowExtensao(r)) continue;
+          const rowCnpj = (r[6] || "").toString().replace(/\D/g, "");
+          const rowNome = (r[2] || "").toString().trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+          const rowMun = (r[0] || "").toString().trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+          if (cnpjInput.length === 14 && rowCnpj === cnpjInput) {
+            existingRowIndex = i;
+            existingRowData = r;
+            break;
+          }
+          if (nomeNorm.length >= 3 && rowNome === nomeNorm && (munNorm.length === 0 || rowMun === munNorm)) {
+            existingRowIndex = i;
+            existingRowData = r;
+            break;
+          }
         }
       }
     }
@@ -2483,7 +2547,7 @@ app.post("/api/entidades", async (req, res) => {
 
       await sheets.spreadsheets.values.update({
         spreadsheetId: ENTIDADES_SHEET_ID,
-        range: `'${targetSheetTitle}'!A${rowNumber}:BS${rowNumber}`,
+        range: `'${targetSheetTitle}'!A${rowNumber}:BV${rowNumber}`,
         valueInputOption: "USER_ENTERED",
         requestBody: { values: [updatedRow] }
       });
@@ -2508,7 +2572,7 @@ app.post("/api/entidades", async (req, res) => {
 
       const appendRes = await sheets.spreadsheets.values.append({
         spreadsheetId: ENTIDADES_SHEET_ID,
-        range: `'${targetSheetTitle}'!A:BS`,
+        range: `'${targetSheetTitle}'!A:BV`,
         valueInputOption: "USER_ENTERED",
         insertDataOption: "INSERT_ROWS",
         requestBody: { values: [newRow] }

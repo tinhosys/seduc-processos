@@ -1097,7 +1097,7 @@ window.aoSairCNPJPopup = aoSairCNPJPopup;
 // SEDUC PROCESSOS — SISTEMA DE GESTÃO E ANÁLISE TÉCNICA
 // Versão do Sistema: v1.139
 // ============================================================
-window.APP_VERSION = 'v1.188';
+window.APP_VERSION = 'v1.189';
 
 // ---- GRAPHITE FORM HELPERS & SINCRONIZACAO (IMAGENS 2 E 3) ----
 function formatarMoedaBR(val) {
@@ -1176,7 +1176,7 @@ window.atualizarBadgeAnoForm = function(val) {
 };
 
 function sincronizarVersaoSiscam() {
-  const v = window.APP_VERSION || 'v1.188';
+  const v = window.APP_VERSION || 'v1.189';
   document.querySelectorAll('#badge-versao-login, #badge-versao-topbar, .siscam-badge-versao, [data-app-version]').forEach(el => {
     if (el) {
       el.innerHTML = '<span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM ' + v + ' <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>';
@@ -10894,6 +10894,121 @@ function aoMudarQuadraPoliesportivaModal(val) {
   }
 }
 window.aoMudarQuadraPoliesportivaModal = aoMudarQuadraPoliesportivaModal;
+function normalizarTipoUnidadeModal(val) {
+  const s = String(val || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (s.includes('extensao') || s.includes('anexo')) return 'Extensão';
+  return 'Sede';
+}
+
+function buscarSedePorInepModal(inepDigits) {
+  const clean = String(inepDigits || '').replace(/\D/g, '');
+  if (clean.length < 4) return null;
+  const pool = [];
+  if (typeof _escolasCache !== 'undefined' && Array.isArray(_escolasCache)) pool.push(..._escolasCache);
+  if (Array.isArray(window._teTodos)) pool.push(...window._teTodos);
+  try {
+    const locais = JSON.parse(localStorage.getItem('seduc_entidades_cadastradas_local') || '[]');
+    if (Array.isArray(locais)) pool.push(...locais);
+  } catch (e) {}
+  return pool.find(item => {
+    const itemInep = String(item.codigoInep || item.inep || '').replace(/\D/g, '');
+    return itemInep === clean && normalizarTipoUnidadeModal(item.tipoUnidade) === 'Sede';
+  }) || null;
+}
+
+function atualizarOrientacaoUnidadeModal() {
+  const tipo = normalizarTipoUnidadeModal(document.getElementById('entidade-tipo-unidade-modal')?.value);
+  const nomeVal = (document.getElementById('entidade-nome')?.value || '').trim();
+  const inepVal = (document.getElementById('entidade-inep')?.value || '').trim();
+  const sedeVal = (document.getElementById('entidade-escola-sede-modal')?.value || '').trim();
+  const faixa = document.getElementById('faixa-orientacao-unidade-modal');
+  const txt = document.getElementById('txt-orientacao-unidade-modal');
+  if (!faixa || !txt) return;
+  if (tipo === 'Extensão') {
+    faixa.style.background = 'linear-gradient(90deg, rgba(245,158,11,0.18), rgba(16,185,129,0.14))';
+    faixa.style.borderColor = 'rgba(250,204,21,0.55)';
+    faixa.style.color = '#fef08a';
+    txt.innerHTML = `🔗 <strong>EXTENSÃO:</strong> <strong>${nomeVal || '(informe o nome em 1.2)'}</strong> — Vinculada à Escola Sede: <strong>${sedeVal || '(informe o INEP da Sede em 1.1)'}</strong>${inepVal ? ` (INEP: <strong>${inepVal}</strong>)` : ''}. Preencha todas as etapas com os dados desta Extensão.`;
+  } else {
+    faixa.style.background = 'rgba(16,185,129,0.1)';
+    faixa.style.borderColor = 'rgba(16,185,129,0.35)';
+    faixa.style.color = '#a7f3d0';
+    txt.innerHTML = `🏫 <strong>CADASTRO DE SEDE:</strong> <strong>${nomeVal || 'Unidade Sede'}</strong>${inepVal ? ` (INEP: <strong>${inepVal}</strong>)` : ''} — Todas as informações referem-se à <strong>Unidade Sede</strong> (INEP é chave primária e não se repete como Sede).`;
+  }
+}
+window.atualizarOrientacaoUnidadeModal = atualizarOrientacaoUnidadeModal;
+
+function verificarInepSedeExtensaoModal() {
+  const tipo = normalizarTipoUnidadeModal(document.getElementById('entidade-tipo-unidade-modal')?.value);
+  const inepEl = document.getElementById('entidade-inep');
+  const inepClean = (inepEl?.value || '').replace(/\D/g, '');
+  const statusBox = document.getElementById('inep-status-box-modal');
+  const wrapSede = document.getElementById('wrap-escola-sede-modal');
+  const inpSede = document.getElementById('entidade-escola-sede-modal');
+  const sedeMatch = buscarSedePorInepModal(inepClean);
+
+  if (tipo === 'Extensão') {
+    if (wrapSede) wrapSede.style.display = 'inline-flex';
+    if (inepClean.length < 4) {
+      if (inpSede) inpSede.value = '';
+      if (statusBox) statusBox.innerHTML = '<span style="color:#fde047;">ℹ️ Digite o INEP da Escola Sede vinculada.</span>';
+    } else if (sedeMatch) {
+      if (inpSede) inpSede.value = sedeMatch.nome || '';
+      if (statusBox) statusBox.innerHTML = `<span style="color:#4ade80;">✅ Sede: ${sedeMatch.nome}</span>`;
+    } else {
+      if (inpSede) inpSede.value = '';
+      if (statusBox) statusBox.innerHTML = '<span style="color:#fca5a5;">⚠️ Nenhuma Escola Sede cadastrada com este INEP.</span>';
+    }
+  } else {
+    if (wrapSede) wrapSede.style.display = 'none';
+    if (inpSede) inpSede.value = '';
+    const editando = window._entidadeEditandoModal;
+    const mesmoReg = editando && normalizarTipoUnidadeModal(editando.tipoUnidade) === 'Sede' &&
+      String(editando.inep || editando.codigoInep || '').replace(/\D/g, '') === inepClean;
+    if (inepClean.length >= 4 && sedeMatch && !mesmoReg) {
+      if (statusBox) statusBox.innerHTML = `<span style="color:#fca5a5;">🚫 INEP já cadastrado como SEDE (${sedeMatch.nome}). Use "Extensão" se for anexo.</span>`;
+    } else if (inepClean.length === 8) {
+      if (statusBox) statusBox.innerHTML = '<span style="color:#4ade80;">✅ INEP disponível para Sede.</span>';
+    } else {
+      if (statusBox) statusBox.innerHTML = '';
+    }
+  }
+  atualizarOrientacaoUnidadeModal();
+}
+window.verificarInepSedeExtensaoModal = verificarInepSedeExtensaoModal;
+
+function aoMudarTipoUnidadeModal(tipoSelecionado) {
+  const tipo = normalizarTipoUnidadeModal(tipoSelecionado);
+  const hid = document.getElementById('entidade-tipo-unidade-modal');
+  if (hid) hid.value = tipo;
+  const radS = document.getElementById('radio-tipo-sede-modal');
+  const radE = document.getElementById('radio-tipo-extensao-modal');
+  const lblS = document.getElementById('lbl-opt-sede-modal');
+  const lblE = document.getElementById('lbl-opt-extensao-modal');
+  const hint = document.getElementById('hint-entidade-nome-extensao-modal');
+  const inpNome = document.getElementById('entidade-nome');
+  if (radS) radS.checked = (tipo === 'Sede');
+  if (radE) radE.checked = (tipo === 'Extensão');
+  if (lblS) {
+    lblS.style.background = tipo === 'Sede' ? 'rgba(16,185,129,0.22)' : 'transparent';
+    lblS.style.borderColor = tipo === 'Sede' ? 'rgba(16,185,129,0.55)' : 'transparent';
+    lblS.style.color = tipo === 'Sede' ? '#6ee7b7' : '#cbd5e1';
+  }
+  if (lblE) {
+    lblE.style.background = tipo === 'Extensão' ? 'rgba(245,158,11,0.24)' : 'transparent';
+    lblE.style.borderColor = tipo === 'Extensão' ? 'rgba(250,204,21,0.65)' : 'transparent';
+    lblE.style.color = tipo === 'Extensão' ? '#fde047' : '#cbd5e1';
+  }
+  if (hint) hint.style.display = (tipo === 'Extensão') ? 'block' : 'none';
+  if (inpNome) {
+    inpNome.placeholder = (tipo === 'Extensão')
+      ? 'Digite o nome da escola/local onde está funcionando a extensão...'
+      : 'Ex: EMEF Marechal Rondon ou Conselho Escolar...';
+  }
+  verificarInepSedeExtensaoModal();
+}
+window.aoMudarTipoUnidadeModal = aoMudarTipoUnidadeModal;
+
 function abrirModalCadastroEntidade(dadosExistentes = null) {
   const modal = document.getElementById('modal-popup-cadastro-entidade');
   if (!modal) return;
@@ -10919,6 +11034,7 @@ function abrirModalCadastroEntidade(dadosExistentes = null) {
   const tituloEl = document.getElementById('entidade-modal-titulo');
   let munAtivo = '';
 
+  window._entidadeEditandoModal = dadosExistentes || null;
   if (dadosExistentes) {
     if (tituloEl) tituloEl.textContent = `Editar Entidade: ${dadosExistentes.nome || 'Escola'}`;
     setVal('entidade-form-id', dadosExistentes.id || dadosExistentes.inep || dadosExistentes.codigoInep || '');
@@ -10932,6 +11048,14 @@ function abrirModalCadastroEntidade(dadosExistentes = null) {
     setVal('entidade-alunos-laudados', dadosExistentes.alunosLaudados || dadosExistentes.laudados || '0');
     setVal('entidade-modalidade', dadosExistentes.modalidade || dadosExistentes.modalidadeStr || '');
     setVal('entidade-inep', dadosExistentes.inep || dadosExistentes.codigoInep || '');
+    const tipoMod = normalizarTipoUnidadeModal(dadosExistentes.tipoUnidade);
+    setVal('entidade-tipo-unidade-modal', tipoMod);
+    setVal('entidade-escola-sede-modal', dadosExistentes.escolaSede || '');
+    aoMudarTipoUnidadeModal(tipoMod);
+    if (tipoMod === 'Extensão' && dadosExistentes.escolaSede) {
+      const inpSedeM = document.getElementById('entidade-escola-sede-modal');
+      if (inpSedeM && !inpSedeM.value) inpSedeM.value = dadosExistentes.escolaSede;
+    }
     setVal('entidade-cnpj', dadosExistentes.cnpj || '');
     setVal('entidade-endereco', dadosExistentes.endereco || '');
     setVal('entidade-bairro', dadosExistentes.bairro || '');
@@ -11033,6 +11157,7 @@ function abrirModalCadastroEntidade(dadosExistentes = null) {
       setVal('entidade-municipio-ancorado', '');
     }
     aoMudarQuadraPoliesportivaModal('');
+    aoMudarTipoUnidadeModal('Sede');
     ativarGrupoFormEntidade(1);
   }
 
@@ -11282,9 +11407,9 @@ function atualizarLegendasModalPorCategoria(categoria) {
   // 1. Identificação - Nome da Entidade / Escola (Imagem 5)
   const lblNome = document.getElementById('lbl-entidade-nome-modal') || document.getElementById('lbl-entidade-nome');
   if (lblNome) {
-    if (isPrefeitura) lblNome.innerHTML = 'Nome da Prefeitura Municipal *';
-    else if (isApae || isEfa) lblNome.innerHTML = 'Nome da Entidade *';
-    else lblNome.innerHTML = 'Nome da Escola *';
+    if (isPrefeitura) lblNome.innerHTML = '1.2 - Nome da Prefeitura Municipal *';
+    else if (isApae || isEfa) lblNome.innerHTML = '1.2 - Nome da Entidade *';
+    else lblNome.innerHTML = '1.2 - Nome da Escola / Conselho Escolar / Extensão *';
   }
 
   // 2. INEP e Alunos: apenas NÃO ficam disponíveis para prefeituras (Imagem 5)
@@ -11503,20 +11628,40 @@ function salvarCadastroEntidade(e) {
   }
 
   const isPrefeitura = categoria && categoria.toLowerCase().includes('prefeitura');
+  const tipoUnidadeModal = normalizarTipoUnidadeModal(getV('entidade-tipo-unidade-modal'));
+  let escolaSedeModal = '';
   if (!isPrefeitura) {
-    const inep = getV('entidade-inep');
+    const inep = getV('entidade-inep').replace(/\D/g, '');
     if (!inep) {
       if (typeof toast === 'function') toast('Informe o Código INEP * (Requerido)', 'error');
-      if (typeof ativarGrupoFormEntidade === 'function') aoMudarQuadraPoliesportivaModal('');
-    ativarGrupoFormEntidade(1);
+      if (typeof ativarGrupoFormEntidade === 'function') ativarGrupoFormEntidade(1);
       document.getElementById('entidade-inep')?.focus();
       return;
+    }
+    const sedeMatchModal = buscarSedePorInepModal(inep);
+    if (tipoUnidadeModal === 'Sede') {
+      const editando = window._entidadeEditandoModal;
+      const mesmoReg = editando && normalizarTipoUnidadeModal(editando.tipoUnidade) === 'Sede' &&
+        String(editando.inep || editando.codigoInep || '').replace(/\D/g, '') === inep;
+      if (sedeMatchModal && !mesmoReg) {
+        if (typeof toast === 'function') toast(`INEP ${inep} já cadastrado como SEDE (${sedeMatchModal.nome}). Use "Extensão" se for anexo.`, 'error');
+        if (typeof ativarGrupoFormEntidade === 'function') ativarGrupoFormEntidade(1);
+        document.getElementById('entidade-inep')?.focus();
+        return;
+      }
+    } else {
+      if (!sedeMatchModal) {
+        if (typeof toast === 'function') toast(`Nenhuma Escola Sede encontrada com o INEP ${inep}. Cadastre a Sede primeiro.`, 'error');
+        if (typeof ativarGrupoFormEntidade === 'function') ativarGrupoFormEntidade(1);
+        document.getElementById('entidade-inep')?.focus();
+        return;
+      }
+      escolaSedeModal = sedeMatchModal.nome || getV('entidade-escola-sede-modal');
     }
     const alunos = getV('entidade-alunos');
     if (alunos === '' || alunos === null) {
       if (typeof toast === 'function') toast('Informe o Nº de Alunos * (Requerido)', 'error');
-      if (typeof ativarGrupoFormEntidade === 'function') aoMudarQuadraPoliesportivaModal('');
-    ativarGrupoFormEntidade(1);
+      if (typeof ativarGrupoFormEntidade === 'function') ativarGrupoFormEntidade(1);
       document.getElementById('entidade-alunos')?.focus();
       return;
     }
@@ -11584,6 +11729,8 @@ function salvarCadastroEntidade(e) {
 
   const novaEntidade = {
     id: id,
+    tipoUnidade: tipoUnidadeModal,
+    escolaSede: tipoUnidadeModal === 'Extensão' ? (escolaSedeModal || getV('entidade-escola-sede-modal')) : '',
     categoria: categoria,
     nome: nome,
     municipio: municipio,
@@ -12781,6 +12928,7 @@ function iniciarModoCadastroExterno(urlParams) {
   // Abre na Aba 1 (Identificação) e foca no nome da escola/entidade para digitação imediata
   if (typeof ativarGrupoFormEntidade === 'function') {
     aoMudarQuadraPoliesportivaModal('');
+    aoMudarTipoUnidadeModal('Sede');
     ativarGrupoFormEntidade(1);
   }
   setTimeout(() => {
@@ -20862,7 +21010,7 @@ window.verificarProcessoExistentePrincipal = verificarProcessoExistentePrincipal
 
 
 // ============================================================
-// IDENTIFICAÇÃO DO USUÁRIO LOGADO PARA GRAVAÇÃO NA PLANILHA (v1.188)
+// IDENTIFICAÇÃO DO USUÁRIO LOGADO PARA GRAVAÇÃO NA PLANILHA (v1.189)
 // ============================================================
 window.obterUsuarioLogadoSistema = function() {
   try {
