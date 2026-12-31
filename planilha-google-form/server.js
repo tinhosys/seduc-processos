@@ -1735,7 +1735,9 @@ app.get("/api/escolas", async (req, res) => {
           };
         })(),
         spda: r[69] || "",
-        ultimaAtualizacao: r[71] || r[70] || ""
+        ultimaAtualizacao: r[71] || r[70] || "",
+        opcao: tipoFinal,
+        dataHoraEdicao: r[74] || r[64] || ""
       };
     }).filter(e => (e.nome && e.nome.length > 1) || (e.municipio && e.municipio.length > 1));
 
@@ -1754,12 +1756,12 @@ app.post("/api/escolas", async (req, res) => {
 
     await sheets.spreadsheets.values.append({
       spreadsheetId: targetSheetId,
-      range: "'ENTIDADES'!A:BQ",
+      range: "'ENTIDADES'!A:BW",
       valueInputOption: "USER_ENTERED",
       insertDataOption: "INSERT_ROWS",
       requestBody: { values: [newRow] }
     });
-    res.json({ sucesso: true, mensagem: "Escola cadastrada com sucesso na planilha oficial.", codigoLocalizador: newRow[63], dataHora: newRow[64] });
+    res.json({ sucesso: true, mensagem: "Escola cadastrada com sucesso na planilha oficial.", codigoLocalizador: newRow[63], dataHora: newRow[64], dataHoraEdicao: newRow[74] });
   } catch (error) {
     console.error("Erro ao cadastrar escola na planilha:", error);
     res.status(500).json({ erro: "Erro ao cadastrar na planilha: " + error.message });
@@ -1777,7 +1779,7 @@ app.put("/api/escolas/:id", editorOnly, async (req, res) => {
 
     const existingRes = await sheets.spreadsheets.values.get({
       spreadsheetId: targetSheetId,
-      range: `'ENTIDADES'!A${rowNumber}:BQ${rowNumber}`
+      range: `'ENTIDADES'!A${rowNumber}:BW${rowNumber}`
     });
     const existingRow = (existingRes.data.values && existingRes.data.values[0]) ? existingRes.data.values[0] : [];
 
@@ -1785,11 +1787,11 @@ app.put("/api/escolas/:id", editorOnly, async (req, res) => {
 
     await sheets.spreadsheets.values.update({
       spreadsheetId: targetSheetId,
-      range: `'ENTIDADES'!A${rowNumber}:BQ${rowNumber}`,
+      range: `'ENTIDADES'!A${rowNumber}:BW${rowNumber}`,
       valueInputOption: "USER_ENTERED",
       requestBody: { values: [updatedRow] }
     });
-    res.json({ sucesso: true, mensagem: "Escola atualizada com sucesso na planilha oficial.", codigoLocalizador: updatedRow[63], dataHora: updatedRow[64] });
+    res.json({ sucesso: true, mensagem: "Escola atualizada com sucesso na planilha oficial.", codigoLocalizador: updatedRow[63], dataHora: updatedRow[64], dataHoraEdicao: updatedRow[74] });
   } catch (error) {
     console.error(error);
     res.status(500).json({ erro: "Erro ao atualizar escola: " + error.message });
@@ -2052,8 +2054,9 @@ const official68Headers = [
   "SPDA (PARA-RAIOS)",
   "PCD",
   "ULTIMA_ATUALIZACAO",
-  "TIPO_UNIDADE",
-  "ESCOLA_SEDE"
+  "OPÇÃO (Sede / Extensão)",
+  "ESCOLA_SEDE",
+  "DATA_HORA_EDICAO"
 ];
 const official64Headers = official68Headers; // Compatibilidade com referências legadas
 
@@ -2079,7 +2082,7 @@ function parseAtendimentoEspecialPcdServer(rawVal, fallbackPcd) {
 }
 
 function mapDataToOfficialRow(data, existingRow = [], req = null) {
-  const row = new Array(74).fill("");
+  const row = new Array(75).fill("");
 
   const getVal = (novo, idx) => {
     if (novo !== undefined && novo !== null && novo !== "") {
@@ -2216,13 +2219,16 @@ function mapDataToOfficialRow(data, existingRow = [], req = null) {
   // Coluna 71 (72ª coluna, BT): ULTIMA_ATUALIZACAO (Servidor CAM: Nome Simples + Data e Hora)
   row[71] = getVal(data.ultimaAtualizacao, 71);
 
-  // Coluna 72 (73ª coluna, BU): TIPO_UNIDADE (Sede / Extensão)
-  const rawTipoUn = getVal(data.tipoUnidade, 72) || "Sede";
+  // Coluna 72 (73ª coluna, BU): OPÇÃO (Sede / Extensão)
+  const rawTipoUn = getVal(data.tipoUnidade || data.opcao, 72) || "Sede";
   const isExtUn = rawTipoUn.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes("extens");
   row[72] = isExtUn ? "Extensão" : "Sede";
 
   // Coluna 73 (74ª coluna, BV): ESCOLA_SEDE (Nome da Escola Sede vinculada quando for Extensão)
   row[73] = isExtUn ? getVal(data.escolaSede, 73) : "";
+
+  // Coluna 74 (75ª coluna, BW): DATA_HORA_EDICAO (sempre atualizada em qualquer edição ou novo registro — fuso RO)
+  row[74] = agoraFormatado;
 
   return row;
 }
@@ -2310,7 +2316,7 @@ app.get("/api/entidades", async (req, res) => {
 
     const response = await sheets.spreadsheets.values.get({
       spreadsheetId: ENTIDADES_SHEET_ID,
-      range: `'${targetSheetTitle}'!A1:BV`
+      range: `'${targetSheetTitle}'!A1:BW`
     });
 
     const values = response.data.values || [];
@@ -2412,7 +2418,9 @@ app.get("/api/entidades", async (req, res) => {
           };
         })(),
         spda: r[69] || "",
-        ultimaAtualizacao: r[71] || r[70] || ""
+        ultimaAtualizacao: r[71] || r[70] || "",
+        opcao: tipoFinal,
+        dataHoraEdicao: r[74] || r[64] || ""
       };
     }).filter(e => e.nome && e.nome.trim().length > 0);
 
@@ -2482,18 +2490,18 @@ app.post("/api/entidades", async (req, res) => {
       console.warn("Aviso ao buscar metadados das abas:", errMeta.message);
     }
 
-    // Lê todas as linhas existentes até a coluna BV (74 colunas)
+    // Lê todas as linhas existentes até a coluna BW (75 colunas)
     const existingRes = await sheets.spreadsheets.values.get({
       spreadsheetId: ENTIDADES_SHEET_ID,
-      range: `'${targetSheetTitle}'!A:BV`
+      range: `'${targetSheetTitle}'!A:BW`
     });
     const allRows = existingRes.data.values || [];
 
-    // Atualiza cabeçalho A1:BV1 se estiver incompleto (< 74 colunas)
+    // Atualiza cabeçalho A1:BW1 se estiver incompleto (< 75 colunas)
     if (allRows.length === 0 || allRows[0].length === 0 || allRows[0].length < official68Headers.length) {
       await sheets.spreadsheets.values.update({
         spreadsheetId: ENTIDADES_SHEET_ID,
-        range: `'${targetSheetTitle}'!A1:BV1`,
+        range: `'${targetSheetTitle}'!A1:BW1`,
         valueInputOption: "USER_ENTERED",
         requestBody: { values: [official68Headers] }
       });
@@ -2606,7 +2614,7 @@ app.post("/api/entidades", async (req, res) => {
 
       await sheets.spreadsheets.values.update({
         spreadsheetId: ENTIDADES_SHEET_ID,
-        range: `'${targetSheetTitle}'!A${rowNumber}:BV${rowNumber}`,
+        range: `'${targetSheetTitle}'!A${rowNumber}:BW${rowNumber}`,
         valueInputOption: "USER_ENTERED",
         requestBody: { values: [updatedRow] }
       });
@@ -2631,7 +2639,7 @@ app.post("/api/entidades", async (req, res) => {
 
       const appendRes = await sheets.spreadsheets.values.append({
         spreadsheetId: ENTIDADES_SHEET_ID,
-        range: `'${targetSheetTitle}'!A:BV`,
+        range: `'${targetSheetTitle}'!A:BW`,
         valueInputOption: "USER_ENTERED",
         insertDataOption: "INSERT_ROWS",
         requestBody: { values: [newRow] }
