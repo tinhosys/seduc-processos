@@ -2231,7 +2231,58 @@ const mapDataToOfficial64Row = mapDataToOfficialRow; // Alias retrocompatível
 
 const DEFAULT_AGENT_EMAIL = "planilha-seduc@gen-lang-client-0043658037.iam.gserviceaccount.com";
 
-// Rota de listagem de entidades da planilha oficial (68 colunas até BP)
+// Rota rápida de consulta direta na coluna Código INEP (retorna a Escola Sede cadastrada para esse INEP)
+app.get("/api/entidades/inep/:inep", async (req, res) => {
+  try {
+    const inepAlvo = String(req.params.inep || "").replace(/\D/g, "");
+    if (inepAlvo.length < 4) {
+      return res.json({ encontrada: false, inep: inepAlvo });
+    }
+    const ENTIDADES_SHEET_ID = "1kOlpcEzduP_nCSvKo0DYNBnABYV_GWXBEN8Sfu1mCpI";
+    let targetSheetTitle = "ENTIDADES";
+    try {
+      const meta = await sheets.spreadsheets.get({ spreadsheetId: ENTIDADES_SHEET_ID });
+      const sheetList = meta.data.sheets || [];
+      const matchEnt = sheetList.find(s => (s.properties.title || "").trim().toLowerCase().includes("entidade"));
+      if (matchEnt) targetSheetTitle = matchEnt.properties.title;
+      else if (sheetList.length > 0) targetSheetTitle = sheetList[0].properties.title;
+    } catch (e) {}
+
+    const response = await sheets.spreadsheets.values.get({
+      spreadsheetId: ENTIDADES_SHEET_ID,
+      range: `'${targetSheetTitle}'!A2:BV`
+    });
+    const rows = response.data.values || [];
+    let match = null;
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i] || [];
+      const rowInep = String(r[5] || "").replace(/\D/g, "");
+      const tipoRaw = String(r[72] || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const isExt = tipoRaw.includes("extens");
+      if (rowInep === inepAlvo && !isExt && (r[2] || "").trim()) {
+        match = {
+          encontrada: true,
+          linhaPlanilha: i + 2,
+          inep: rowInep,
+          codigoInep: rowInep,
+          nome: (r[2] || "").trim(),
+          municipio: (r[0] || "").trim(),
+          categoria: (r[1] || "").trim(),
+          competencia: (r[11] || "").trim(),
+          super: (r[16] || "").trim(),
+          tipoUnidade: "Sede"
+        };
+      }
+    }
+    if (match) return res.json(match);
+    return res.json({ encontrada: false, inep: inepAlvo });
+  } catch (error) {
+    console.error("Erro ao consultar INEP:", error);
+    res.status(500).json({ encontrada: false, erro: error.message });
+  }
+});
+
+// Rota de listagem de entidades da planilha oficial (74 colunas até BV)
 app.get("/api/entidades", async (req, res) => {
   try {
     const ENTIDADES_SHEET_ID = "1kOlpcEzduP_nCSvKo0DYNBnABYV_GWXBEN8Sfu1mCpI";

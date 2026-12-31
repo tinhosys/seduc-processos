@@ -1097,7 +1097,7 @@ window.aoSairCNPJPopup = aoSairCNPJPopup;
 // SEDUC PROCESSOS — SISTEMA DE GESTÃO E ANÁLISE TÉCNICA
 // Versão do Sistema: v1.139
 // ============================================================
-window.APP_VERSION = 'v1.189';
+window.APP_VERSION = 'v1.190';
 
 // ---- GRAPHITE FORM HELPERS & SINCRONIZACAO (IMAGENS 2 E 3) ----
 function formatarMoedaBR(val) {
@@ -1176,7 +1176,7 @@ window.atualizarBadgeAnoForm = function(val) {
 };
 
 function sincronizarVersaoSiscam() {
-  const v = window.APP_VERSION || 'v1.189';
+  const v = window.APP_VERSION || 'v1.190';
   document.querySelectorAll('#badge-versao-login, #badge-versao-topbar, .siscam-badge-versao, [data-app-version]').forEach(el => {
     if (el) {
       el.innerHTML = '<span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM ' + v + ' <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>';
@@ -10894,6 +10894,41 @@ function aoMudarQuadraPoliesportivaModal(val) {
   }
 }
 window.aoMudarQuadraPoliesportivaModal = aoMudarQuadraPoliesportivaModal;
+const _cacheConsultaInepModal = new Map();
+let _debounceInepModal = null;
+
+function aplicarTravaExtensaoModal(travar) {
+  const form = document.getElementById('form-cadastro-entidade');
+  if (!form) return;
+  const livres = new Set(['radio-tipo-sede-modal', 'radio-tipo-extensao-modal', 'entidade-inep', 'entidade-escola-sede-modal']);
+  form.querySelectorAll('input:not([type="hidden"]), select, textarea, button').forEach(el => {
+    if (livres.has(el.id)) return;
+    const txt = (el.textContent || '').toLowerCase();
+    if (el.tagName === 'BUTTON' && (txt.includes('fechar') || txt.includes('cancelar') || txt.includes('limpar'))) return;
+    el.disabled = Boolean(travar);
+    el.style.opacity = travar ? '0.42' : '';
+  });
+}
+
+async function consultarInepModalRemoto(inepClean) {
+  if (!inepClean || inepClean.length < 4) return null;
+  if (_cacheConsultaInepModal.has(inepClean)) return _cacheConsultaInepModal.get(inepClean);
+  const baseApi = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? '' : 'https://seduc-backend.onrender.com';
+  try {
+    const resp = await fetch(`${baseApi}/api/entidades/inep/${encodeURIComponent(inepClean)}`, { mode: 'cors' });
+    if (resp.ok) {
+      const json = await resp.json();
+      if (json && json.encontrada && json.nome) {
+        _cacheConsultaInepModal.set(inepClean, json);
+        return json;
+      }
+      _cacheConsultaInepModal.set(inepClean, null);
+      return null;
+    }
+  } catch (e) {}
+  return null;
+}
+
 function normalizarTipoUnidadeModal(val) {
   const s = String(val || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   if (s.includes('extensao') || s.includes('anexo')) return 'Extensão';
@@ -10903,6 +10938,7 @@ function normalizarTipoUnidadeModal(val) {
 function buscarSedePorInepModal(inepDigits) {
   const clean = String(inepDigits || '').replace(/\D/g, '');
   if (clean.length < 4) return null;
+  if (_cacheConsultaInepModal.has(clean) && _cacheConsultaInepModal.get(clean)) return _cacheConsultaInepModal.get(clean);
   const pool = [];
   if (typeof _escolasCache !== 'undefined' && Array.isArray(_escolasCache)) pool.push(..._escolasCache);
   if (Array.isArray(window._teTodos)) pool.push(...window._teTodos);
@@ -10916,29 +10952,7 @@ function buscarSedePorInepModal(inepDigits) {
   }) || null;
 }
 
-function atualizarOrientacaoUnidadeModal() {
-  const tipo = normalizarTipoUnidadeModal(document.getElementById('entidade-tipo-unidade-modal')?.value);
-  const nomeVal = (document.getElementById('entidade-nome')?.value || '').trim();
-  const inepVal = (document.getElementById('entidade-inep')?.value || '').trim();
-  const sedeVal = (document.getElementById('entidade-escola-sede-modal')?.value || '').trim();
-  const faixa = document.getElementById('faixa-orientacao-unidade-modal');
-  const txt = document.getElementById('txt-orientacao-unidade-modal');
-  if (!faixa || !txt) return;
-  if (tipo === 'Extensão') {
-    faixa.style.background = 'linear-gradient(90deg, rgba(245,158,11,0.18), rgba(16,185,129,0.14))';
-    faixa.style.borderColor = 'rgba(250,204,21,0.55)';
-    faixa.style.color = '#fef08a';
-    txt.innerHTML = `🔗 <strong>EXTENSÃO:</strong> <strong>${nomeVal || '(informe o nome em 1.2)'}</strong> — Vinculada à Escola Sede: <strong>${sedeVal || '(informe o INEP da Sede em 1.1)'}</strong>${inepVal ? ` (INEP: <strong>${inepVal}</strong>)` : ''}. Preencha todas as etapas com os dados desta Extensão.`;
-  } else {
-    faixa.style.background = 'rgba(16,185,129,0.1)';
-    faixa.style.borderColor = 'rgba(16,185,129,0.35)';
-    faixa.style.color = '#a7f3d0';
-    txt.innerHTML = `🏫 <strong>CADASTRO DE SEDE:</strong> <strong>${nomeVal || 'Unidade Sede'}</strong>${inepVal ? ` (INEP: <strong>${inepVal}</strong>)` : ''} — Todas as informações referem-se à <strong>Unidade Sede</strong> (INEP é chave primária e não se repete como Sede).`;
-  }
-}
-window.atualizarOrientacaoUnidadeModal = atualizarOrientacaoUnidadeModal;
-
-function verificarInepSedeExtensaoModal() {
+function verificarInepSedeExtensaoModal(permitirBuscaRemota = true) {
   const tipo = normalizarTipoUnidadeModal(document.getElementById('entidade-tipo-unidade-modal')?.value);
   const inepEl = document.getElementById('entidade-inep');
   const inepClean = (inepEl?.value || '').replace(/\D/g, '');
@@ -10951,29 +10965,44 @@ function verificarInepSedeExtensaoModal() {
     if (wrapSede) wrapSede.style.display = 'inline-flex';
     if (inepClean.length < 4) {
       if (inpSede) inpSede.value = '';
-      if (statusBox) statusBox.innerHTML = '<span style="color:#fde047;">ℹ️ Digite o INEP da Escola Sede vinculada.</span>';
+      if (wrapSede) wrapSede.style.borderColor = '#334155';
+      if (statusBox) statusBox.innerHTML = '<span style="color:#94a3b8;">🔒 Informe o INEP da Escola Sede para liberar.</span>';
+      aplicarTravaExtensaoModal(true);
     } else if (sedeMatch) {
       if (inpSede) inpSede.value = sedeMatch.nome || '';
-      if (statusBox) statusBox.innerHTML = `<span style="color:#4ade80;">✅ Sede: ${sedeMatch.nome}</span>`;
+      if (wrapSede) wrapSede.style.borderColor = '#10b981';
+      if (statusBox) statusBox.innerHTML = `<span style="color:#34d399;">✅ Sede: ${sedeMatch.nome}</span>`;
+      aplicarTravaExtensaoModal(false);
+    } else if (permitirBuscaRemota && inepClean.length >= 7 && !_cacheConsultaInepModal.has(inepClean)) {
+      if (inpSede) inpSede.value = '';
+      if (statusBox) statusBox.innerHTML = '<span style="color:#38bdf8;">⏳ Buscando INEP na planilha...</span>';
+      aplicarTravaExtensaoModal(true);
+      clearTimeout(_debounceInepModal);
+      _debounceInepModal = setTimeout(async () => {
+        await consultarInepModalRemoto(inepClean);
+        verificarInepSedeExtensaoModal(false);
+      }, 250);
     } else {
       if (inpSede) inpSede.value = '';
-      if (statusBox) statusBox.innerHTML = '<span style="color:#fca5a5;">⚠️ Nenhuma Escola Sede cadastrada com este INEP.</span>';
+      if (wrapSede) wrapSede.style.borderColor = '#ef4444';
+      if (statusBox) statusBox.innerHTML = '<span style="color:#f87171;">🔒 Nenhuma Sede cadastrada com este INEP.</span>';
+      aplicarTravaExtensaoModal(true);
     }
   } else {
+    aplicarTravaExtensaoModal(false);
     if (wrapSede) wrapSede.style.display = 'none';
     if (inpSede) inpSede.value = '';
     const editando = window._entidadeEditandoModal;
     const mesmoReg = editando && normalizarTipoUnidadeModal(editando.tipoUnidade) === 'Sede' &&
       String(editando.inep || editando.codigoInep || '').replace(/\D/g, '') === inepClean;
     if (inepClean.length >= 4 && sedeMatch && !mesmoReg) {
-      if (statusBox) statusBox.innerHTML = `<span style="color:#fca5a5;">🚫 INEP já cadastrado como SEDE (${sedeMatch.nome}). Use "Extensão" se for anexo.</span>`;
+      if (statusBox) statusBox.innerHTML = `<span style="color:#f87171;">🚫 INEP já cadastrado como Sede (${sedeMatch.nome}). Use "Extensão" se for anexo.</span>`;
     } else if (inepClean.length === 8) {
-      if (statusBox) statusBox.innerHTML = '<span style="color:#4ade80;">✅ INEP disponível para Sede.</span>';
+      if (statusBox) statusBox.innerHTML = '<span style="color:#34d399;">✅ INEP disponível.</span>';
     } else {
       if (statusBox) statusBox.innerHTML = '';
     }
   }
-  atualizarOrientacaoUnidadeModal();
 }
 window.verificarInepSedeExtensaoModal = verificarInepSedeExtensaoModal;
 
@@ -10985,27 +11014,25 @@ function aoMudarTipoUnidadeModal(tipoSelecionado) {
   const radE = document.getElementById('radio-tipo-extensao-modal');
   const lblS = document.getElementById('lbl-opt-sede-modal');
   const lblE = document.getElementById('lbl-opt-extensao-modal');
-  const hint = document.getElementById('hint-entidade-nome-extensao-modal');
   const inpNome = document.getElementById('entidade-nome');
   if (radS) radS.checked = (tipo === 'Sede');
   if (radE) radE.checked = (tipo === 'Extensão');
   if (lblS) {
-    lblS.style.background = tipo === 'Sede' ? 'rgba(16,185,129,0.22)' : 'transparent';
-    lblS.style.borderColor = tipo === 'Sede' ? 'rgba(16,185,129,0.55)' : 'transparent';
-    lblS.style.color = tipo === 'Sede' ? '#6ee7b7' : '#cbd5e1';
+    lblS.style.background = tipo === 'Sede' ? 'rgba(56,189,248,0.15)' : 'transparent';
+    lblS.style.borderColor = tipo === 'Sede' ? 'rgba(56,189,248,0.45)' : 'transparent';
+    lblS.style.color = tipo === 'Sede' ? '#e0f2fe' : '#94a3b8';
   }
   if (lblE) {
-    lblE.style.background = tipo === 'Extensão' ? 'rgba(245,158,11,0.24)' : 'transparent';
-    lblE.style.borderColor = tipo === 'Extensão' ? 'rgba(250,204,21,0.65)' : 'transparent';
-    lblE.style.color = tipo === 'Extensão' ? '#fde047' : '#cbd5e1';
+    lblE.style.background = tipo === 'Extensão' ? 'rgba(245,158,11,0.16)' : 'transparent';
+    lblE.style.borderColor = tipo === 'Extensão' ? 'rgba(245,158,11,0.45)' : 'transparent';
+    lblE.style.color = tipo === 'Extensão' ? '#fde68a' : '#94a3b8';
   }
-  if (hint) hint.style.display = (tipo === 'Extensão') ? 'block' : 'none';
   if (inpNome) {
     inpNome.placeholder = (tipo === 'Extensão')
-      ? 'Digite o nome da escola/local onde está funcionando a extensão...'
+      ? 'Digite o nome da escola/local onde funciona esta extensão...'
       : 'Ex: EMEF Marechal Rondon ou Conselho Escolar...';
   }
-  verificarInepSedeExtensaoModal();
+  verificarInepSedeExtensaoModal(true);
 }
 window.aoMudarTipoUnidadeModal = aoMudarTipoUnidadeModal;
 
@@ -14988,7 +15015,7 @@ ${textoGrupos.trim()}`;
         <!-- 1. Enviar (WhatsApp) -->
         <button id="btn-env-whatsapp" class="btn-modal-action disabled-action" style="background:linear-gradient(135deg, #25D366 0%, #128C7E 100%); box-shadow:0 4px 12px rgba(37,211,102,0.25);" title="Enviar pelo WhatsApp">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.694.076-2.146-.523-1.611-.666-2.651-2.298-2.733-2.406-.083-.109-.652-.868-.652-1.652 0-.785.411-1.17.559-1.328.147-.158.322-.198.43-.198.107 0 .214.002.308.007.098.005.231-.038.361.275.134.322.457 1.115.498 1.197.04.082.067.177.013.286-.055.108-.082.176-.162.272-.081.096-.17.214-.243.287-.081.082-.165.171-.071.333.094.162.417.688.894 1.114.614.548 1.132.718 1.293.799.162.081.256.068.351-.041.095-.108.405-.472.513-.634.108-.162.216-.135.364-.081.148.054.945.446 1.107.527.162.081.27.121.31.189.04.068.04.392-.104.797z"/>
+            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.694.076-2.146-.523-1.611-.666-2.651-2.298-2.733-2.406-.083-.109-.652-.868-.652-1.652 0-.785.411-1.17.559-1.328.147-.158.322-.198.43-.198.107 0 .214.002.308.007.098.005.231-.038.361.275.134.322.457 1.115.498 1.197.04.082.067.177.013.286-.055.108-.082.176-.162.272-.081.096-.17.214-.243.287-.081.082-.165.171-.071.333.094.162.417.688.894 1.114.614.548 1.132.718 1.293.799.162.081.256.068.351-.041.095-.108.405-.472.513-.634.108-.162.216-.135.364-.081.148.054.945.446 1.107.527.162.081.27.121.31.190.04.068.04.392-.104.797z"/>
             <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.396A9.957 9.957 0 0 0 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2a8.16 8.16 0 0 1-4.38-1.267l-.314-.187-2.953.826.837-2.88-.205-.326A8.16 8.16 0 0 1 3.8 12c0-4.529 3.671-8.2 8.2-8.2s8.2 3.671 8.2 8.2-3.671 8.2-8.2 8.2z"/>
           </svg>
           <span>Enviar</span>
@@ -21010,7 +21037,7 @@ window.verificarProcessoExistentePrincipal = verificarProcessoExistentePrincipal
 
 
 // ============================================================
-// IDENTIFICAÇÃO DO USUÁRIO LOGADO PARA GRAVAÇÃO NA PLANILHA (v1.189)
+// IDENTIFICAÇÃO DO USUÁRIO LOGADO PARA GRAVAÇÃO NA PLANILHA (v1.190)
 // ============================================================
 window.obterUsuarioLogadoSistema = function() {
   try {

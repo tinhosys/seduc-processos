@@ -391,7 +391,7 @@
       padding-bottom: 10px;
     }
 
-    /* BARRA SEDE / EXTENSÃO (MARCAÇÃO AMARELA + MARCAÇÃO VERDE) */
+    /* BARRA SEDE / EXTENSÃO (VISUAL LIMPO E SIMPLIFICADO) */
     .sede-extensao-controls {
       display: flex;
       align-items: center;
@@ -404,112 +404,96 @@
     .tipo-unidade-group {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 2px;
       padding: 3px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1.5px solid rgba(250, 204, 21, 0.65);
+      background: #0f172a;
+      border: 1px solid #334155;
       border-radius: 8px;
-      box-shadow: 0 0 10px rgba(250, 204, 21, 0.14);
     }
     .tipo-unidade-opt {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       padding: 5px 12px;
       border-radius: 6px;
       font-size: 11.5px;
-      font-weight: 800;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.3px;
-      color: #cbd5e1;
+      color: #94a3b8;
       cursor: pointer;
       margin: 0;
-      transition: all 0.18s ease;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
       user-select: none;
     }
     .tipo-unidade-opt input[type="radio"] {
-      accent-color: #facc15;
+      accent-color: #38bdf8;
       width: 14px;
       height: 14px;
       margin: 0;
       cursor: pointer;
     }
     .tipo-unidade-opt.ativo-sede {
-      background: rgba(16, 185, 129, 0.22);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.55);
+      background: rgba(56, 189, 248, 0.15);
+      color: #e0f2fe;
+      border-color: rgba(56, 189, 248, 0.45);
     }
     .tipo-unidade-opt.ativo-extensao {
-      background: rgba(245, 158, 11, 0.24);
-      color: #fde047;
-      border: 1px solid rgba(250, 204, 21, 0.65);
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.45);
     }
     .box-escola-sede-readonly {
       display: none;
       align-items: center;
       gap: 8px;
-      padding: 4px 10px;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1.5px solid #22c55e;
+      padding: 5px 12px;
+      background: #0f172a;
+      border: 1px solid #334155;
       border-radius: 8px;
       min-width: 240px;
-      max-width: 440px;
+      max-width: 460px;
       flex: 1 1 240px;
     }
     .box-escola-sede-readonly.visivel {
       display: inline-flex;
     }
+    .box-escola-sede-readonly.sede-encontrada {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.55);
+    }
     .box-escola-sede-readonly .lbl-sede-tag {
-      font-size: 10px;
-      font-weight: 900;
-      color: #4ade80;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #94a3b8;
       text-transform: uppercase;
       white-space: nowrap;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
+    }
+    .box-escola-sede-readonly.sede-encontrada .lbl-sede-tag {
+      color: #34d399;
     }
     .box-escola-sede-readonly input {
       width: 100%;
       background: transparent;
       border: none;
-      color: #ecfdf5;
+      color: #f1f5f9;
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 700;
       outline: none;
       cursor: not-allowed;
-      padding: 2px 0;
+      padding: 1px 0;
     }
     .box-escola-sede-readonly.sede-nao-encontrada {
-      background: rgba(239, 68, 68, 0.12);
-      border-color: rgba(248, 113, 113, 0.7);
+      background: rgba(239, 68, 68, 0.08);
+      border-color: rgba(239, 68, 68, 0.5);
     }
     .box-escola-sede-readonly.sede-nao-encontrada .lbl-sede-tag {
       color: #fca5a5;
     }
     .box-escola-sede-readonly.sede-nao-encontrada input {
       color: #fecaca;
-    }
-    .faixa-orientacao-unidade {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      padding: 9px 14px;
-      margin-bottom: 14px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 1.4;
-    }
-    .faixa-orientacao-unidade.modo-extensao {
-      display: flex;
-      background: linear-gradient(90deg, rgba(245, 158, 11, 0.18), rgba(16, 185, 129, 0.14));
-      border: 1.5px solid rgba(250, 204, 21, 0.55);
-      color: #fef08a;
-    }
-    .faixa-orientacao-unidade.modo-sede {
-      display: flex;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: #a7f3d0;
     }
     .badge-tipo-unidade-info {
       display: inline-flex;
@@ -518,20 +502,25 @@
       padding: 2px 8px;
       border-radius: 5px;
       font-size: 10.5px;
-      font-weight: 900;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       white-space: nowrap;
     }
     .badge-tipo-unidade-info.sede {
-      background: rgba(16, 185, 129, 0.22);
-      border: 1px solid rgba(16, 185, 129, 0.55);
-      color: #6ee7b7;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
     }
     .badge-tipo-unidade-info.extensao {
-      background: rgba(245, 158, 11, 0.25);
-      border: 1px solid rgba(250, 204, 21, 0.65);
-      color: #fde047;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+    .campo-travado-extensao {
+      opacity: 0.42 !important;
+      pointer-events: none !important;
+      cursor: not-allowed !important;
     }
 
     .grid-ident-top {
@@ -1228,41 +1217,35 @@
       white-space: nowrap;
     }
     .btn-sigap-pendente {
-      background: linear-gradient(135deg, #dc2626, #b91c1c);
-      color: #ffffff;
-      border: 1.5px solid #f87171;
-      box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fecaca;
+      border: 1px solid rgba(239, 68, 68, 0.45);
     }
     .btn-sigap-pendente:hover {
-      background: linear-gradient(135deg, #ef4444, #dc2626);
-      box-shadow: 0 0 20px rgba(239, 68, 68, 0.7);
-      transform: translateY(-1px);
+      background: rgba(239, 68, 68, 0.26);
     }
     .btn-sigap-avancar {
-      background: linear-gradient(135deg, #10b981, #059669);
+      background: #059669;
       color: #ffffff;
-      border: 1.5px solid #34d399;
-      box-shadow: 0 0 16px rgba(16, 185, 129, 0.5);
+      border: 1px solid #10b981;
     }
     .btn-sigap-avancar:hover {
-      background: linear-gradient(135deg, #34d399, #10b981);
-      box-shadow: 0 0 22px rgba(52, 211, 153, 0.75);
-      transform: translateY(-1px);
+      background: #10b981;
     }
     .campo-sigap-invalido {
       border-color: #ef4444 !important;
-      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.3) !important;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25) !important;
     }
 
-    /* BOTÕES DAS GUIAS (1..4) EM VERMELHO (PENDENTE) OU VERDE (COMPLETO) - IMAGEM 2 */
+    /* BOTÕES DAS GUIAS (1..4) — VISUAL DISCRETO E LIMPO */
     .tab-btn.tab-sigap-pendente {
-      background: rgba(220, 38, 38, 0.16) !important;
-      border-color: #ef4444 !important;
-      color: #fca5a5 !important;
-      box-shadow: 0 0 10px rgba(239, 68, 68, 0.25);
+      background: rgba(148, 163, 184, 0.06) !important;
+      border-color: rgba(239, 68, 68, 0.35) !important;
+      color: #e2e8f0 !important;
+      box-shadow: none !important;
     }
     .tab-btn.tab-sigap-pendente .tab-num {
-      background: #dc2626 !important;
+      background: rgba(239, 68, 68, 0.75) !important;
       color: #ffffff !important;
     }
     .tab-btn.tab-sigap-pendente.active {
@@ -1344,7 +1327,7 @@
     <div class="top-header-row">
       <div style="min-width: 130px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <div class="siscam-badge-delta" style="display:inline-flex; align-items:center; gap:6px; color:#38bdf8; font-size:12.5px; font-weight:900; letter-spacing:1.2px; background:rgba(56,189,248,0.12); padding:4px 10px; border-radius:6px; border:1px solid rgba(56,189,248,0.35); text-shadow:0 0 8px rgba(56,189,248,0.7); font-family:'Segoe UI',monospace,sans-serif;" title="Sistema Integrado CAM - SEDUC/RO">
-          <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM v1.189 <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>
+          <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM v1.190 <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>
         </div>
         <span id="badge-modo-direto-topo" style="display:none; align-items:center; gap:5px; background:rgba(16,185,129,0.2); border:1px solid #34d399; color:#34d399; font-size:11px; font-weight:800; padding:4px 10px; border-radius:6px; white-space:nowrap;">
           🔓 EDIÇÃO DIRETA • SEM PRAZO
@@ -1384,7 +1367,7 @@
            target="_blank" rel="noopener noreferrer"
            title="Fale conosco no WhatsApp: (69) 99906-4881">
           <img id="img-banner-lateral"
-               src="img/banner-cadastre-escolas-vertical.png?v=v1.189"
+               src="img/banner-cadastre-escolas-vertical.png?v=v1.190"
                alt="Cadastre Todas as Escolas do Seu Município - CAM SEDUC/RO - Chame no WhatsApp (69) 99906-4881"
                class="sidebar-banner-img">
         </a>
@@ -1451,21 +1434,16 @@
 
       <!-- CARD DO FORMULÁRIO -->
       <div class="form-card">
-        <!-- BARRA DE IDENTIFICAÇÃO DINÂMICA DA ESCOLA / ENTIDADE CONFORME COR (IMAGEM 2) -->
-        <div id="barra-info-entidade-ativa" class="barra-info-entidade-ativa" title="Identificação em tempo real da escola e INEP vinculados ao cadastro">
-          <div class="info-tag-inep" id="box-tag-inep">
-            <span class="tag-label">Código INEP:</span>
-            <span id="label-info-inep" class="tag-valor">-</span>
+        <!-- BARRA DE IDENTIFICAÇÃO COMPACTA DA ESCOLA / ENTIDADE -->
+        <div id="barra-info-entidade-ativa" class="barra-info-entidade-ativa" style="background:#0f172a; border:1px solid #334155; box-shadow:none;" title="Identificação em tempo real da escola e INEP vinculados ao cadastro">
+          <div class="info-tag-inep" id="box-tag-inep" style="background:rgba(148,163,184,0.08); border-color:#334155;">
+            <span class="tag-label" style="color:#94a3b8;">INEP:</span>
+            <span id="label-info-inep" class="tag-valor" style="color:#f1f5f9;">-</span>
           </div>
-          <div class="info-tag-nome" id="box-tag-nome" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span id="label-info-tipo-unidade" class="badge-tipo-unidade-info sede">🏫 SEDE</span>
-            <span class="tag-label">Nome da Escola / Conselho Escolar / Extensão:</span>
-            <span id="label-info-nome" class="tag-valor">Novo Cadastro / Não selecionada</span>
+          <div class="info-tag-nome" id="box-tag-nome" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:transparent; border:none;">
+            <span id="label-info-tipo-unidade" class="badge-tipo-unidade-info sede">SEDE</span>
+            <span id="label-info-nome" class="tag-valor" style="color:#f1f5f9; font-weight:700;">Novo Cadastro</span>
           </div>
-        </div>
-        <!-- FAIXA DE ORIENTAÇÃO PERSISTENTE EM TODAS AS ABAS (SEDE / EXTENSÃO) -->
-        <div id="faixa-orientacao-unidade" class="faixa-orientacao-unidade modo-sede">
-          <span id="txt-orientacao-unidade">🏫 <strong>CADASTRO DE SEDE:</strong> Todas as informações preenchidas nas etapas 1 a 4 referem-se à <strong>Unidade Sede</strong> (INEP é chave primária e não se repete como Sede).</span>
         </div>
 
         <form id="form-cadastro" novalidate onsubmit="salvarEntidade(event)">
@@ -1478,29 +1456,29 @@
           <!-- SEÇÃO 1: IDENTIFICAÇÃO -->
           <div class="form-group-section" id="sec-aba-1">
             <div class="section-header">
-              <span class="section-title"><span class="tab-num">1</span> Identificação da Escola / Entidade</span>
+              <span class="section-title"><span class="tab-num">1</span> Identificação</span>
 
-              <!-- MARCAÇÃO AMARELA (SEDE / EXTENSÃO) + MARCAÇÃO VERDE (ESCOLA SEDE READONLY) -->
+              <!-- SEDE / EXTENSÃO + ESCOLA SEDE (SOMENTE LEITURA) -->
               <div class="sede-extensao-controls">
                 <div class="tipo-unidade-group" id="wrap-tipo-unidade" role="radiogroup" aria-label="Tipo da Unidade: Sede ou Extensão">
                   <label class="tipo-unidade-opt ativo-sede" id="lbl-opt-sede">
-                    <input type="radio" name="entidade-tipo-unidade-radio" id="radio-tipo-sede" value="Sede" checked onchange="aoMudarTipoUnidade('Sede')">
-                    <span>🏫 Sede</span>
+                    <input type="radio" name="entidade-tipo-unidade-radio" id="radio-tipo-sede" value="Sede" tabindex="1" checked onchange="aoMudarTipoUnidade('Sede')">
+                    <span>Sede</span>
                   </label>
                   <label class="tipo-unidade-opt" id="lbl-opt-extensao">
-                    <input type="radio" name="entidade-tipo-unidade-radio" id="radio-tipo-extensao" value="Extensão" onchange="aoMudarTipoUnidade('Extensão')">
-                    <span>🔗 Extensão</span>
+                    <input type="radio" name="entidade-tipo-unidade-radio" id="radio-tipo-extensao" value="Extensão" tabindex="2" onchange="aoMudarTipoUnidade('Extensão')">
+                    <span>Extensão</span>
                   </label>
                 </div>
 
-                <div class="box-escola-sede-readonly" id="wrap-escola-sede" title="Escola Sede vinculada ao INEP informado (campo somente leitura)">
-                  <span class="lbl-sede-tag">🏫 Escola Sede:</span>
+                <div class="box-escola-sede-readonly" id="wrap-escola-sede" title="Escola Sede vinculada ao INEP informado (somente leitura)">
+                  <span class="lbl-sede-tag">Escola Sede:</span>
                   <input type="text" id="entidade-escola-sede" readonly tabindex="-1" placeholder="Digite o INEP da Sede em 1.1..." value="">
                 </div>
               </div>
 
               <div class="section-header-right">
-                <button type="button" id="btn-sigap-aba-1" class="btn-sigap-etapa btn-sigap-pendente" onclick="acaoBotaoSigapAba(1)">
+                <button type="button" id="btn-sigap-aba-1" class="btn-sigap-etapa btn-sigap-pendente" tabindex="-1" onclick="acaoBotaoSigapAba(1)">
                   ⚠️ Preencha os campos
                 </button>
                 <span style="font-size: 11.5px; color: var(--text-muted);">Etapa 1 de 4</span>
@@ -1509,21 +1487,18 @@
 
             <div class="grid-ident-top">
               <div id="wrap-entidade-inep">
-                <label id="lbl-entidade-inep" style="color: #4ade80; font-weight: 800;">1.1 - Código INEP *</label>
-                <input type="text" id="entidade-inep" maxlength="8" class="form-control" placeholder="8 dígitos" inputmode="numeric" pattern="[0-9]*" oninput="aoDigitarInep(this)" style="border-color: rgba(16, 185, 129, 0.5); font-family: monospace; font-weight: 700;">
-                <div id="inep-status-box" style="margin-top:4px; font-size:10.5px; font-weight:700; min-height:15px; line-height:1.3;"></div>
+                <label id="lbl-entidade-inep">1.1 - Código INEP *</label>
+                <input type="text" id="entidade-inep" tabindex="3" maxlength="8" class="form-control" placeholder="8 dígitos" inputmode="numeric" pattern="[0-9]*" oninput="aoDigitarInep(this)" style="font-family: monospace; font-weight: 700;">
+                <div id="inep-status-box" style="margin-top:4px; font-size:11px; font-weight:600; min-height:15px; line-height:1.3;"></div>
               </div>
               <div>
-                <label id="lbl-entidade-nome" style="color: #fef08a; font-weight: 800;">1.2 - Nome da Escola / Conselho Escolar / Extensão *</label>
-                <input type="text" id="entidade-nome" required class="form-control" placeholder="Ex: EMEF Marechal Rondon ou Conselho Escolar..." oninput="atualizarBarraInfoEntidade()" style="border-color: rgba(234, 179, 8, 0.4);">
-                <div id="hint-entidade-nome-extensao" style="display:none; margin-top:4px; font-size:10.5px; color:#fde047; line-height:1.3;">
-                  ℹ️ Informe o nome da escola/local onde está funcionando esta <strong>Extensão</strong> (ex: Extensão X / Escola Polo...).
-                </div>
+                <label id="lbl-entidade-nome">1.2 - Nome da Escola / Conselho Escolar / Extensão *</label>
+                <input type="text" id="entidade-nome" tabindex="4" required class="form-control" placeholder="Ex: EMEF Marechal Rondon ou Conselho Escolar..." oninput="atualizarBarraInfoEntidade()">
               </div>
               <div>
                 <label id="lbl-entidade-municipio">1.3 - Município *</label>
-                <select id="entidade-municipio" required class="form-control" onchange="aoMudarMunicipioNoForm(this.value)" style="font-weight: 700; color: #fef08a;">
-                  <option value="">Selecione o Município da escola / entidade...</option>
+                <select id="entidade-municipio" tabindex="5" required class="form-control" onchange="aoMudarMunicipioNoForm(this.value)">
+                  <option value="">Selecione o Município...</option>
                 </select>
               </div>
             </div>
@@ -1534,7 +1509,7 @@
                   <label for="entidade-cnpj" style="margin-bottom:0;">1.4 - CNPJ *</label>
                   <div id="cnpj-status-box" style="font-size: 11px; font-weight: 700; min-height: 16px;"></div>
                 </div>
-                <input type="text" id="entidade-cnpj" maxlength="18" oninput="aoDigitarCNPJ(this)" class="form-control" placeholder="00.000.000/0000-00" style="margin-top:4px;">
+                <input type="text" id="entidade-cnpj" tabindex="6" maxlength="18" oninput="aoDigitarCNPJ(this)" class="form-control" placeholder="00.000.000/0000-00" style="margin-top:4px;">
                 <!-- BARRA DE AÇÕES DA RECEITA FEDERAL (CONSULTAR, ABRIR SITE OFICIAL, COPIAR CNPJ) -->
                 <div id="box-consulta-receita" style="margin-top: 6px;">
                   <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -1689,34 +1664,33 @@
               <div id="wrap-entidade-alunos" style="position:relative;">
                 <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; align-items:end;">
                   <div>
-                    <label for="entidade-alunos">1.6 - Nº de Alunos * (Soma)</label>
-                    <input type="number" id="entidade-alunos" min="0" readonly class="form-control" placeholder="0" value="0" title="Calculado automaticamente pela soma das quantidades informadas em cada modalidade" style="background:#1e293b; border-color:#38bdf8; color:#38bdf8; font-weight:800; cursor:not-allowed;">
+                    <label for="entidade-alunos">1.6 - Nº de Alunos *</label>
+                    <input type="number" id="entidade-alunos" min="0" readonly class="form-control" placeholder="0" value="0" title="Calculado automaticamente pela soma das quantidades informadas em cada modalidade" style="background:#1e293b; color:#e2e8f0; font-weight:700; cursor:not-allowed;">
                   </div>
                   <div>
-                    <label for="entidade-alunos-laudados" style="color:#4ade80; font-weight:800;">Atendimento Especial</label>
-                    <input type="number" id="entidade-alunos-laudados" min="0" step="1" class="form-control" placeholder="0" value="0" inputmode="numeric" pattern="[0-9]*" onkeydown="if(['.',',','-','+','e','E'].includes(event.key)) event.preventDefault();" oninput="this.value = this.value.replace(/\D/g, ''); validarSomaEspecialEPcd(true);" onblur="garantirMinimoAtendimentoEspecial(); validarSomaEspecialEPcd(true);" title="Todos os alunos AEE já somam aqui automaticamente. Pode somar outros neurodivergentes/laudados (ex: TDAH). Informação complementar — não soma no total de alunos." style="background:#0f172a; border-color:rgba(16, 185, 129, 0.65); color:#4ade80; font-weight:800;">
+                    <label for="entidade-alunos-laudados">Atend. Especial</label>
+                    <input type="number" id="entidade-alunos-laudados" min="0" step="1" class="form-control" placeholder="0" value="0" inputmode="numeric" pattern="[0-9]*" onkeydown="if(['.',',','-','+','e','E'].includes(event.key)) event.preventDefault();" oninput="this.value = this.value.replace(/\D/g, ''); validarSomaEspecialEPcd(true);" onblur="garantirMinimoAtendimentoEspecial(); validarSomaEspecialEPcd(true);" title="Alunos AEE + outros neurodivergentes/laudados. Informação complementar — não soma no total." style="font-weight:700;">
                   </div>
                   <div>
-                    <label for="entidade-alunos-pcd" style="color:#facc15; font-weight:800;">PCD</label>
-                    <input type="number" id="entidade-alunos-pcd" min="0" step="1" class="form-control" placeholder="0" value="0" inputmode="numeric" pattern="[0-9]*" onkeydown="if(['.',',','-','+','e','E'].includes(event.key)) event.preventDefault();" oninput="this.value = this.value.replace(/\D/g, ''); validarSomaEspecialEPcd(true);" onblur="validarSomaEspecialEPcd(true);" title="Quantidade de alunos PCD (em qualquer categoria). Informação complementar — não soma no total de alunos." style="background:#0f172a; border-color:rgba(250, 204, 21, 0.75); color:#fde047; font-weight:800;">
+                    <label for="entidade-alunos-pcd">PCD</label>
+                    <input type="number" id="entidade-alunos-pcd" min="0" step="1" class="form-control" placeholder="0" value="0" inputmode="numeric" pattern="[0-9]*" onkeydown="if(['.',',','-','+','e','E'].includes(event.key)) event.preventDefault();" oninput="this.value = this.value.replace(/\D/g, ''); validarSomaEspecialEPcd(true);" onblur="validarSomaEspecialEPcd(true);" title="Quantidade de alunos PCD. Informação complementar — não soma no total." style="font-weight:700;">
                   </div>
                 </div>
-                <div id="balao-aviso-especial-pcd" style="display:none; position:relative; margin-top:8px; padding:10px 12px; background:linear-gradient(135deg, rgba(220,38,38,0.95), rgba(153,27,27,0.95)); border:1.5px solid #fca5a5; border-radius:10px; color:#ffffff; font-size:12px; font-weight:700; line-height:1.4; box-shadow:0 8px 22px rgba(220,38,38,0.45);">
-                  <span style="position:absolute; top:-7px; right:28%; width:12px; height:12px; background:#dc2626; border-left:1.5px solid #fca5a5; border-top:1.5px solid #fca5a5; transform:rotate(45deg);"></span>
+                <div id="balao-aviso-especial-pcd" style="display:none; position:relative; margin-top:8px; padding:10px 12px; background:rgba(220,38,38,0.92); border:1px solid #fca5a5; border-radius:8px; color:#ffffff; font-size:12px; font-weight:700; line-height:1.4;">
                   <span id="txt-balao-aviso-especial-pcd">⚠️ A soma de Atendimento Especial + PCD não pode ser maior que o Nº de Alunos da escola.</span>
                 </div>
-                <div style="margin-top:4px; font-size:10.5px; color:#94a3b8; line-height:1.35;">
-                  ℹ️ <strong style="color:#4ade80;">Atendimento Especial</strong> (todos os alunos AEE já somam aqui + outros neurodivergentes/TDAH com laudo) e <strong style="color:#facc15;">PCD</strong> são informações complementares — <strong>não somam</strong> no total de alunos (e a soma de ambos não pode exceder o total de alunos).
+                <div style="margin-top:4px; font-size:10.5px; color:#94a3b8; line-height:1.3;">
+                  Atend. Especial (inclui AEE) e PCD são complementares e não somam ao total.
                 </div>
               </div>
               </div>
               <div id="wrap-entidade-distrito">
-                <label id="lbl-entidade-distrito" for="entidade-distrito" style="color: #fef08a; font-weight: 700;">Distrito / Localidade</label>
-                <select id="entidade-distrito" class="form-control" onchange="aoMudarDistritoNoForm(this.value)" style="font-weight: 700; color: #f8fafc;">
+                <label id="lbl-entidade-distrito" for="entidade-distrito">Distrito / Localidade</label>
+                <select id="entidade-distrito" class="form-control" onchange="aoMudarDistritoNoForm(this.value)">
                   <option value="">Sede do Município (Sem distrito)</option>
                 </select>
                 <div id="hint-entidade-distrito" style="margin-top:4px; font-size:10.5px; color:#94a3b8; line-height:1.3;">
-                  Selecione um município para filtrar os distritos de sua jurisdição.
+                  Selecione um município para filtrar os distritos.
                 </div>
               </div>
             </div>
@@ -2464,11 +2438,11 @@
   <div id="toast-msg"></div>
 
   <!-- SCRIPTS ESSENCIAIS -->
-  <script src="js/combobox-dynamic.js?v=v1.189"></script>
-  <script src="js/dados.js?v=v1.189"></script>
-  <script src="js/municipios-ro.js?v=v1.189"></script>
-  <script src="js/escolas.js?v=v1.189"></script>
-  <script src="js/relatorios-impressao.js?v=1.189"></script>
+  <script src="js/combobox-dynamic.js?v=v1.190"></script>
+  <script src="js/dados.js?v=v1.190"></script>
+  <script src="js/municipios-ro.js?v=v1.190"></script>
+  <script src="js/escolas.js?v=v1.190"></script>
+  <script src="js/relatorios-impressao.js?v=1.190"></script>
 
   <script>
     /* ============================================================
@@ -2768,8 +2742,110 @@
     };
 
     // ============================================================
-    // GESTÃO SEDE / EXTENSÃO & CHAVE PRIMÁRIA INEP (v1.189)
+    // GESTÃO SEDE / EXTENSÃO, BUSCA OFICIAL INEP & TRAVA SINE QUA NON (v1.190)
     // ============================================================
+    let _travaExtensaoSemSede = false;
+    let _cacheBaseInepCarregando = false;
+    let _debounceBuscaInepTimer = null;
+    const _cacheConsultaInepRemoto = new Map();
+
+    function obterBaseApiEntidades() {
+      return (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+        ? ''
+        : 'https://seduc-backend.onrender.com';
+    }
+
+    async function precarregarBaseInepOficial() {
+      if (_cacheBaseInepCarregando || (Array.isArray(_todasEscolasApiCache) && _todasEscolasApiCache.length > 0)) return;
+      _cacheBaseInepCarregando = true;
+      try {
+        const resp = await fetch(obterBaseApiEntidades() + '/api/entidades', { mode: 'cors' });
+        if (resp.ok) {
+          const json = await resp.json();
+          if (json && Array.isArray(json.rows) && json.rows.length > 0) {
+            _todasEscolasApiCache = json.rows;
+            window._todasEscolasApiCache = _todasEscolasApiCache;
+            verificarInepSedeExtensao(false);
+          }
+        }
+      } catch (e) {
+        console.warn('[Cadastro] Aviso ao pré-carregar base oficial de INEP:', e);
+      } finally {
+        _cacheBaseInepCarregando = false;
+      }
+    }
+
+    async function consultarInepNaPlanilhaRemota(inepClean) {
+      if (!inepClean || inepClean.length < 4) return null;
+      if (_cacheConsultaInepRemoto.has(inepClean)) return _cacheConsultaInepRemoto.get(inepClean);
+      try {
+        const resp = await fetch(`${obterBaseApiEntidades()}/api/entidades/inep/${encodeURIComponent(inepClean)}`, { mode: 'cors' });
+        if (resp.ok) {
+          const json = await resp.json();
+          if (json && json.encontrada && json.nome) {
+            _cacheConsultaInepRemoto.set(inepClean, json);
+            if (Array.isArray(_todasEscolasApiCache) && !_todasEscolasApiCache.some(x => String(x.codigoInep || x.inep || '').replace(/\D/g, '') === inepClean && normalizarTipoUnidade(x.tipoUnidade) === 'Sede')) {
+              _todasEscolasApiCache.push(json);
+            }
+            return json;
+          }
+          _cacheConsultaInepRemoto.set(inepClean, null);
+          return null;
+        }
+      } catch (e) {}
+      // Fallback: carrega lista completa /api/entidades se o endpoint dedicado ainda não estiver ativo no servidor
+      await precarregarBaseInepOficial();
+      return buscarSedePorInep(inepClean);
+    }
+
+    function aplicarTravaExtensaoSemSede(travar) {
+      _travaExtensaoSemSede = Boolean(travar);
+      const form = document.getElementById('form-cadastro');
+      if (!form) return;
+
+      const idsLivres = new Set([
+        'radio-tipo-sede',
+        'radio-tipo-extensao',
+        'entidade-inep',
+        'entidade-escola-sede'
+      ]);
+
+      const controles = form.querySelectorAll('input:not([type="hidden"]), select, textarea, button');
+      controles.forEach(el => {
+        if (idsLivres.has(el.id)) return;
+        const txtBtn = (el.textContent || '').toLowerCase();
+        if (el.tagName === 'BUTTON' && (txtBtn.includes('limpar') || txtBtn.includes('novo') || txtBtn.includes('fechar') || txtBtn.includes('imprimir'))) {
+          return;
+        }
+        if (travar) {
+          if (!el.hasAttribute('data-prev-disabled')) {
+            el.setAttribute('data-prev-disabled', el.disabled ? '1' : '0');
+          }
+          el.disabled = true;
+          el.classList.add('campo-travado-extensao');
+        } else {
+          if (el.hasAttribute('data-prev-disabled')) {
+            const estavaDesabilitado = el.getAttribute('data-prev-disabled') === '1';
+            el.disabled = estavaDesabilitado;
+            el.removeAttribute('data-prev-disabled');
+          }
+          el.classList.remove('campo-travado-extensao');
+        }
+      });
+
+      const modTrigger = document.getElementById('entidade-modalidade-trigger');
+      if (modTrigger) modTrigger.classList.toggle('campo-travado-extensao', travar);
+
+      // Trava também as abas 2, 3, 4 e Ver Todas quando bloqueado
+      ['tab-btn-2', 'tab-btn-3', 'tab-btn-4', 'tab-btn-todas'].forEach(tabId => {
+        const tb = document.getElementById(tabId);
+        if (tb) {
+          tb.disabled = travar;
+          tb.classList.toggle('campo-travado-extensao', travar);
+        }
+      });
+    }
+
     function normalizarTipoUnidade(val) {
       const s = String(val || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
       if (s.includes('extensao') || s.includes('anexo')) return 'Extensão';
@@ -2791,6 +2867,9 @@
     function buscarSedePorInep(inepDigits) {
       const clean = String(inepDigits || '').replace(/\D/g, '');
       if (clean.length < 4) return null;
+      if (_cacheConsultaInepRemoto.has(clean) && _cacheConsultaInepRemoto.get(clean)) {
+        return _cacheConsultaInepRemoto.get(clean);
+      }
       const pool = obterPoolTodasEscolasParaInep();
       return pool.find(item => {
         const itemInep = String(item.codigoInep || item.inep || '').replace(/\D/g, '');
@@ -2813,7 +2892,7 @@
       return false;
     }
 
-    function verificarInepSedeExtensao() {
+    function verificarInepSedeExtensao(permitirBuscaRemota = true) {
       const tipo = normalizarTipoUnidade(document.getElementById('entidade-tipo-unidade')?.value);
       const inepEl = document.getElementById('entidade-inep');
       const inepClean = (inepEl?.value || '').replace(/\D/g, '');
@@ -2830,47 +2909,84 @@
             inputSede.value = '';
             inputSede.placeholder = 'Digite o INEP da Sede em 1.1...';
           }
-          if (wrapSede) wrapSede.classList.remove('sede-nao-encontrada');
-          if (statusBox) statusBox.innerHTML = '<span style="color:#fde047;">ℹ️ Digite o INEP da Escola Sede vinculada a esta extensão.</span>';
-          if (inepEl) inepEl.style.borderColor = 'rgba(250, 204, 21, 0.55)';
+          if (wrapSede) {
+            wrapSede.classList.remove('sede-nao-encontrada', 'sede-encontrada');
+          }
+          if (statusBox) statusBox.innerHTML = '<span style="color:#94a3b8;">🔒 Informe o INEP da Escola Sede para liberar.</span>';
+          if (inepEl) inepEl.style.borderColor = '';
+          aplicarTravaExtensaoSemSede(true);
         } else if (sedeEncontrada) {
           if (inputSede) inputSede.value = sedeEncontrada.nome || '';
-          if (wrapSede) wrapSede.classList.remove('sede-nao-encontrada');
-          if (statusBox) statusBox.innerHTML = `<span style="color:#4ade80;">✅ Sede localizada: ${sedeEncontrada.nome}</span>`;
-          if (inepEl) inepEl.style.borderColor = '#22c55e';
-        } else {
-          if (inputSede) {
-            inputSede.value = '';
-            inputSede.placeholder = 'INEP não encontrado como Sede cadastrada';
+          if (wrapSede) {
+            wrapSede.classList.remove('sede-nao-encontrada');
+            wrapSede.classList.add('sede-encontrada');
           }
-          if (wrapSede) wrapSede.classList.add('sede-nao-encontrada');
-          if (statusBox) statusBox.innerHTML = '<span style="color:#fca5a5;">⚠️ Nenhuma Escola Sede cadastrada com este INEP.</span>';
-          if (inepEl) inepEl.style.borderColor = '#ef4444';
+          if (statusBox) statusBox.innerHTML = `<span style="color:#34d399;">✅ Sede localizada: ${sedeEncontrada.nome}</span>`;
+          if (inepEl) inepEl.style.borderColor = '#10b981';
+          aplicarTravaExtensaoSemSede(false);
+        } else {
+          // Tenta buscar na planilha oficial caso ainda não esteja no cache local
+          const precisaBuscar = permitirBuscaRemota && inepClean.length >= 7 && !_cacheConsultaInepRemoto.has(inepClean);
+          if (precisaBuscar) {
+            if (inputSede) {
+              inputSede.value = '';
+              inputSede.placeholder = 'Buscando INEP na base oficial...';
+            }
+            if (wrapSede) wrapSede.classList.remove('sede-nao-encontrada', 'sede-encontrada');
+            if (statusBox) statusBox.innerHTML = '<span style="color:#38bdf8;">⏳ Buscando INEP na planilha...</span>';
+            aplicarTravaExtensaoSemSede(true);
+            clearTimeout(_debounceBuscaInepTimer);
+            _debounceBuscaInepTimer = setTimeout(async () => {
+              await consultarInepNaPlanilhaRemota(inepClean);
+              verificarInepSedeExtensao(false);
+            }, 250);
+          } else {
+            if (inputSede) {
+              inputSede.value = '';
+              inputSede.placeholder = 'Sede não encontrada — cadastro bloqueado';
+            }
+            if (wrapSede) {
+              wrapSede.classList.remove('sede-encontrada');
+              wrapSede.classList.add('sede-nao-encontrada');
+            }
+            if (statusBox) statusBox.innerHTML = '<span style="color:#f87171;">🔒 Nenhuma Sede cadastrada com este INEP. Cadastre a Sede primeiro.</span>';
+            if (inepEl) inepEl.style.borderColor = '#ef4444';
+            aplicarTravaExtensaoSemSede(true);
+          }
         }
       } else {
+        aplicarTravaExtensaoSemSede(false);
         if (wrapSede) {
-          wrapSede.classList.remove('visivel');
-          wrapSede.classList.remove('sede-nao-encontrada');
+          wrapSede.classList.remove('visivel', 'sede-nao-encontrada', 'sede-encontrada');
         }
         if (inputSede) inputSede.value = '';
 
         if (inepClean.length < 4) {
           if (statusBox) statusBox.innerHTML = '';
-          if (inepEl) inepEl.style.borderColor = 'rgba(16, 185, 129, 0.5)';
+          if (inepEl) inepEl.style.borderColor = '';
         } else if (sedeEncontrada && !ehMesmoRegistroSedeEmEdicao(sedeEncontrada)) {
           if (statusBox) {
-            statusBox.innerHTML = `<span style="color:#fca5a5;">🚫 INEP já cadastrado como SEDE (${sedeEncontrada.nome}). Não se repete como Sede — use "Extensão" se for anexo.</span>`;
+            statusBox.innerHTML = `<span style="color:#f87171;">🚫 INEP já cadastrado como Sede (${sedeEncontrada.nome}). Use "Extensão" se for anexo.</span>`;
           }
           if (inepEl) inepEl.style.borderColor = '#ef4444';
         } else if (sedeEncontrada && ehMesmoRegistroSedeEmEdicao(sedeEncontrada)) {
-          if (statusBox) statusBox.innerHTML = '<span style="color:#38bdf8;">✏️ Editando registro Sede existente.</span>';
+          if (statusBox) statusBox.innerHTML = '<span style="color:#38bdf8;">Editando Sede existente.</span>';
           if (inepEl) inepEl.style.borderColor = '#38bdf8';
         } else if (inepClean.length === 8) {
-          if (statusBox) statusBox.innerHTML = '<span style="color:#4ade80;">✅ INEP disponível (chave primária Sede).</span>';
-          if (inepEl) inepEl.style.borderColor = '#22c55e';
+          if (permitirBuscaRemota && !_cacheConsultaInepRemoto.has(inepClean) && (!Array.isArray(_todasEscolasApiCache) || _todasEscolasApiCache.length === 0)) {
+            if (statusBox) statusBox.innerHTML = '<span style="color:#38bdf8;">⏳ Verificando INEP...</span>';
+            clearTimeout(_debounceBuscaInepTimer);
+            _debounceBuscaInepTimer = setTimeout(async () => {
+              await consultarInepNaPlanilhaRemota(inepClean);
+              verificarInepSedeExtensao(false);
+            }, 250);
+          } else {
+            if (statusBox) statusBox.innerHTML = '<span style="color:#34d399;">✅ INEP disponível.</span>';
+            if (inepEl) inepEl.style.borderColor = '#10b981';
+          }
         } else {
-          if (statusBox) statusBox.innerHTML = '<span style="color:#94a3b8;">Informe os 8 dígitos do INEP.</span>';
-          if (inepEl) inepEl.style.borderColor = 'rgba(16, 185, 129, 0.5)';
+          if (statusBox) statusBox.innerHTML = '<span style="color:#94a3b8;">8 dígitos</span>';
+          if (inepEl) inepEl.style.borderColor = '';
         }
       }
       atualizarBarraInfoEntidade();
@@ -2887,31 +3003,29 @@
       const radExt = document.getElementById('radio-tipo-extensao');
       const lblSede = document.getElementById('lbl-opt-sede');
       const lblExt = document.getElementById('lbl-opt-extensao');
-      const hintExt = document.getElementById('hint-entidade-nome-extensao');
       const inputNome = document.getElementById('entidade-nome');
 
       if (radSede) radSede.checked = (tipo === 'Sede');
       if (radExt) radExt.checked = (tipo === 'Extensão');
       if (lblSede) lblSede.classList.toggle('ativo-sede', tipo === 'Sede');
       if (lblExt) lblExt.classList.toggle('ativo-extensao', tipo === 'Extensão');
-      if (hintExt) hintExt.style.display = (tipo === 'Extensão') ? 'block' : 'none';
       if (inputNome) {
         inputNome.placeholder = (tipo === 'Extensão')
-          ? 'Digite o nome da escola/local onde está funcionando a extensão...'
+          ? 'Digite o nome da escola/local onde funciona esta extensão...'
           : 'Ex: EMEF Marechal Rondon ou Conselho Escolar...';
       }
 
-      verificarInepSedeExtensao();
+      verificarInepSedeExtensao(true);
     }
     window.aoMudarTipoUnidade = aoMudarTipoUnidade;
 
     function aoDigitarInep(input) {
       if (input) input.value = input.value.replace(/\D/g, '');
-      verificarInepSedeExtensao();
+      verificarInepSedeExtensao(true);
     }
     window.aoDigitarInep = aoDigitarInep;
 
-    // Atualiza Barra de Identificação Dinâmica da Escola / Entidade conforme Cor (Imagem 2)
+    // Atualiza Barra de Identificação Compacta
     function atualizarBarraInfoEntidade() {
       const inepVal = (document.getElementById('entidade-inep')?.value || '').trim();
       const nomeVal = (document.getElementById('entidade-nome')?.value || '').trim();
@@ -2921,34 +3035,20 @@
       const lblInep = document.getElementById('label-info-inep');
       const lblNome = document.getElementById('label-info-nome');
       const lblTipo = document.getElementById('label-info-tipo-unidade');
-      const faixa = document.getElementById('faixa-orientacao-unidade');
-      const txtOrient = document.getElementById('txt-orientacao-unidade');
 
       if (lblInep) {
         lblInep.textContent = inepVal || '-';
       }
       if (lblTipo) {
         lblTipo.className = 'badge-tipo-unidade-info ' + (tipoUnidade === 'Extensão' ? 'extensao' : 'sede');
-        lblTipo.textContent = tipoUnidade === 'Extensão' ? '🔗 EXTENSÃO' : '🏫 SEDE';
+        lblTipo.textContent = tipoUnidade === 'Extensão' ? 'EXTENSÃO' : 'SEDE';
       }
       if (lblNome) {
         if (tipoUnidade === 'Extensão') {
-          const nomeExib = nomeVal || '(Informe a escola onde funciona a extensão)';
-          lblNome.textContent = escolaSede ? `${nomeExib}  [Sede: ${escolaSede}]` : nomeExib;
+          const nomeExib = nomeVal || 'Informe a escola onde funciona a extensão';
+          lblNome.textContent = escolaSede ? `${nomeExib}  •  Sede: ${escolaSede}` : nomeExib;
         } else {
-          lblNome.textContent = nomeVal || '(Novo Cadastro / Não selecionada)';
-        }
-      }
-      if (faixa && txtOrient) {
-        if (tipoUnidade === 'Extensão') {
-          faixa.className = 'faixa-orientacao-unidade modo-extensao';
-          const nomeTxt = nomeVal ? `<strong>${nomeVal}</strong>` : '<strong>(informe o nome da extensão no campo 1.2)</strong>';
-          const sedeTxt = escolaSede ? `<strong>${escolaSede}</strong>` : '<strong>(informe o INEP da Sede no campo 1.1)</strong>';
-          txtOrient.innerHTML = `🔗 <strong>EXTENSÃO EM PREENCHIMENTO:</strong> ${nomeTxt} — Vinculada à Escola Sede: ${sedeTxt}${inepVal ? ` (INEP: <strong>${inepVal}</strong>)` : ''}. Todas as informações das etapas 1 a 4 (alunos, gestão, endereço e infraestrutura) devem ser preenchidas considerando esta <strong>Extensão</strong>.`;
-        } else {
-          faixa.className = 'faixa-orientacao-unidade modo-sede';
-          const nomeTxt = nomeVal ? `<strong>${nomeVal}</strong>` : '<strong>Unidade Sede</strong>';
-          txtOrient.innerHTML = `🏫 <strong>CADASTRO DE SEDE:</strong> ${nomeTxt}${inepVal ? ` (INEP: <strong>${inepVal}</strong>)` : ''} — Todas as informações preenchidas nas etapas 1 a 4 referem-se à <strong>Escola Sede</strong> (o INEP é chave primária e não se repete como Sede).`;
+          lblNome.textContent = nomeVal || 'Novo Cadastro';
         }
       }
     }
@@ -3879,8 +3979,13 @@
     }
     window.acaoBotaoSigapAba = acaoBotaoSigapAba;
 
-    // Alternar Abas do Formulário (permite verificar outras guias informando pendências, mas só salva quando todas estiverem completas)
+    // Alternar Abas do Formulário (bloqueia avanço se Extensão estiver sem Sede cadastrada)
     function ativarAba(abaNum, forcar = false) {
+      if (_travaExtensaoSemSede && abaNum !== 1) {
+        showToast('🔒 Informe um INEP de Escola Sede cadastrada antes de prosseguir.', 3500);
+        document.getElementById('entidade-inep')?.focus();
+        return;
+      }
       if (!forcar && typeof abaNum === 'number' && abaNum > _abaAtualSigap) {
         const etapasPendentes = [];
         for (let step = 1; step < abaNum; step++) {
@@ -5466,7 +5571,7 @@
       if (inpSedeLimp) inpSedeLimp.value = '';
       atualizarBarraInfoEntidade();
       ativarAba(1);
-      document.getElementById('entidade-inep')?.focus();
+      document.getElementById('radio-tipo-sede')?.focus();
     }
 
     // Preenchimento Didático Rápido de Infraestrutura (Padrão Não / Não se Aplica)
@@ -6165,7 +6270,7 @@
               <span style="font-size:22px;">&#128424;&#65039;</span>
               <div>
                 <div class="siscam-modal-badge-title">
-                  <span class="siscam-delta">&#9650;</span> SiSCAM v1.189 <span class="siscam-delta">&#9650;</span>
+                  <span class="siscam-delta">&#9650;</span> SiSCAM v1.190 <span class="siscam-delta">&#9650;</span>
                 </div>
                 <div class="siscam-modal-subtag">Central de Impress&atilde;o e Relat&oacute;rios Oficiais</div>
               </div>
@@ -6598,14 +6703,16 @@
       // Atualiza Título da Tabela
       document.getElementById('titulo-tabela-municipio').textContent = isAllSelected ? 'TODOS OS MUNICÍPIOS' : munLabelBadge.toUpperCase();
 
-      // Carrega Escolas vinculadas aos parâmetros (exceto no cadastro de Nova Entidade, que inicia limpo sem amarra)
+      // Carrega Escolas vinculadas aos parâmetros e garante base de INEP pré-carregada inclusive em Nova Entidade
       if (!_modoNovaEntidade) {
         carregarEscolasDoMunicipio();
+      } else {
+        precarregarBaseInepOficial();
       }
 
-      // Foca no nome da escola para digitação imediata
+      // Foco inicial na opção Sede / Extensão (ordem de tabulação: Opção -> INEP -> Nome)
       setTimeout(() => {
-        document.getElementById('entidade-nome')?.focus();
+        document.getElementById('radio-tipo-sede')?.focus();
       }, 300);
     });
   </script>
