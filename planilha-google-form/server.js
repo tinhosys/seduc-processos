@@ -2254,12 +2254,19 @@ app.get("/api/entidades/inep/:inep", async (req, res) => {
     });
     const rows = response.data.values || [];
     let match = null;
+    let temSede = false;
+    const extensoesSet = new Set();
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i] || [];
       const rowInep = String(r[5] || "").replace(/\D/g, "");
+      if (rowInep !== inepAlvo || !(r[2] || "").trim()) continue;
       const tipoRaw = String(r[72] || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
       const isExt = tipoRaw.includes("extens");
-      if (rowInep === inepAlvo && !isExt && (r[2] || "").trim()) {
+      if (isExt) {
+        const nomeNorm = (r[2] || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        extensoesSet.add(nomeNorm || `row_${i}`);
+      } else {
+        temSede = true;
         match = {
           encontrada: true,
           linhaPlanilha: i + 2,
@@ -2274,8 +2281,9 @@ app.get("/api/entidades/inep/:inep", async (req, res) => {
         };
       }
     }
-    if (match) return res.json(match);
-    return res.json({ encontrada: false, inep: inepAlvo });
+    const totalUnidades = (temSede ? 1 : 0) + extensoesSet.size;
+    if (match) return res.json({ ...match, totalUnidades: Math.max(1, totalUnidades) });
+    return res.json({ encontrada: false, inep: inepAlvo, totalUnidades });
   } catch (error) {
     console.error("Erro ao consultar INEP:", error);
     res.status(500).json({ encontrada: false, erro: error.message });

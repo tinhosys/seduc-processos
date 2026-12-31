@@ -1097,7 +1097,7 @@ window.aoSairCNPJPopup = aoSairCNPJPopup;
 // SEDUC PROCESSOS — SISTEMA DE GESTÃO E ANÁLISE TÉCNICA
 // Versão do Sistema: v1.139
 // ============================================================
-window.APP_VERSION = 'v1.190';
+window.APP_VERSION = 'v1.191';
 
 // ---- GRAPHITE FORM HELPERS & SINCRONIZACAO (IMAGENS 2 E 3) ----
 function formatarMoedaBR(val) {
@@ -1176,7 +1176,7 @@ window.atualizarBadgeAnoForm = function(val) {
 };
 
 function sincronizarVersaoSiscam() {
-  const v = window.APP_VERSION || 'v1.190';
+  const v = window.APP_VERSION || 'v1.191';
   document.querySelectorAll('#badge-versao-login, #badge-versao-topbar, .siscam-badge-versao, [data-app-version]').forEach(el => {
     if (el) {
       el.innerHTML = '<span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM ' + v + ' <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>';
@@ -10896,11 +10896,39 @@ function aoMudarQuadraPoliesportivaModal(val) {
 window.aoMudarQuadraPoliesportivaModal = aoMudarQuadraPoliesportivaModal;
 const _cacheConsultaInepModal = new Map();
 let _debounceInepModal = null;
+let _ultimoAlertaSedeModal = '';
+
+function contarEscolasPorInepModal(inepDigits) {
+  const clean = String(inepDigits || '').replace(/\D/g, '');
+  if (clean.length < 4) return 1;
+  const pool = [];
+  if (typeof _escolasCache !== 'undefined' && Array.isArray(_escolasCache)) pool.push(..._escolasCache);
+  if (Array.isArray(window._teTodos)) pool.push(...window._teTodos);
+  try {
+    const locais = JSON.parse(localStorage.getItem('seduc_entidades_cadastradas_local') || '[]');
+    if (Array.isArray(locais)) pool.push(...locais);
+  } catch (e) {}
+  let temSede = false;
+  const exts = new Set();
+  pool.forEach(item => {
+    const itemInep = String(item.codigoInep || item.inep || '').replace(/\D/g, '');
+    if (itemInep !== clean) return;
+    if (normalizarTipoUnidadeModal(item.tipoUnidade) === 'Extensão') {
+      const k = String(item.nome || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      exts.add(k || String(item.linhaPlanilha || item.id || Math.random()));
+    } else {
+      temSede = true;
+    }
+  });
+  const rem = _cacheConsultaInepModal.get(clean);
+  const remCount = (rem && typeof rem.totalUnidades === 'number') ? rem.totalUnidades : 0;
+  return Math.max(1, (temSede ? 1 : 0) + exts.size, remCount);
+}
 
 function aplicarTravaExtensaoModal(travar) {
   const form = document.getElementById('form-cadastro-entidade');
   if (!form) return;
-  const livres = new Set(['radio-tipo-sede-modal', 'radio-tipo-extensao-modal', 'entidade-inep', 'entidade-escola-sede-modal']);
+  const livres = new Set(['radio-tipo-sede-modal', 'radio-tipo-extensao-modal', 'entidade-inep', 'entidade-inep-contador-modal', 'entidade-escola-sede-modal']);
   form.querySelectorAll('input:not([type="hidden"]), select, textarea, button').forEach(el => {
     if (livres.has(el.id)) return;
     const txt = (el.textContent || '').toLowerCase();
@@ -10960,8 +10988,11 @@ function verificarInepSedeExtensaoModal(permitirBuscaRemota = true) {
   const wrapSede = document.getElementById('wrap-escola-sede-modal');
   const inpSede = document.getElementById('entidade-escola-sede-modal');
   const sedeMatch = buscarSedePorInepModal(inepClean);
+  const elContModal = document.getElementById('entidade-inep-contador-modal');
+  if (elContModal) elContModal.value = String(contarEscolasPorInepModal(inepClean));
 
   if (tipo === 'Extensão') {
+    _ultimoAlertaSedeModal = '';
     if (wrapSede) wrapSede.style.display = 'inline-flex';
     if (inepClean.length < 4) {
       if (inpSede) inpSede.value = '';
@@ -10989,18 +11020,27 @@ function verificarInepSedeExtensaoModal(permitirBuscaRemota = true) {
       aplicarTravaExtensaoModal(true);
     }
   } else {
-    aplicarTravaExtensaoModal(false);
     if (wrapSede) wrapSede.style.display = 'none';
     if (inpSede) inpSede.value = '';
     const editando = window._entidadeEditandoModal;
     const mesmoReg = editando && normalizarTipoUnidadeModal(editando.tipoUnidade) === 'Sede' &&
       String(editando.inep || editando.codigoInep || '').replace(/\D/g, '') === inepClean;
     if (inepClean.length >= 4 && sedeMatch && !mesmoReg) {
-      if (statusBox) statusBox.innerHTML = `<span style="color:#f87171;">🚫 INEP já cadastrado como Sede (${sedeMatch.nome}). Use "Extensão" se for anexo.</span>`;
+      if (statusBox) statusBox.innerHTML = `<span style="color:#f87171;">🔒 Este INEP já está cadastrado em "${sedeMatch.nome}". Verifique ou redefina para Extensão.</span>`;
+      aplicarTravaExtensaoModal(true);
+      if (_ultimoAlertaSedeModal !== inepClean) {
+        _ultimoAlertaSedeModal = inepClean;
+        if (typeof toast === 'function') toast(`Este INEP (${inepClean}) já está cadastrado em "${sedeMatch.nome}". Verifique ou redefina a opção para Extensão.`, 'error');
+        else alert(`Este INEP (${inepClean}) já pertence / já está cadastrado em "${sedeMatch.nome}". Verifique ou redefina a opção para Extensão.`);
+      }
     } else if (inepClean.length === 8) {
+      _ultimoAlertaSedeModal = '';
       if (statusBox) statusBox.innerHTML = '<span style="color:#34d399;">✅ INEP disponível.</span>';
+      aplicarTravaExtensaoModal(false);
     } else {
+      _ultimoAlertaSedeModal = '';
       if (statusBox) statusBox.innerHTML = '';
+      aplicarTravaExtensaoModal(false);
     }
   }
 }
@@ -15015,7 +15055,7 @@ ${textoGrupos.trim()}`;
         <!-- 1. Enviar (WhatsApp) -->
         <button id="btn-env-whatsapp" class="btn-modal-action disabled-action" style="background:linear-gradient(135deg, #25D366 0%, #128C7E 100%); box-shadow:0 4px 12px rgba(37,211,102,0.25);" title="Enviar pelo WhatsApp">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.694.076-2.146-.523-1.611-.666-2.651-2.298-2.733-2.406-.083-.109-.652-.868-.652-1.652 0-.785.411-1.17.559-1.328.147-.158.322-.198.43-.198.107 0 .214.002.308.007.098.005.231-.038.361.275.134.322.457 1.115.498 1.197.04.082.067.177.013.286-.055.108-.082.176-.162.272-.081.096-.17.214-.243.287-.081.082-.165.171-.071.333.094.162.417.688.894 1.114.614.548 1.132.718 1.293.799.162.081.256.068.351-.041.095-.108.405-.472.513-.634.108-.162.216-.135.364-.081.148.054.945.446 1.107.527.162.081.27.121.31.190.04.068.04.392-.104.797z"/>
+            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.312.045-.694.076-2.146-.523-1.611-.666-2.651-2.298-2.733-2.406-.083-.109-.652-.868-.652-1.652 0-.785.411-1.17.559-1.328.147-.158.322-.198.43-.198.107 0 .214.002.308.007.098.005.231-.038.361.275.134.322.457 1.115.498 1.197.04.082.067.177.013.286-.055.108-.082.176-.162.272-.081.096-.17.214-.243.287-.081.082-.165.171-.071.333.094.162.417.688.894 1.114.614.548 1.132.718 1.293.799.162.081.256.068.351-.041.095-.108.405-.472.513-.634.108-.162.216-.135.364-.081.148.054.945.446 1.107.527.162.081.27.121.31.191.04.068.04.392-.104.797z"/>
             <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.98-1.396A9.957 9.957 0 0 0 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18.2a8.16 8.16 0 0 1-4.38-1.267l-.314-.187-2.953.826.837-2.88-.205-.326A8.16 8.16 0 0 1 3.8 12c0-4.529 3.671-8.2 8.2-8.2s8.2 3.671 8.2 8.2-3.671 8.2-8.2 8.2z"/>
           </svg>
           <span>Enviar</span>
@@ -21037,7 +21077,7 @@ window.verificarProcessoExistentePrincipal = verificarProcessoExistentePrincipal
 
 
 // ============================================================
-// IDENTIFICAÇÃO DO USUÁRIO LOGADO PARA GRAVAÇÃO NA PLANILHA (v1.190)
+// IDENTIFICAÇÃO DO USUÁRIO LOGADO PARA GRAVAÇÃO NA PLANILHA (v1.191)
 // ============================================================
 window.obterUsuarioLogadoSistema = function() {
   try {

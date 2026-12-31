@@ -1327,7 +1327,7 @@
     <div class="top-header-row">
       <div style="min-width: 130px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <div class="siscam-badge-delta" style="display:inline-flex; align-items:center; gap:6px; color:#38bdf8; font-size:12.5px; font-weight:900; letter-spacing:1.2px; background:rgba(56,189,248,0.12); padding:4px 10px; border-radius:6px; border:1px solid rgba(56,189,248,0.35); text-shadow:0 0 8px rgba(56,189,248,0.7); font-family:'Segoe UI',monospace,sans-serif;" title="Sistema Integrado CAM - SEDUC/RO">
-          <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM v1.190 <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>
+          <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span> SiSCAM v1.191 <span class="siscam-delta" style="font-size:14px; color:#38bdf8;">∴</span>
         </div>
         <span id="badge-modo-direto-topo" style="display:none; align-items:center; gap:5px; background:rgba(16,185,129,0.2); border:1px solid #34d399; color:#34d399; font-size:11px; font-weight:800; padding:4px 10px; border-radius:6px; white-space:nowrap;">
           🔓 EDIÇÃO DIRETA • SEM PRAZO
@@ -1367,7 +1367,7 @@
            target="_blank" rel="noopener noreferrer"
            title="Fale conosco no WhatsApp: (69) 99906-4881">
           <img id="img-banner-lateral"
-               src="img/banner-cadastre-escolas-vertical.png?v=v1.190"
+               src="img/banner-cadastre-escolas-vertical.png?v=v1.191"
                alt="Cadastre Todas as Escolas do Seu Município - CAM SEDUC/RO - Chame no WhatsApp (69) 99906-4881"
                class="sidebar-banner-img">
         </a>
@@ -1488,7 +1488,10 @@
             <div class="grid-ident-top">
               <div id="wrap-entidade-inep">
                 <label id="lbl-entidade-inep">1.1 - Código INEP *</label>
-                <input type="text" id="entidade-inep" tabindex="3" maxlength="8" class="form-control" placeholder="8 dígitos" inputmode="numeric" pattern="[0-9]*" oninput="aoDigitarInep(this)" style="font-family: monospace; font-weight: 700;">
+                <div style="display:flex; align-items:stretch; gap:6px;">
+                  <input type="text" id="entidade-inep" tabindex="3" maxlength="8" class="form-control" placeholder="8 dígitos" inputmode="numeric" pattern="[0-9]*" oninput="aoDigitarInep(this)" style="flex:1; min-width:0; font-family: monospace; font-weight: 700;">
+                  <input type="text" id="entidade-inep-contador" readonly tabindex="-1" value="1" title="Quantidade de escolas (Sede + Extensões) cadastradas neste INEP" style="width:46px; flex:0 0 46px; height:40px; text-align:center; background:#1e293b; border:1px solid #334155; border-radius:8px; color:#38bdf8; font-family:monospace; font-size:13px; font-weight:800; cursor:not-allowed; outline:none; padding:0;">
+                </div>
                 <div id="inep-status-box" style="margin-top:4px; font-size:11px; font-weight:600; min-height:15px; line-height:1.3;"></div>
               </div>
               <div>
@@ -2438,11 +2441,11 @@
   <div id="toast-msg"></div>
 
   <!-- SCRIPTS ESSENCIAIS -->
-  <script src="js/combobox-dynamic.js?v=v1.190"></script>
-  <script src="js/dados.js?v=v1.190"></script>
-  <script src="js/municipios-ro.js?v=v1.190"></script>
-  <script src="js/escolas.js?v=v1.190"></script>
-  <script src="js/relatorios-impressao.js?v=1.190"></script>
+  <script src="js/combobox-dynamic.js?v=v1.191"></script>
+  <script src="js/dados.js?v=v1.191"></script>
+  <script src="js/municipios-ro.js?v=v1.191"></script>
+  <script src="js/escolas.js?v=v1.191"></script>
+  <script src="js/relatorios-impressao.js?v=1.191"></script>
 
   <script>
     /* ============================================================
@@ -2742,12 +2745,47 @@
     };
 
     // ============================================================
-    // GESTÃO SEDE / EXTENSÃO, BUSCA OFICIAL INEP & TRAVA SINE QUA NON (v1.190)
+    // GESTÃO SEDE / EXTENSÃO, BUSCA OFICIAL INEP & TRAVA SINE QUA NON (v1.191)
     // ============================================================
     let _travaExtensaoSemSede = false;
+    let _motivoTravaInep = '';
+    let _ultimoInepAlertaSedeDuplicada = '';
     let _cacheBaseInepCarregando = false;
     let _debounceBuscaInepTimer = null;
     const _cacheConsultaInepRemoto = new Map();
+
+    function contarEscolasPorInep(inepDigits) {
+      const clean = String(inepDigits || '').replace(/\D/g, '');
+      if (clean.length < 4) return 1;
+      const pool = obterPoolTodasEscolasParaInep();
+      let temSede = false;
+      const extensoes = new Set();
+      pool.forEach(item => {
+        const itemInep = String(item.codigoInep || item.inep || '').replace(/\D/g, '');
+        if (itemInep !== clean) return;
+        const itemTipo = normalizarTipoUnidade(item.tipoUnidade);
+        if (itemTipo === 'Extensão') {
+          const nomeK = String(item.nome || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          extensoes.add(nomeK || String(item.linhaPlanilha || item.id || Math.random()));
+        } else {
+          temSede = true;
+        }
+      });
+      const localCount = (temSede ? 1 : 0) + extensoes.size;
+      const remoteObj = _cacheConsultaInepRemoto.get(clean);
+      const remoteCount = (remoteObj && typeof remoteObj.totalUnidades === 'number') ? remoteObj.totalUnidades : 0;
+      return Math.max(1, localCount, remoteCount);
+    }
+
+    function atualizarContadorInepUI(inepClean) {
+      const elCont = document.getElementById('entidade-inep-contador');
+      if (!elCont) return;
+      const qtd = contarEscolasPorInep(inepClean);
+      elCont.value = String(qtd);
+      elCont.title = qtd === 1
+        ? '1 unidade cadastrada neste INEP (Sede)'
+        : `${qtd} unidades cadastradas neste INEP (1 Sede + ${qtd - 1} Extensão(ões))`;
+    }
 
     function obterBaseApiEntidades() {
       return (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
@@ -2798,8 +2836,9 @@
       return buscarSedePorInep(inepClean);
     }
 
-    function aplicarTravaExtensaoSemSede(travar) {
+    function aplicarTravaExtensaoSemSede(travar, motivo = '') {
       _travaExtensaoSemSede = Boolean(travar);
+      _motivoTravaInep = travar ? (motivo || 'extensao_sem_sede') : '';
       const form = document.getElementById('form-cadastro');
       if (!form) return;
 
@@ -2807,6 +2846,7 @@
         'radio-tipo-sede',
         'radio-tipo-extensao',
         'entidade-inep',
+        'entidade-inep-contador',
         'entidade-escola-sede'
       ]);
 
@@ -2901,8 +2941,10 @@
       const inputSede = document.getElementById('entidade-escola-sede');
 
       const sedeEncontrada = buscarSedePorInep(inepClean);
+      atualizarContadorInepUI(inepClean);
 
       if (tipo === 'Extensão') {
+        _ultimoInepAlertaSedeDuplicada = '';
         if (wrapSede) wrapSede.classList.add('visivel');
         if (inepClean.length < 4) {
           if (inputSede) {
@@ -2914,7 +2956,7 @@
           }
           if (statusBox) statusBox.innerHTML = '<span style="color:#94a3b8;">🔒 Informe o INEP da Escola Sede para liberar.</span>';
           if (inepEl) inepEl.style.borderColor = '';
-          aplicarTravaExtensaoSemSede(true);
+          aplicarTravaExtensaoSemSede(true, 'extensao_sem_sede');
         } else if (sedeEncontrada) {
           if (inputSede) inputSede.value = sedeEncontrada.nome || '';
           if (wrapSede) {
@@ -2934,7 +2976,7 @@
             }
             if (wrapSede) wrapSede.classList.remove('sede-nao-encontrada', 'sede-encontrada');
             if (statusBox) statusBox.innerHTML = '<span style="color:#38bdf8;">⏳ Buscando INEP na planilha...</span>';
-            aplicarTravaExtensaoSemSede(true);
+            aplicarTravaExtensaoSemSede(true, 'extensao_sem_sede');
             clearTimeout(_debounceBuscaInepTimer);
             _debounceBuscaInepTimer = setTimeout(async () => {
               await consultarInepNaPlanilhaRemota(inepClean);
@@ -2951,28 +2993,45 @@
             }
             if (statusBox) statusBox.innerHTML = '<span style="color:#f87171;">🔒 Nenhuma Sede cadastrada com este INEP. Cadastre a Sede primeiro.</span>';
             if (inepEl) inepEl.style.borderColor = '#ef4444';
-            aplicarTravaExtensaoSemSede(true);
+            aplicarTravaExtensaoSemSede(true, 'extensao_sem_sede');
           }
         }
       } else {
-        aplicarTravaExtensaoSemSede(false);
         if (wrapSede) {
           wrapSede.classList.remove('visivel', 'sede-nao-encontrada', 'sede-encontrada');
         }
         if (inputSede) inputSede.value = '';
 
         if (inepClean.length < 4) {
+          _ultimoInepAlertaSedeDuplicada = '';
           if (statusBox) statusBox.innerHTML = '';
           if (inepEl) inepEl.style.borderColor = '';
+          aplicarTravaExtensaoSemSede(false);
         } else if (sedeEncontrada && !ehMesmoRegistroSedeEmEdicao(sedeEncontrada)) {
           if (statusBox) {
-            statusBox.innerHTML = `<span style="color:#f87171;">🚫 INEP já cadastrado como Sede (${sedeEncontrada.nome}). Use "Extensão" se for anexo.</span>`;
+            statusBox.innerHTML = `<span style="color:#f87171;">🔒 Este INEP já está cadastrado em "${sedeEncontrada.nome}". Verifique ou redefina a opção para Extensão.</span>`;
           }
           if (inepEl) inepEl.style.borderColor = '#ef4444';
+          aplicarTravaExtensaoSemSede(true, 'sede_duplicada');
+          if (_ultimoInepAlertaSedeDuplicada !== inepClean) {
+            _ultimoInepAlertaSedeDuplicada = inepClean;
+            exibirMensagemSiSCAM(
+              `Este INEP (${inepClean}) já pertence / já está cadastrado em:\n\n🏫 ${sedeEncontrada.nome}\n\nVerifique o código digitado ou redefina a opção para "Extensão".`,
+              {
+                titulo: '∴ SiSCAM ∴',
+                subtitulo: 'INEP já cadastrado como Sede (Chave Primária)',
+                tipo: 'requerido',
+                focoElemento: inepEl
+              }
+            );
+          }
         } else if (sedeEncontrada && ehMesmoRegistroSedeEmEdicao(sedeEncontrada)) {
+          _ultimoInepAlertaSedeDuplicada = '';
           if (statusBox) statusBox.innerHTML = '<span style="color:#38bdf8;">Editando Sede existente.</span>';
           if (inepEl) inepEl.style.borderColor = '#38bdf8';
+          aplicarTravaExtensaoSemSede(false);
         } else if (inepClean.length === 8) {
+          _ultimoInepAlertaSedeDuplicada = '';
           if (permitirBuscaRemota && !_cacheConsultaInepRemoto.has(inepClean) && (!Array.isArray(_todasEscolasApiCache) || _todasEscolasApiCache.length === 0)) {
             if (statusBox) statusBox.innerHTML = '<span style="color:#38bdf8;">⏳ Verificando INEP...</span>';
             clearTimeout(_debounceBuscaInepTimer);
@@ -2983,10 +3042,13 @@
           } else {
             if (statusBox) statusBox.innerHTML = '<span style="color:#34d399;">✅ INEP disponível.</span>';
             if (inepEl) inepEl.style.borderColor = '#10b981';
+            aplicarTravaExtensaoSemSede(false);
           }
         } else {
+          _ultimoInepAlertaSedeDuplicada = '';
           if (statusBox) statusBox.innerHTML = '<span style="color:#94a3b8;">8 dígitos</span>';
           if (inepEl) inepEl.style.borderColor = '';
+          aplicarTravaExtensaoSemSede(false);
         }
       }
       atualizarBarraInfoEntidade();
@@ -3979,10 +4041,13 @@
     }
     window.acaoBotaoSigapAba = acaoBotaoSigapAba;
 
-    // Alternar Abas do Formulário (bloqueia avanço se Extensão estiver sem Sede cadastrada)
+    // Alternar Abas do Formulário (bloqueia avanço se INEP estiver travado por Sede duplicada ou Extensão sem Sede)
     function ativarAba(abaNum, forcar = false) {
       if (_travaExtensaoSemSede && abaNum !== 1) {
-        showToast('🔒 Informe um INEP de Escola Sede cadastrada antes de prosseguir.', 3500);
+        const msgTrava = _motivoTravaInep === 'sede_duplicada'
+          ? '🔒 Este INEP já está cadastrado como Sede. Verifique o código ou redefina a opção para Extensão.'
+          : '🔒 Informe um INEP de Escola Sede cadastrada antes de prosseguir.';
+        showToast(msgTrava, 3800);
         document.getElementById('entidade-inep')?.focus();
         return;
       }
@@ -5564,8 +5629,11 @@
         popularSelectMunicipiosPorSuper('', false);
         popularSelectDistritos('', '', '');
       }
+      _ultimoInepAlertaSedeDuplicada = '';
       const statusInep = document.getElementById('inep-status-box');
       if (statusInep) statusInep.innerHTML = '';
+      const contInep = document.getElementById('entidade-inep-contador');
+      if (contInep) contInep.value = '1';
       aoMudarTipoUnidade('Sede');
       const inpSedeLimp = document.getElementById('entidade-escola-sede');
       if (inpSedeLimp) inpSedeLimp.value = '';
@@ -6270,7 +6338,7 @@
               <span style="font-size:22px;">&#128424;&#65039;</span>
               <div>
                 <div class="siscam-modal-badge-title">
-                  <span class="siscam-delta">&#9650;</span> SiSCAM v1.190 <span class="siscam-delta">&#9650;</span>
+                  <span class="siscam-delta">&#9650;</span> SiSCAM v1.191 <span class="siscam-delta">&#9650;</span>
                 </div>
                 <div class="siscam-modal-subtag">Central de Impress&atilde;o e Relat&oacute;rios Oficiais</div>
               </div>
